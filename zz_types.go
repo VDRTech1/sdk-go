@@ -6,6 +6,68 @@ import "time"
 
 var _ = time.Time{}
 
+type AIEvent struct {
+	At time.Time `json:"at"`
+	// The gateway's resource ID.
+	Gateway string `json:"gateway"`
+	// The device's address.
+	Client string `json:"client"`
+	Host   string `json:"host"`
+	Method string `json:"method"`
+	Path   string `json:"path"`
+	// tokenised, passed, blocked
+	Decision string `json:"decision"`
+	// Values found, by detector. The text itself is never recorded.
+	Found     map[string]int `json:"found"`
+	Tokenised int            `json:"tokenised"`
+	// The AI site's HTTP status.
+	Status int `json:"status"`
+}
+
+type AIEventList struct {
+	Items []AIEvent `json:"items"`
+}
+
+type AIGateway struct {
+	// The resource ID (aig-…).
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// creating, installing, ready, failed
+	Status string `json:"status"`
+	Error  string `json:"error,omitempty"`
+	Region string `json:"region"`
+	// Where devices send AI traffic: address:3128, in your network.
+	Address string `json:"address"`
+	// The proxy file (PAC) for Group Policy or MDM.
+	ProxyFile string `json:"proxy_file"`
+	Version   string `json:"version"`
+	// The last call of the gateway to the platform.
+	SeenAt    *time.Time `json:"seen_at"`
+	CreatedAt time.Time  `json:"created_at"`
+}
+
+type AIGatewayCA struct {
+	// The organisation's CA certificate. Put it in the devices' trusted root store.
+	PEM string `json:"pem"`
+}
+
+type AIGatewayList struct {
+	Items []AIGateway `json:"items"`
+}
+
+type AISettings struct {
+	// AI sites whose traffic the gateway inspects (a name covers its subdomains).
+	Destinations []string `json:"destinations"`
+	// Sites the gateway refuses (403).
+	Blocked []string `json:"blocked"`
+	// The detectors that are on.
+	Detectors []string `json:"detectors"`
+	// The organisation's own words to replace (client and case names).
+	Terms []string `json:"terms"`
+	// Every detector there is.
+	DetectorKinds []string `json:"detector_kinds"`
+}
+
 type AccessGrant struct {
 	ID int64 `json:"id"`
 	// user, group, role, tag or resource: who may connect.
@@ -132,6 +194,11 @@ type ContainerPlanList struct {
 	Items []ContainerPlan `json:"items"`
 }
 
+type CreateAIGatewayInput struct {
+	// 2 to 60 characters, unique in the organisation.
+	Name string `json:"name" req:"1"`
+}
+
 type CreateAccessGrantInput struct {
 	// user, group, role, tag or resource.
 	SubjectType string `json:"subject_type" req:"1"`
@@ -208,7 +275,7 @@ type CreateInstanceInput struct {
 	Name string `json:"name" req:"1"`
 	// An instance type's key.
 	Type string `json:"type" req:"1"`
-	// An image key; default debian-13.
+	// An image key from ListImages. Default: the platform's default image.
 	Image string `json:"image"`
 	// Default: the organisation's region.
 	Region string `json:"region"`
@@ -232,7 +299,7 @@ type CreatePublicNameInput struct {
 	Region string `json:"region" req:"1"`
 	// terminate (default) or passthrough.
 	Mode string `json:"mode"`
-	// The name is proxied by Cloudflare.
+	// The name is behind the CDN.
 	BehindCDN bool  `json:"behind_cdn"`
 	ProjectID int64 `json:"project_id"`
 	// The first server's private address.
@@ -275,7 +342,7 @@ type DatabaseList struct {
 type DatabasePlan struct {
 	Key   string `json:"key"`
 	Label string `json:"label"`
-	// postgres, mysql, redis …
+	// The engine keys that the plan offers.
 	Engines   []string `json:"engines"`
 	VCPUs     int      `json:"vcpus"`
 	MemoryMB  int      `json:"memory_mb"`
@@ -410,7 +477,7 @@ type Identity struct {
 }
 
 type Image struct {
-	// debian-13, ubuntu-24.04, …; or img-<n> for the organisation's own images.
+	// An image key, as ListImages shows it; img-<n> is one of the organisation's own images.
 	Key  string `json:"key"`
 	Name string `json:"name"`
 	// false: not built in this region yet.
@@ -455,6 +522,11 @@ type InstanceType struct {
 
 type InstanceTypeList struct {
 	Items []InstanceType `json:"items"`
+}
+
+type ListAIEventsInput struct {
+	// 1 to 1,000; default 200. The newest first.
+	Limit int `json:"-" query:"limit"`
 }
 
 type ListAppsInput struct {
@@ -556,7 +628,7 @@ type PublicName struct {
 	// none, issuing, ready, failed.
 	CertState    string     `json:"cert_state"`
 	CertNotAfter *time.Time `json:"cert_not_after"`
-	// Only Cloudflare's address ranges may connect; the visitor's address comes from CF-Connecting-IP.
+	// Only the CDN's address ranges may connect; the visitor's address comes from the CDN's header.
 	BehindCDN     bool     `json:"behind_cdn"`
 	HTTPSRedirect bool     `json:"https_redirect"`
 	HSTS          bool     `json:"hsts"`
@@ -722,6 +794,16 @@ type UntagResourceInput struct {
 	ID string `json:"-" path:"id" req:"1"`
 	// The tag keys to remove.
 	Keys []string `json:"keys" req:"1"`
+}
+
+type UpdateAISettingsInput struct {
+	// At most 200.
+	Destinations *[]string `json:"destinations"`
+	// At most 200.
+	Blocked   *[]string `json:"blocked"`
+	Detectors *[]string `json:"detectors"`
+	// At most 1,000.
+	Terms *[]string `json:"terms"`
 }
 
 type UpdateAppInput struct {

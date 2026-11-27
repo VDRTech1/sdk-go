@@ -1,0 +1,182 @@
+# API operations reference
+
+Every operation of the API, made from the same model as the API itself. Read the [API guide](README.md) first for signing, errors and limits.
+
+<a id="svc-access"></a>
+
+## Zero Trust Access
+
+[Zero Trust Access API](api-access.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListSites`](api-access.md#ListSites) | `GET /v1/access/sites` | The sites. |
+| [`ListAccessResources`](api-access.md#ListAccessResources) | `GET /v1/access/resources` | The resources that grants can reach. |
+| [`ListAccessGrants`](api-access.md#ListAccessGrants) | `GET /v1/access/grants` | The access grants. |
+| [`CreateAccessGrant`](api-access.md#CreateAccessGrant) | `POST /v1/access/grants` | Let a subject reach a resource or a tag on a protocol and ports. |
+| [`DeleteAccessGrant`](api-access.md#DeleteAccessGrant) | `DELETE /v1/access/grants/{id}` | Remove an access grant. |
+| [`ListSubnets`](api-access.md#ListSubnets) | `GET /v1/access/subnets` | The organisation's subnets. |
+
+<a id="svc-aigateway"></a>
+
+## AI gateway
+
+[AI gateway API](api-aigateway.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListAIGateways`](api-aigateway.md#ListAIGateways) | `GET /v1/aigateway/gateways` | The gateways. |
+| [`GetAIGateway`](api-aigateway.md#GetAIGateway) | `GET /v1/aigateway/gateways/{id}` | One gateway. |
+| [`CreateAIGateway`](api-aigateway.md#CreateAIGateway) | `POST /v1/aigateway/gateways` | Add a gateway. Its server is made in your network; it is ready in about 5 minutes. |
+| [`DeleteAIGateway`](api-aigateway.md#DeleteAIGateway) | `DELETE /v1/aigateway/gateways/{id}` | Delete a gateway and its server. |
+| [`GetAIGatewayCA`](api-aigateway.md#GetAIGatewayCA) | `GET /v1/aigateway/gateways/{id}/ca` | The gateway's CA certificate. |
+| [`GetAISettings`](api-aigateway.md#GetAISettings) | `GET /v1/aigateway/settings` | The organisation's gateway settings. |
+| [`UpdateAISettings`](api-aigateway.md#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
+| [`ListAIEvents`](api-aigateway.md#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
+
+<a id="svc-billing"></a>
+
+## Billing
+
+[Billing API](api-billing.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`GetUsage`](api-billing.md#GetUsage) | `GET /v1/billing/usage` | A month's usage and costs, line by line. |
+
+<a id="svc-compute"></a>
+
+## Virtual machines
+
+[Virtual machines API](api-compute.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListRegions`](api-compute.md#ListRegions) | `GET /v1/compute/regions` | The regions. |
+| [`ListInstanceTypes`](api-compute.md#ListInstanceTypes) | `GET /v1/compute/instance-types` | The instance types and their prices. |
+| [`ListImages`](api-compute.md#ListImages) | `GET /v1/compute/images` | The images of a region. |
+| [`ListInstances`](api-compute.md#ListInstances) | `GET /v1/compute/instances` | The instances. |
+| [`GetInstance`](api-compute.md#GetInstance) | `GET /v1/compute/instances/{id}` | One instance. |
+| [`CreateInstance`](api-compute.md#CreateInstance) | `POST /v1/compute/instances` | Make an instance. It answers at once with status provisioning; poll GetInstance until running. |
+| [`StartInstance`](api-compute.md#StartInstance) | `POST /v1/compute/instances/{id}/start` | Start an instance. |
+| [`StopInstance`](api-compute.md#StopInstance) | `POST /v1/compute/instances/{id}/stop` | Shut an instance down. |
+| [`RebootInstance`](api-compute.md#RebootInstance) | `POST /v1/compute/instances/{id}/reboot` | Restart an instance. |
+| [`DeleteInstance`](api-compute.md#DeleteInstance) | `DELETE /v1/compute/instances/{id}` | Delete an instance and its disk. |
+
+<a id="svc-containers"></a>
+
+## Containers
+
+[Containers API](api-containers.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListContainerPlans`](api-containers.md#ListContainerPlans) | `GET /v1/containers/plans` | The environment plans. |
+| [`ListEnvironments`](api-containers.md#ListEnvironments) | `GET /v1/containers/environments` | The container environments. |
+| [`GetEnvironment`](api-containers.md#GetEnvironment) | `GET /v1/containers/environments/{id}` | One environment. |
+| [`CreateEnvironment`](api-containers.md#CreateEnvironment) | `POST /v1/containers/environments` | Make an environment. Poll GetEnvironment until ready. |
+| [`DeleteEnvironment`](api-containers.md#DeleteEnvironment) | `DELETE /v1/containers/environments/{id}` | Delete an environment with its apps. |
+| [`ListApps`](api-containers.md#ListApps) | `GET /v1/containers/apps` | The apps. |
+| [`GetApp`](api-containers.md#GetApp) | `GET /v1/containers/apps/{id}` | One app. |
+| [`CreateApp`](api-containers.md#CreateApp) | `POST /v1/containers/apps` | Deploy an app in an environment. |
+| [`UpdateApp`](api-containers.md#UpdateApp) | `PATCH /v1/containers/apps/{id}` | Change an app (image, size, copies, variables). |
+| [`StartApp`](api-containers.md#StartApp) | `POST /v1/containers/apps/{id}/start` | Start a stopped app. |
+| [`StopApp`](api-containers.md#StopApp) | `POST /v1/containers/apps/{id}/stop` | Stop an app (no copies run). |
+| [`RestartApp`](api-containers.md#RestartApp) | `POST /v1/containers/apps/{id}/restart` | Restart an app's copies. |
+| [`DeleteApp`](api-containers.md#DeleteApp) | `DELETE /v1/containers/apps/{id}` | Delete an app and its data. |
+| [`GetAppLogs`](api-containers.md#GetAppLogs) | `GET /v1/containers/apps/{id}/logs` | The last log lines of each copy. |
+| [`ListAppDomains`](api-containers.md#ListAppDomains) | `GET /v1/containers/apps/{id}/domains` | An app's own domains. |
+| [`AddAppDomain`](api-containers.md#AddAppDomain) | `POST /v1/containers/apps/{id}/domains` | Add an own domain to an app. |
+| [`RemoveAppDomain`](api-containers.md#RemoveAppDomain) | `DELETE /v1/containers/apps/{id}/domains/{domain}` | Remove an own domain. |
+| [`ListRegistryLogins`](api-containers.md#ListRegistryLogins) | `GET /v1/containers/registry/logins` | The registry logins. |
+| [`CreateRegistryLogin`](api-containers.md#CreateRegistryLogin) | `POST /v1/containers/registry/logins` | Make a registry login. |
+| [`DeleteRegistryLogin`](api-containers.md#DeleteRegistryLogin) | `DELETE /v1/containers/registry/logins/{id}` | Delete a registry login. |
+| [`ListRepositories`](api-containers.md#ListRepositories) | `GET /v1/containers/registry/repositories` | The organisation's images and tags. |
+| [`DeleteImageTag`](api-containers.md#DeleteImageTag) | `POST /v1/containers/registry/delete-tag` | Delete an image tag. |
+
+<a id="svc-databases"></a>
+
+## Databases
+
+[Databases API](api-databases.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListDatabasePlans`](api-databases.md#ListDatabasePlans) | `GET /v1/databases/plans` | The database server plans. |
+| [`ListDatabaseServers`](api-databases.md#ListDatabaseServers) | `GET /v1/databases/servers` | The database servers. |
+| [`GetDatabaseServer`](api-databases.md#GetDatabaseServer) | `GET /v1/databases/servers/{id}` | One database server. |
+| [`CreateDatabaseServer`](api-databases.md#CreateDatabaseServer) | `POST /v1/databases/servers` | Make a database server. Poll GetDatabaseServer until ready. |
+| [`DeleteDatabaseServer`](api-databases.md#DeleteDatabaseServer) | `DELETE /v1/databases/servers/{id}` | Delete a database server with all its databases. |
+| [`ListDatabases`](api-databases.md#ListDatabases) | `GET /v1/databases/databases` | The databases. |
+| [`GetDatabase`](api-databases.md#GetDatabase) | `GET /v1/databases/databases/{id}` | One database, with its users. |
+| [`CreateDatabase`](api-databases.md#CreateDatabase) | `POST /v1/databases/databases` | Make a database on a server, with its first user. |
+| [`DeleteDatabase`](api-databases.md#DeleteDatabase) | `DELETE /v1/databases/databases/{id}` | Delete a database and its data. |
+| [`CreateDatabaseUser`](api-databases.md#CreateDatabaseUser) | `POST /v1/databases/databases/{id}/users` | Add a user to a database. |
+| [`DeleteDatabaseUser`](api-databases.md#DeleteDatabaseUser) | `DELETE /v1/databases/databases/{id}/users/{user}` | Remove a user. |
+| [`ResetDatabasePassword`](api-databases.md#ResetDatabasePassword) | `POST /v1/databases/databases/{id}/users/{user}/password` | Give a user a new password. |
+
+<a id="svc-iam"></a>
+
+## Identity and access
+
+[Identity and access API](api-iam.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`GetCallerIdentity`](api-iam.md#GetCallerIdentity) | `GET /v1/iam/whoami` | Who the credential is, with its roles. |
+| [`ListProjects`](api-iam.md#ListProjects) | `GET /v1/iam/projects` | The projects the caller can see. |
+| [`CreateProject`](api-iam.md#CreateProject) | `POST /v1/iam/projects` | Make a project. |
+| [`DeleteProject`](api-iam.md#DeleteProject) | `DELETE /v1/iam/projects/{id}` | Delete an empty project. |
+| [`ListUsers`](api-iam.md#ListUsers) | `GET /v1/iam/users` | The organisation's users. |
+| [`ListGroups`](api-iam.md#ListGroups) | `GET /v1/iam/groups` | The organisation's groups. |
+| [`ListGrants`](api-iam.md#ListGrants) | `GET /v1/iam/grants` | The role grants. |
+| [`CreateGrant`](api-iam.md#CreateGrant) | `POST /v1/iam/grants` | Give a user, group or token a role on the organisation or a project. |
+| [`DeleteGrant`](api-iam.md#DeleteGrant) | `DELETE /v1/iam/grants/{id}` | Remove a grant. |
+| [`ListTokens`](api-iam.md#ListTokens) | `GET /v1/iam/tokens` | The API tokens, with their access keys. |
+| [`RevokeToken`](api-iam.md#RevokeToken) | `DELETE /v1/iam/tokens/{id}` | End a token, its access keys and its grants. |
+| [`CreateAccessKey`](api-iam.md#CreateAccessKey) | `POST /v1/iam/tokens/{id}/access-keys` | Add an access key to a token (at most two). |
+| [`DeleteAccessKey`](api-iam.md#DeleteAccessKey) | `DELETE /v1/iam/tokens/{id}/access-keys/{key}` | Delete an access key. |
+
+<a id="svc-public"></a>
+
+## Public Access
+
+[Public Access API](api-public.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListPublicNames`](api-public.md#ListPublicNames) | `GET /v1/public/names` | The published names. |
+| [`GetPublicName`](api-public.md#GetPublicName) | `GET /v1/public/names/{id}` | One published name. |
+| [`CreatePublicName`](api-public.md#CreatePublicName) | `POST /v1/public/names` | Publish a name with its first server. It goes live when its A record points to the public IP. |
+| [`UpdatePublicName`](api-public.md#UpdatePublicName) | `PATCH /v1/public/names/{id}` | Change a name's settings (fields left out stay). |
+| [`DeletePublicName`](api-public.md#DeletePublicName) | `DELETE /v1/public/names/{id}` | Stop publishing a name. |
+| [`AddPublicBackend`](api-public.md#AddPublicBackend) | `POST /v1/public/names/{id}/backends` | Add a server behind a name. |
+| [`RemovePublicBackend`](api-public.md#RemovePublicBackend) | `DELETE /v1/public/names/{id}/backends/{backend}` | Remove a server. |
+
+<a id="svc-resources"></a>
+
+## Resources and tags
+
+[Resources and tags API](api-resources.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListResources`](api-resources.md#ListResources) | `GET /v1/resources` | Resources, with filters. |
+| [`GetResource`](api-resources.md#GetResource) | `GET /v1/resources/{id}` | One resource. |
+| [`TagResource`](api-resources.md#TagResource) | `POST /v1/resources/{id}/tags` | Add or change tags on a resource (at most 50 tags). |
+| [`UntagResource`](api-resources.md#UntagResource) | `POST /v1/resources/{id}/untag` | Remove tags from a resource. |
+
+<a id="svc-security"></a>
+
+## Security
+
+[Security API](api-security.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`GetSecuritySummary`](api-security.md#GetSecuritySummary) | `GET /v1/security/summary` | The last 24 hours in numbers. |
+| [`ListSensors`](api-security.md#ListSensors) | `GET /v1/security/sensors` | The sensors on your servers. |
+
+---
+
+Generated from the API model of the VDR Tech platform. The same pages are at https://vdrtech.ai/docs/api-reference/.

@@ -8,6 +8,8 @@ import "context"
 type services struct {
 	// Zero Trust Access: Sites, reachable resources, access grants and subnets.
 	Access *AccessService
+	// AI gateway: Gateways that replace personal data in prompts to AI sites, their settings and events.
+	AIGateway *AIGatewayService
 	// Billing: Usage and costs.
 	Billing *BillingService
 	// Virtual machines: Instances, instance types, images and regions.
@@ -28,6 +30,7 @@ type services struct {
 
 func (c *Client) init() {
 	c.Access = &AccessService{c}
+	c.AIGateway = &AIGatewayService{c}
 	c.Billing = &BillingService{c}
 	c.Compute = &ComputeService{c}
 	c.Containers = &ContainersService{c}
@@ -82,6 +85,78 @@ func (s *AccessService) DeleteAccessGrant(ctx context.Context, in *NumIDInput) e
 func (s *AccessService) ListSubnets(ctx context.Context) (*SubnetList, error) {
 	var out SubnetList
 	if err := s.c.call(ctx, "GET", "/v1/access/subnets", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// AIGatewayService is the ai gateway API. Gateways that replace personal data in prompts to AI sites, their settings and events.
+type AIGatewayService struct{ c *Client }
+
+// ListAIGateways: The gateways.
+func (s *AIGatewayService) ListAIGateways(ctx context.Context) (*AIGatewayList, error) {
+	var out AIGatewayList
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/gateways", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAIGateway: One gateway.
+func (s *AIGatewayService) GetAIGateway(ctx context.Context, in *IDInput) (*AIGateway, error) {
+	var out AIGateway
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/gateways/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateAIGateway: Add a gateway. Its server is made in your network; it is ready in about 5 minutes.
+// The work goes on after the answer.
+func (s *AIGatewayService) CreateAIGateway(ctx context.Context, in *CreateAIGatewayInput) (*AIGateway, error) {
+	var out AIGateway
+	if err := s.c.call(ctx, "POST", "/v1/aigateway/gateways", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteAIGateway: Delete a gateway and its server.
+func (s *AIGatewayService) DeleteAIGateway(ctx context.Context, in *IDInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/aigateway/gateways/{id}", in, nil)
+}
+
+// GetAIGatewayCA: The gateway's CA certificate.
+func (s *AIGatewayService) GetAIGatewayCA(ctx context.Context, in *IDInput) (*AIGatewayCA, error) {
+	var out AIGatewayCA
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/gateways/{id}/ca", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAISettings: The organisation's gateway settings.
+func (s *AIGatewayService) GetAISettings(ctx context.Context) (*AISettings, error) {
+	var out AISettings
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/settings", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateAISettings: Change the settings (fields left out stay). The gateways take the change within a minute.
+func (s *AIGatewayService) UpdateAISettings(ctx context.Context, in *UpdateAISettingsInput) (*AISettings, error) {
+	var out AISettings
+	if err := s.c.call(ctx, "PATCH", "/v1/aigateway/settings", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListAIEvents: The newest events of the gateways.
+func (s *AIGatewayService) ListAIEvents(ctx context.Context, in *ListAIEventsInput) (*AIEventList, error) {
+	var out AIEventList
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/events", in, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil

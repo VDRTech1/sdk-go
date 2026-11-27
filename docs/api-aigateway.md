@@ -1,0 +1,552 @@
+# AI gateway API
+
+The operations of this service, with their parameters, examples and answers. Read the [authentication guide](api-authentication.md) first.
+
+<a id="operations"></a>
+
+## Operations
+
+Gateways that replace personal data in prompts to AI sites, their settings and events. SDK: `c.AIGateway` · CLI: `vdr aigateway` · HTTP: `https://api.vdrtech.ai/v1/aigateway/`
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListAIGateways`](#ListAIGateways) | `GET /v1/aigateway/gateways` | The gateways. |
+| [`GetAIGateway`](#GetAIGateway) | `GET /v1/aigateway/gateways/{id}` | One gateway. |
+| [`CreateAIGateway`](#CreateAIGateway) | `POST /v1/aigateway/gateways` | Add a gateway. Its server is made in your network; it is ready in about 5 minutes. |
+| [`DeleteAIGateway`](#DeleteAIGateway) | `DELETE /v1/aigateway/gateways/{id}` | Delete a gateway and its server. |
+| [`GetAIGatewayCA`](#GetAIGatewayCA) | `GET /v1/aigateway/gateways/{id}/ca` | The gateway's CA certificate. |
+| [`GetAISettings`](#GetAISettings) | `GET /v1/aigateway/settings` | The organisation's gateway settings. |
+| [`UpdateAISettings`](#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
+| [`ListAIEvents`](#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
+
+<a id="ListAIGateways"></a>
+
+## ListAIGateways
+
+The gateways.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/gateways
+```
+
+### Examples
+
+```
+# Command line
+vdr aigateway list-ai-gateways
+
+// Go SDK
+out, err := c.AIGateway.ListAIGateways(ctx)
+```
+
+```
+GET /v1/aigateway/gateways HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIGatewayList](#obj-AIGatewayList) object:
+
+```
+{
+  "items": [
+    {
+      "id": "aig-3f9a2c7d1e04",
+      "name": "web-1",
+      "status": "running",
+      "error": "",
+      "region": "fr1",
+      "address": "10.145.0.10",
+      "proxy_file": "example",
+      "version": "1.9.1",
+      "seen_at": "2026-11-27T10:15:00Z",
+      "created_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAIGateway"></a>
+
+## GetAIGateway
+
+One gateway.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/gateways/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-gateway --id aig-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.AIGateway.GetAIGateway(ctx, &vdr.IDInput{ID: "aig-3f9a2c7d1e04"})
+```
+
+```
+GET /v1/aigateway/gateways/aig-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIGateway](#obj-AIGateway) object:
+
+```
+{
+  "id": "aig-3f9a2c7d1e04",
+  "name": "web-1",
+  "status": "running",
+  "error": "",
+  "region": "fr1",
+  "address": "10.145.0.10",
+  "proxy_file": "example",
+  "version": "1.9.1",
+  "seen_at": "2026-11-27T10:15:00Z",
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="CreateAIGateway"></a>
+
+## CreateAIGateway
+
+Add a gateway. Its server is made in your network; it is ready in about 5 minutes.
+
+The work continues after the answer. Read the resource until its status changes, or use `--wait` in the command line and the waiters of the SDK.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/aigateway/gateways
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `name` | body | string | yes | 2 to 60 characters, unique in the organisation. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway create-ai-gateway --name web-1 --wait
+
+// Go SDK
+out, err := c.AIGateway.CreateAIGateway(ctx, &vdr.CreateAIGatewayInput{Name: "web-1"})
+```
+
+```
+POST /v1/aigateway/gateways HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "name": "web-1"
+}
+```
+
+### Answer
+
+`202 Accepted`, an [AIGateway](#obj-AIGateway) object:
+
+```
+{
+  "id": "aig-3f9a2c7d1e04",
+  "name": "web-1",
+  "status": "running",
+  "error": "",
+  "region": "fr1",
+  "address": "10.145.0.10",
+  "proxy_file": "example",
+  "version": "1.9.1",
+  "seen_at": "2026-11-27T10:15:00Z",
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="DeleteAIGateway"></a>
+
+## DeleteAIGateway
+
+Delete a gateway and its server.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/aigateway/gateways/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway delete-ai-gateway --id aig-3f9a2c7d1e04
+
+// Go SDK
+err := c.AIGateway.DeleteAIGateway(ctx, &vdr.IDInput{ID: "aig-3f9a2c7d1e04"})
+```
+
+```
+DELETE /v1/aigateway/gateways/aig-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAIGatewayCA"></a>
+
+## GetAIGatewayCA
+
+The gateway's CA certificate.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/gateways/{id}/ca
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-gateway-ca --id aig-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.AIGateway.GetAIGatewayCA(ctx, &vdr.IDInput{ID: "aig-3f9a2c7d1e04"})
+```
+
+```
+GET /v1/aigateway/gateways/aig-3f9a2c7d1e04/ca HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIGatewayCA](#obj-AIGatewayCA) object:
+
+```
+{
+  "pem": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAISettings"></a>
+
+## GetAISettings
+
+The organisation's gateway settings.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/settings
+```
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-settings
+
+// Go SDK
+out, err := c.AIGateway.GetAISettings(ctx)
+```
+
+```
+GET /v1/aigateway/settings HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AISettings](#obj-AISettings) object:
+
+```
+{
+  "destinations": [
+    "203.0.113.0/24"
+  ],
+  "blocked": [
+    "203.0.113.0/24"
+  ],
+  "detectors": [
+    "203.0.113.0/24"
+  ],
+  "terms": [
+    "203.0.113.0/24"
+  ],
+  "detector_kinds": [
+    "203.0.113.0/24"
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="UpdateAISettings"></a>
+
+## UpdateAISettings
+
+Change the settings (fields left out stay). The gateways take the change within a minute.
+
+### Request
+
+```
+PATCH https://api.vdrtech.ai/v1/aigateway/settings
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `destinations` | body | array of string or null | no | At most 200. |
+| `blocked` | body | array of string or null | no | At most 200. |
+| `detectors` | body | array of string or null | no |  |
+| `terms` | body | array of string or null | no | At most 1,000. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway update-ai-settings
+
+// Go SDK
+out, err := c.AIGateway.UpdateAISettings(ctx, &vdr.UpdateAISettingsInput{})
+```
+
+```
+PATCH /v1/aigateway/settings HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "destinations": [
+    "203.0.113.0/24"
+  ],
+  "blocked": [
+    "203.0.113.0/24"
+  ],
+  "detectors": [
+    "203.0.113.0/24"
+  ],
+  "terms": [
+    "203.0.113.0/24"
+  ]
+}
+```
+
+### Answer
+
+`200 OK`, an [AISettings](#obj-AISettings) object:
+
+```
+{
+  "destinations": [
+    "203.0.113.0/24"
+  ],
+  "blocked": [
+    "203.0.113.0/24"
+  ],
+  "detectors": [
+    "203.0.113.0/24"
+  ],
+  "terms": [
+    "203.0.113.0/24"
+  ],
+  "detector_kinds": [
+    "203.0.113.0/24"
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ListAIEvents"></a>
+
+## ListAIEvents
+
+The newest events of the gateways.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/events
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `limit` | query | integer | no | 1 to 1,000; default 200. The newest first. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway list-ai-events
+
+// Go SDK
+out, err := c.AIGateway.ListAIEvents(ctx, &vdr.ListAIEventsInput{})
+```
+
+```
+GET /v1/aigateway/events HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIEventList](#obj-AIEventList) object:
+
+```
+{
+  "items": [
+    {
+      "at": "2026-11-27T10:15:00Z",
+      "gateway": "example",
+      "client": "example",
+      "host": "www.example.com",
+      "method": "example",
+      "path": "/",
+      "decision": "example",
+      "found": {
+        "key": "value"
+      },
+      "tokenised": 1,
+      "status": 1
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="objects"></a>
+
+## Objects
+
+<a id="obj-AIGatewayList"></a>
+
+### AIGatewayList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [AIGateway](#obj-AIGateway) |  |
+
+<a id="obj-AIGateway"></a>
+
+### AIGateway
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | The resource ID (aig-…). |
+| `name` | string |  |
+| `status` | string | creating, installing, ready, failed |
+| `error` | string |  |
+| `region` | string |  |
+| `address` | string | Where devices send AI traffic: address:3128, in your network. |
+| `proxy_file` | string | The proxy file (PAC) for Group Policy or MDM. |
+| `version` | string |  |
+| `seen_at` | time or null | The last call of the gateway to the platform. |
+| `created_at` | time |  |
+
+<a id="obj-AIGatewayCA"></a>
+
+### AIGatewayCA
+
+| Field | Type | Description |
+|---|---|---|
+| `pem` | string | The organisation's CA certificate. Put it in the devices' trusted root store. |
+
+<a id="obj-AISettings"></a>
+
+### AISettings
+
+| Field | Type | Description |
+|---|---|---|
+| `destinations` | array of string | AI sites whose traffic the gateway inspects (a name covers its subdomains). |
+| `blocked` | array of string | Sites the gateway refuses (403). |
+| `detectors` | array of string | The detectors that are on. |
+| `terms` | array of string | The organisation's own words to replace (client and case names). |
+| `detector_kinds` | array of string | Every detector there is. |
+
+<a id="obj-AIEventList"></a>
+
+### AIEventList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [AIEvent](#obj-AIEvent) |  |
+
+<a id="obj-AIEvent"></a>
+
+### AIEvent
+
+| Field | Type | Description |
+|---|---|---|
+| `at` | time |  |
+| `gateway` | string | The gateway's resource ID. |
+| `client` | string | The device's address. |
+| `host` | string |  |
+| `method` | string |  |
+| `path` | string |  |
+| `decision` | string | tokenised, passed, blocked |
+| `found` | object of integer | Values found, by detector. The text itself is never recorded. |
+| `tokenised` | integer |  |
+| `status` | integer | The AI site's HTTP status. |
+
+---
+
+Generated from the API model of the VDR Tech platform. The same pages are at https://vdrtech.ai/docs/api-aigateway/.
