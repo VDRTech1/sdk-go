@@ -14,6 +14,8 @@ Domains hosted on VDR Tech's name servers and their records. SDK: `c.Dns` · CLI
 | [`GetDNSZone`](#GetDNSZone) | `GET /v1/dns/zones/{id}` | One domain. |
 | [`CreateDNSZone`](#CreateDNSZone) | `POST /v1/dns/zones` | Host a domain. It is active when the registrar points to ns1.vdrtech.ai and ns2.vdrtech.ai. |
 | [`DeleteDNSZone`](#DeleteDNSZone) | `DELETE /v1/dns/zones/{id}` | Stop hosting a domain. Its records are deleted. |
+| [`EnableDNSSEC`](#EnableDNSSEC) | `POST /v1/dns/zones/{id}/dnssec` | Sign the domain. Then put the DS record at the registrar. |
+| [`DisableDNSSEC`](#DisableDNSSEC) | `DELETE /v1/dns/zones/{id}/dnssec` | Stop signing. Refused while the registrar has a DS record for the domain. |
 | [`CheckDNSZone`](#CheckDNSZone) | `POST /v1/dns/zones/{id}/check` | Check the delegation now. |
 | [`ListDNSRecords`](#ListDNSRecords) | `GET /v1/dns/zones/{id}/records` | A domain's records (without the SOA and NS that VDR Tech makes). |
 | [`CreateDNSRecord`](#CreateDNSRecord) | `POST /v1/dns/zones/{id}/records` | Add a record. The name servers answer it within a minute. |
@@ -72,7 +74,10 @@ X-Vdr-Content-Sha256: …
       "project_id": 7,
       "checked_at": "2026-11-27T10:15:00Z",
       "active_at": "2026-11-27T10:15:00Z",
-      "created_at": "2026-11-27T10:15:00Z"
+      "created_at": "2026-11-27T10:15:00Z",
+      "dnssec": "example",
+      "ds": "example",
+      "dnskey": "example"
     }
   ]
 }
@@ -132,7 +137,10 @@ X-Vdr-Content-Sha256: …
   "project_id": 7,
   "checked_at": "2026-11-27T10:15:00Z",
   "active_at": "2026-11-27T10:15:00Z",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "dnssec": "example",
+  "ds": "example",
+  "dnskey": "example"
 }
 ```
 
@@ -197,7 +205,10 @@ Content-Type: application/json
   "project_id": 7,
   "checked_at": "2026-11-27T10:15:00Z",
   "active_at": "2026-11-27T10:15:00Z",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "dnssec": "example",
+  "ds": "example",
+  "dnskey": "example"
 }
 ```
 
@@ -240,6 +251,128 @@ X-Vdr-Content-Sha256: …
 ### Answer
 
 `204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="EnableDNSSEC"></a>
+
+## EnableDNSSEC
+
+Sign the domain. Then put the DS record at the registrar.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/dns/zones/{id}/dnssec
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr dns enable-dnssec --id 001
+
+// Go SDK
+out, err := c.Dns.EnableDNSSEC(ctx, &vdr.IDInput{ID: "001"})
+```
+
+```
+POST /v1/dns/zones/001/dnssec HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [DNSZone](#obj-DNSZone) object:
+
+```
+{
+  "id": "001",
+  "name": "web-1",
+  "status": "running",
+  "note": "example",
+  "name_servers": [
+    "203.0.113.0/24"
+  ],
+  "serial": 1,
+  "records": 1,
+  "project_id": 7,
+  "checked_at": "2026-11-27T10:15:00Z",
+  "active_at": "2026-11-27T10:15:00Z",
+  "created_at": "2026-11-27T10:15:00Z",
+  "dnssec": "example",
+  "ds": "example",
+  "dnskey": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="DisableDNSSEC"></a>
+
+## DisableDNSSEC
+
+Stop signing. Refused while the registrar has a DS record for the domain.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/dns/zones/{id}/dnssec
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr dns disable-dnssec --id 001
+
+// Go SDK
+out, err := c.Dns.DisableDNSSEC(ctx, &vdr.IDInput{ID: "001"})
+```
+
+```
+DELETE /v1/dns/zones/001/dnssec HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [DNSZone](#obj-DNSZone) object:
+
+```
+{
+  "id": "001",
+  "name": "web-1",
+  "status": "running",
+  "note": "example",
+  "name_servers": [
+    "203.0.113.0/24"
+  ],
+  "serial": 1,
+  "records": 1,
+  "project_id": 7,
+  "checked_at": "2026-11-27T10:15:00Z",
+  "active_at": "2026-11-27T10:15:00Z",
+  "created_at": "2026-11-27T10:15:00Z",
+  "dnssec": "example",
+  "ds": "example",
+  "dnskey": "example"
+}
+```
 
 Errors: see [errors and limits](api-errors.md).
 
@@ -295,7 +428,10 @@ X-Vdr-Content-Sha256: …
   "project_id": 7,
   "checked_at": "2026-11-27T10:15:00Z",
   "active_at": "2026-11-27T10:15:00Z",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "dnssec": "example",
+  "ds": "example",
+  "dnskey": "example"
 }
 ```
 
@@ -664,6 +800,9 @@ Errors: see [errors and limits](api-errors.md).
 | `checked_at` | time or null |  |
 | `active_at` | time or null |  |
 | `created_at` | time |  |
+| `dnssec` | string | off, waiting (add the DS at the registrar), secure, or wrong (the registrar has another DS). |
+| `ds` | string | The DS record for the registrar: key tag, algorithm (13), digest type (2), digest. |
+| `dnskey` | string | The zone's key, for registrars that ask for it instead of the DS. |
 
 <a id="obj-DNSRecordList"></a>
 
@@ -686,7 +825,7 @@ Errors: see [errors and limits](api-errors.md).
 | `value` | string | SRV: weight port target. CAA: flags tag "value". |
 | `ttl` | integer | 60 to 86400 seconds. |
 | `priority` | integer | MX and SRV. |
-| `managed` | string | public_access: Public Access keeps this record; it cannot be changed here. |
+| `managed` | string | public_access or container_apps: the platform keeps this record; it cannot be changed here. |
 
 <a id="obj-DNSImportResult"></a>
 

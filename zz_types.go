@@ -399,7 +399,7 @@ type DNSRecord struct {
 	TTL int `json:"ttl"`
 	// MX and SRV.
 	Priority int `json:"priority,omitempty"`
-	// public_access: Public Access keeps this record; it cannot be changed here.
+	// public_access or container_apps: the platform keeps this record; it cannot be changed here.
 	Managed string `json:"managed,omitempty"`
 }
 
@@ -440,6 +440,12 @@ type DNSZone struct {
 	CheckedAt *time.Time `json:"checked_at"`
 	ActiveAt  *time.Time `json:"active_at"`
 	CreatedAt time.Time  `json:"created_at"`
+	// off, waiting (add the DS at the registrar), secure, or wrong (the registrar has another DS).
+	DNSSEC string `json:"dnssec"`
+	// The DS record for the registrar: key tag, algorithm (13), digest type (2), digest.
+	DS string `json:"ds,omitempty"`
+	// The zone's key, for registrars that ask for it instead of the DS.
+	DNSKEY string `json:"dnskey,omitempty"`
 }
 
 type DNSZoneFile struct {

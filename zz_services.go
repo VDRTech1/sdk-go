@@ -587,6 +587,24 @@ func (s *DnsService) DeleteDNSZone(ctx context.Context, in *IDInput) error {
 	return s.c.call(ctx, "DELETE", "/v1/dns/zones/{id}", in, nil)
 }
 
+// EnableDNSSEC: Sign the domain. Then put the DS record at the registrar.
+func (s *DnsService) EnableDNSSEC(ctx context.Context, in *IDInput) (*DNSZone, error) {
+	var out DNSZone
+	if err := s.c.call(ctx, "POST", "/v1/dns/zones/{id}/dnssec", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DisableDNSSEC: Stop signing. Refused while the registrar has a DS record for the domain.
+func (s *DnsService) DisableDNSSEC(ctx context.Context, in *IDInput) (*DNSZone, error) {
+	var out DNSZone
+	if err := s.c.call(ctx, "DELETE", "/v1/dns/zones/{id}/dnssec", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // CheckDNSZone: Check the delegation now.
 func (s *DnsService) CheckDNSZone(ctx context.Context, in *IDInput) (*DNSZone, error) {
 	var out DNSZone

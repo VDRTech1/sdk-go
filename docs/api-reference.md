@@ -127,6 +127,8 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`GetDNSZone`](api-dns.md#GetDNSZone) | `GET /v1/dns/zones/{id}` | One domain. |
 | [`CreateDNSZone`](api-dns.md#CreateDNSZone) | `POST /v1/dns/zones` | Host a domain. It is active when the registrar points to ns1.vdrtech.ai and ns2.vdrtech.ai. |
 | [`DeleteDNSZone`](api-dns.md#DeleteDNSZone) | `DELETE /v1/dns/zones/{id}` | Stop hosting a domain. Its records are deleted. |
+| [`EnableDNSSEC`](api-dns.md#EnableDNSSEC) | `POST /v1/dns/zones/{id}/dnssec` | Sign the domain. Then put the DS record at the registrar. |
+| [`DisableDNSSEC`](api-dns.md#DisableDNSSEC) | `DELETE /v1/dns/zones/{id}/dnssec` | Stop signing. Refused while the registrar has a DS record for the domain. |
 | [`CheckDNSZone`](api-dns.md#CheckDNSZone) | `POST /v1/dns/zones/{id}/check` | Check the delegation now. |
 | [`ListDNSRecords`](api-dns.md#ListDNSRecords) | `GET /v1/dns/zones/{id}/records` | A domain's records (without the SOA and NS that VDR Tech makes). |
 | [`CreateDNSRecord`](api-dns.md#CreateDNSRecord) | `POST /v1/dns/zones/{id}/records` | Add a record. The name servers answer it within a minute. |
