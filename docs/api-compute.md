@@ -222,7 +222,8 @@ X-Vdr-Content-Sha256: …
       "disk_gb": 60,
       "ipv4": "10.145.0.10",
       "status": "running",
-      "created_at": "2026-11-27T10:15:00Z"
+      "created_at": "2026-11-27T10:15:00Z",
+      "private_key": "example"
     }
   ]
 }
@@ -280,7 +281,8 @@ X-Vdr-Content-Sha256: …
   "disk_gb": 60,
   "ipv4": "10.145.0.10",
   "status": "running",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "private_key": "example"
 }
 ```
 
@@ -307,17 +309,20 @@ POST https://api.vdrtech.ai/v1/compute/instances
 | `image` | body | string | no | An image key from ListImages. Default: the platform's default image. |
 | `region` | body | string | no | Default: the organisation's region. |
 | `project_id` | body | integer | no | Default: the organisation's first project. |
-| `ssh_key` | body | string | yes | An Ed25519, ECDSA or RSA public key. |
+| `ssh_key` | body | string | no | Ed25519, ECDSA or RSA public keys, one on each line. |
+| `generate_key` | body | boolean | no | Make a key pair: the private key is in this answer only. |
+| `username` | body | string | no | The sign-in user. Default: the image's own user. |
+| `password` | body | string | no | The user's password, 12 to 128 characters. Never kept. Give at least one of ssh_key, generate_key, password. |
 | `subnet_id` | body | integer | no | A cloud subnet; 0: the default. |
 
 ### Examples
 
 ```
 # Command line
-vdr compute create-instance --name web-1 --type micro --ssh-key "$(cat ~/.ssh/id_ed25519.pub)" --wait
+vdr compute create-instance --name web-1 --type micro --wait
 
 // Go SDK
-out, err := c.Compute.CreateInstance(ctx, &vdr.CreateInstanceInput{Name: "web-1", Type: "micro", SSHKey: "ssh-ed25519 AAAAC3Nz…"})
+out, err := c.Compute.CreateInstance(ctx, &vdr.CreateInstanceInput{Name: "web-1", Type: "micro"})
 ```
 
 ```
@@ -335,6 +340,9 @@ Content-Type: application/json
   "region": "fr1",
   "project_id": 7,
   "ssh_key": "ssh-ed25519 AAAAC3Nz… ana@laptop",
+  "generate_key": true,
+  "username": "c42_shop__app",
+  "password": "Yq8…(shown once)",
   "subnet_id": 1
 }
 ```
@@ -355,7 +363,8 @@ Content-Type: application/json
   "disk_gb": 60,
   "ipv4": "10.145.0.10",
   "status": "running",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "private_key": "example"
 }
 ```
 
@@ -411,7 +420,8 @@ X-Vdr-Content-Sha256: …
   "disk_gb": 60,
   "ipv4": "10.145.0.10",
   "status": "running",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "private_key": "example"
 }
 ```
 
@@ -467,7 +477,8 @@ X-Vdr-Content-Sha256: …
   "disk_gb": 60,
   "ipv4": "10.145.0.10",
   "status": "running",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "private_key": "example"
 }
 ```
 
@@ -523,7 +534,8 @@ X-Vdr-Content-Sha256: …
   "disk_gb": 60,
   "ipv4": "10.145.0.10",
   "status": "running",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "private_key": "example"
 }
 ```
 
@@ -624,6 +636,7 @@ Errors: see [errors and limits](api-errors.md).
 | `ipv4` | string | The private address. |
 | `status` | string | provisioning, running, stopped, suspended |
 | `created_at` | time |  |
+| `private_key` | string | Only in the CreateInstance answer, with generate_key. |
 
 <a id="obj-Region"></a>
 

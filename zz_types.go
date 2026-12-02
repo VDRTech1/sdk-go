@@ -55,6 +55,13 @@ type AIGatewayList struct {
 	Items []AIGateway `json:"items"`
 }
 
+type AIPattern struct {
+	// 2 to 16 capital letters and digits, for example CASE. Values become [CASE_1].
+	Kind string `json:"kind"`
+	// A regular expression (RE2), for example CASE-\d{4,8}.
+	Pattern string `json:"pattern"`
+}
+
 type AISettings struct {
 	// AI sites whose traffic the gateway inspects (a name covers its subdomains).
 	Destinations []string `json:"destinations"`
@@ -64,7 +71,9 @@ type AISettings struct {
 	Detectors []string `json:"detectors"`
 	// The organisation's own words to replace (client and case names).
 	Terms []string `json:"terms"`
-	// Every detector there is.
+	// The organisation's own detectors (case numbers and the like).
+	Patterns []AIPattern `json:"patterns"`
+	// Every detector there is. USERNAME (first.last) is off unless chosen.
 	DetectorKinds []string `json:"detector_kinds"`
 }
 
@@ -181,6 +190,19 @@ type AppLogs struct {
 	Pods map[string]string `json:"pods"`
 }
 
+type ApplyTagInput struct {
+	Key   string `json:"key" req:"1"`
+	Value string `json:"value"`
+	// At most 500.
+	ResourceIDs []string `json:"resource_ids" req:"1"`
+	// true: take the key off these resources.
+	Remove bool `json:"remove"`
+}
+
+type ApplyTagResult struct {
+	Changed int `json:"changed"`
+}
+
 type ContainerPlan struct {
 	Key      string  `json:"key"`
 	Label    string  `json:"label"`
@@ -207,7 +229,7 @@ type CreateAccessGrantInput struct {
 	// resource or tag.
 	TargetType string `json:"target_type" req:"1"`
 	TargetID   string `json:"target_id" req:"1"`
-	// Default tcp.
+	// tcp, udp, icmp or any. Default: any (all traffic).
 	Protocol string `json:"protocol"`
 	Ports    string `json:"ports"`
 }
@@ -230,6 +252,12 @@ type CreateAppInput struct {
 	// A folder kept across restarts.
 	DataPath string `json:"data_path"`
 	DataGB   int    `json:"data_gb"`
+}
+
+type CreateDNSZoneInput struct {
+	// The domain, for example example.com.
+	Name      string `json:"name" req:"1"`
+	ProjectID int64  `json:"project_id"`
 }
 
 type CreateDatabaseInput struct {
@@ -281,8 +309,14 @@ type CreateInstanceInput struct {
 	Region string `json:"region"`
 	// Default: the organisation's first project.
 	ProjectID int64 `json:"project_id"`
-	// An Ed25519, ECDSA or RSA public key.
-	SSHKey string `json:"ssh_key" req:"1"`
+	// Ed25519, ECDSA or RSA public keys, one on each line.
+	SSHKey string `json:"ssh_key"`
+	// Make a key pair: the private key is in this answer only.
+	GenerateKey bool `json:"generate_key"`
+	// The sign-in user. Default: the image's own user.
+	Username string `json:"username"`
+	// The user's password, 12 to 128 characters. Never kept. Give at least one of ssh_key, generate_key, password.
+	Password string `json:"password"`
 	// A cloud subnet; 0: the default.
 	SubnetID int64 `json:"subnet_id"`
 }
@@ -314,6 +348,14 @@ type CreateRegistryLoginInput struct {
 	Push bool `json:"push"`
 }
 
+type CreateTagKeyInput struct {
+	// Up to 128 characters.
+	Key         string `json:"key" req:"1"`
+	Description string `json:"description"`
+	// Empty: any value. At most 100.
+	Allowed []string `json:"allowed_values"`
+}
+
 type CreateTokenInput struct {
 	// 2 to 60 characters, unique in the organisation.
 	Name string `json:"name" req:"1"`
@@ -336,6 +378,76 @@ type CreateTokenRuleInput struct {
 	Countries []string `json:"countries"`
 	// Left out: true.
 	Enabled *bool `json:"enabled"`
+}
+
+type DNSImportResult struct {
+	Added int `json:"added"`
+	// Each skipped line and why.
+	Skipped []string `json:"skipped"`
+}
+
+type DNSRecord struct {
+	ID int64 `json:"id"`
+	// Relative to the domain; @ is the domain itself, * a wildcard.
+	Name string `json:"name"`
+	FQDN string `json:"fqdn"`
+	// A, AAAA, CNAME, MX, TXT, SRV, CAA or NS.
+	Type string `json:"type"`
+	// SRV: weight port target. CAA: flags tag "value".
+	Value string `json:"value"`
+	// 60 to 86400 seconds.
+	TTL int `json:"ttl"`
+	// MX and SRV.
+	Priority int `json:"priority,omitempty"`
+	// public_access: Public Access keeps this record; it cannot be changed here.
+	Managed string `json:"managed,omitempty"`
+}
+
+type DNSRecordInput struct {
+	// The domain's resource ID or numeric ID.
+	ID    string `json:"-" path:"id" req:"1"`
+	Name  string `json:"name" req:"1"`
+	Type  string `json:"type" req:"1"`
+	Value string `json:"value" req:"1"`
+	// Default 300.
+	TTL      int `json:"ttl"`
+	Priority int `json:"priority"`
+}
+
+type DNSRecordList struct {
+	Items []DNSRecord `json:"items"`
+}
+
+type DNSRecordRef struct {
+	ID       string `json:"-" path:"id" req:"1"`
+	RecordID int64  `json:"-" path:"record" req:"1"`
+}
+
+type DNSZone struct {
+	// The resource ID (dnsz-…).
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// pending (the registrar does not point to the name servers yet) or active.
+	Status string `json:"status"`
+	// What the last check found, when there is something to do.
+	Note string `json:"note,omitempty"`
+	// Set these at your registrar.
+	NameServers []string `json:"name_servers"`
+	// The SOA serial. It goes up with every change.
+	Serial    int64      `json:"serial"`
+	Records   int        `json:"records"`
+	ProjectID *int64     `json:"project_id"`
+	CheckedAt *time.Time `json:"checked_at"`
+	ActiveAt  *time.Time `json:"active_at"`
+	CreatedAt time.Time  `json:"created_at"`
+}
+
+type DNSZoneFile struct {
+	ZoneFile string `json:"zone_file"`
+}
+
+type DNSZoneList struct {
+	Items []DNSZone `json:"items"`
 }
 
 type Database struct {
@@ -512,6 +624,12 @@ type ImageList struct {
 	Items []Image `json:"items"`
 }
 
+type ImportDNSZoneInput struct {
+	ID string `json:"-" path:"id" req:"1"`
+	// Records in BIND form, as other DNS providers export them.
+	ZoneFile string `json:"zone_file" req:"1"`
+}
+
 type Instance struct {
 	// vm-3f9a2c7d1e04
 	ID string `json:"id"`
@@ -529,6 +647,8 @@ type Instance struct {
 	// provisioning, running, stopped, suspended
 	Status    string    `json:"status"`
 	CreatedAt time.Time `json:"created_at"`
+	// Only in the CreateInstance answer, with generate_key.
+	PrivateKey string `json:"private_key,omitempty"`
 }
 
 type InstanceList struct {
@@ -680,6 +800,12 @@ type PublicNameList struct {
 	Items []PublicName `json:"items"`
 }
 
+type RefreshedToken struct {
+	Token Token `json:"token"`
+	// Shown only in this answer.
+	BearerToken string `json:"bearer_token"`
+}
+
 type Region struct {
 	// fr1, pt1
 	Code string `json:"code"`
@@ -701,6 +827,12 @@ type RegistryLogin struct {
 
 type RegistryLoginList struct {
 	Items []RegistryLogin `json:"items"`
+}
+
+type RenameTagValueInput struct {
+	Key      string `json:"key" req:"1"`
+	OldValue string `json:"old_value"`
+	NewValue string `json:"new_value"`
 }
 
 type Repository struct {
@@ -801,10 +933,35 @@ type Tag struct {
 	Value string `json:"value"`
 }
 
+type TagKey struct {
+	Key         string `json:"key"`
+	Description string `json:"description"`
+	// Empty: any value.
+	Allowed []string `json:"allowed_values"`
+	// false: only in use on resources.
+	Defined     bool       `json:"defined"`
+	Resources   int        `json:"resources"`
+	Values      []TagValue `json:"values"`
+	AccessRules int        `json:"access_rules"`
+}
+
+type TagKeyInput struct {
+	Key string `json:"key" req:"1"`
+}
+
+type TagKeyList struct {
+	Items []TagKey `json:"items"`
+}
+
 type TagResourceInput struct {
 	ID string `json:"-" path:"id" req:"1"`
 	// Tags to add or change. Other tags stay.
 	Tags map[string]string `json:"tags" req:"1"`
+}
+
+type TagValue struct {
+	Value     string `json:"value"`
+	Resources int    `json:"resources"`
 }
 
 type Token struct {
@@ -880,6 +1037,8 @@ type UpdateAISettingsInput struct {
 	Detectors *[]string `json:"detectors"`
 	// At most 1,000.
 	Terms *[]string `json:"terms"`
+	// At most 50.
+	Patterns *[]AIPattern `json:"patterns"`
 }
 
 type UpdateAppInput struct {
@@ -900,6 +1059,16 @@ type UpdateAppInput struct {
 	Env map[string]string `json:"env"`
 }
 
+type UpdateDNSRecordInput struct {
+	ID       string `json:"-" path:"id" req:"1"`
+	RecordID int64  `json:"-" path:"record" req:"1"`
+	Name     string `json:"name" req:"1"`
+	Type     string `json:"type" req:"1"`
+	Value    string `json:"value" req:"1"`
+	TTL      int    `json:"ttl"`
+	Priority int    `json:"priority"`
+}
+
 type UpdatePublicNameInput struct {
 	ID            string    `json:"-" path:"id" req:"1"`
 	Mode          *string   `json:"mode"`
@@ -911,6 +1080,16 @@ type UpdatePublicNameInput struct {
 	Deny          *[]string `json:"deny"`
 	RateLimit     *int      `json:"rate_limit"`
 	Balance       *string   `json:"balance"`
+}
+
+type UpdateTagKeyInput struct {
+	Key string `json:"key" req:"1"`
+	// Empty: keep the name.
+	NewKey string `json:"new_key"`
+	// Left out: keep.
+	Description *string `json:"description"`
+	// Left out: keep.
+	Allowed *[]string `json:"allowed_values"`
 }
 
 type UpdateTokenInput struct {

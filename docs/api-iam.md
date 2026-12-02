@@ -24,6 +24,7 @@ Projects, users, groups, roles, API tokens and access keys. SDK: `c.IAM` · CLI:
 | [`GetToken`](#GetToken) | `GET /v1/iam/tokens/{id}` | One token, with its access keys and roles. |
 | [`UpdateToken`](#UpdateToken) | `PATCH /v1/iam/tokens/{id}` | Rename a token or change its expiry (fields left out stay). |
 | [`RevokeToken`](#RevokeToken) | `DELETE /v1/iam/tokens/{id}` | End a token, its access keys and its grants. |
+| [`RefreshToken`](#RefreshToken) | `POST /v1/iam/tokens/{id}/refresh` | Give a token a new bearer secret (in this answer only). The old one stops working at once. |
 | [`AddTokenRole`](#AddTokenRole) | `POST /v1/iam/tokens/{id}/roles` | Give a token a role on the organisation or a project. |
 | [`RemoveTokenRole`](#RemoveTokenRole) | `DELETE /v1/iam/tokens/{id}/roles/{grant}` | Take a role back from a token. |
 | [`ListTokenRules`](#ListTokenRules) | `GET /v1/iam/token-rules` | The sign-in rules of the API tokens: the networks and countries they may call from. |
@@ -816,6 +817,77 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="RefreshToken"></a>
+
+## RefreshToken
+
+Give a token a new bearer secret (in this answer only). The old one stops working at once.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/iam/tokens/{id}/refresh
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr iam refresh-token --id prj-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.IAM.RefreshToken(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+POST /v1/iam/tokens/prj-3f9a2c7d1e04/refresh HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [RefreshedToken](#obj-RefreshedToken) object:
+
+```
+{
+  "token": {
+    "id": 7,
+    "name": "web-1",
+    "prefix": "vdrk_AbCdEf",
+    "created_by": "ana@example.com",
+    "created_at": "2026-11-27T10:15:00Z",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "last_used_at": "2026-11-27T10:15:00Z",
+    "last_used_ip": "198.51.100.7",
+    "access_keys": [
+      {
+        "access_key_id": "VDRKZ4NMEQ2QX7LJ3B5A",
+        "created_at": "2026-11-27T10:15:00Z",
+        "last_used_at": "2026-11-27T10:15:00Z"
+      }
+    ],
+    "roles": [
+      {
+        "grant_id": 1,
+        "role": "operator",
+        "project_id": 7,
+        "project_name": "example"
+      }
+    ]
+  },
+  "bearer_token": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="AddTokenRole"></a>
 
 ## AddTokenRole
@@ -1467,6 +1539,15 @@ Errors: see [errors and limits](api-errors.md).
 | `last_used_ip` | string |  |
 | `access_keys` | array of [AccessKey](#obj-AccessKey) |  |
 | `roles` | array of [TokenRole](#obj-TokenRole) |  |
+
+<a id="obj-RefreshedToken"></a>
+
+### RefreshedToken
+
+| Field | Type | Description |
+|---|---|---|
+| `token` | [Token](#obj-Token) |  |
+| `bearer_token` | string | Shown only in this answer. |
 
 <a id="obj-TokenRuleList"></a>
 

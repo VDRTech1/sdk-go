@@ -325,6 +325,12 @@ X-Vdr-Content-Sha256: …
   "terms": [
     "203.0.113.0/24"
   ],
+  "patterns": [
+    {
+      "kind": "cloud",
+      "pattern": "example"
+    }
+  ],
   "detector_kinds": [
     "203.0.113.0/24"
   ]
@@ -351,6 +357,7 @@ PATCH https://api.vdrtech.ai/v1/aigateway/settings
 | `blocked` | body | array of string or null | no | At most 200. |
 | `detectors` | body | array of string or null | no |  |
 | `terms` | body | array of string or null | no | At most 1,000. |
+| `patterns` | body | array of AIPattern or null | no | At most 50. |
 
 ### Examples
 
@@ -382,6 +389,12 @@ Content-Type: application/json
   ],
   "terms": [
     "203.0.113.0/24"
+  ],
+  "patterns": [
+    {
+      "kind": "cloud",
+      "pattern": "example"
+    }
   ]
 }
 ```
@@ -403,6 +416,12 @@ Content-Type: application/json
   ],
   "terms": [
     "203.0.113.0/24"
+  ],
+  "patterns": [
+    {
+      "kind": "cloud",
+      "pattern": "example"
+    }
   ],
   "detector_kinds": [
     "203.0.113.0/24"
@@ -520,7 +539,8 @@ Errors: see [errors and limits](api-errors.md).
 | `blocked` | array of string | Sites the gateway refuses (403). |
 | `detectors` | array of string | The detectors that are on. |
 | `terms` | array of string | The organisation's own words to replace (client and case names). |
-| `detector_kinds` | array of string | Every detector there is. |
+| `patterns` | array of [AIPattern](#obj-AIPattern) | The organisation's own detectors (case numbers and the like). |
+| `detector_kinds` | array of string | Every detector there is. USERNAME (first.last) is off unless chosen. |
 
 <a id="obj-AIEventList"></a>
 
@@ -529,6 +549,15 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `items` | array of [AIEvent](#obj-AIEvent) |  |
+
+<a id="obj-AIPattern"></a>
+
+### AIPattern
+
+| Field | Type | Description |
+|---|---|---|
+| `kind` | string | 2 to 16 capital letters and digits, for example CASE. Values become [CASE_1]. |
+| `pattern` | string | A regular expression (RE2), for example CASE-\d{4,8}. |
 
 <a id="obj-AIEvent"></a>
 

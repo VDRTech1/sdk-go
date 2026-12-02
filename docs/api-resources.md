@@ -14,6 +14,12 @@ Every resource's ID, TRN, project and tags. SDK: `c.Resources` · CLI: `vdr reso
 | [`GetResource`](#GetResource) | `GET /v1/resources/{id}` | One resource. |
 | [`TagResource`](#TagResource) | `POST /v1/resources/{id}/tags` | Add or change tags on a resource (at most 50 tags). |
 | [`UntagResource`](#UntagResource) | `POST /v1/resources/{id}/untag` | Remove tags from a resource. |
+| [`ListTagKeys`](#ListTagKeys) | `GET /v1/resources/tag-keys` | The tag keys: defined ones and the ones in use, with their values. |
+| [`CreateTagKey`](#CreateTagKey) | `POST /v1/resources/tag-keys` | Define a tag key, with an optional list of allowed values. |
+| [`UpdateTagKey`](#UpdateTagKey) | `POST /v1/resources/tag-keys/update` | Rename a tag key on every resource (and in access rules), or change its description and allowed values. |
+| [`DeleteTagKey`](#DeleteTagKey) | `POST /v1/resources/tag-keys/delete` | Take a tag key off every resource and delete it. Refused while access rules use it. |
+| [`RenameTagValue`](#RenameTagValue) | `POST /v1/resources/tag-keys/rename-value` | Rename one value of a key on every resource (and in access rules). |
+| [`ApplyTag`](#ApplyTag) | `POST /v1/resources/tag-keys/apply` | Put key=value on many resources, or take the key off them. |
 
 <a id="ListResources"></a>
 
@@ -283,6 +289,379 @@ Content-Type: application/json
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="ListTagKeys"></a>
+
+## ListTagKeys
+
+The tag keys: defined ones and the ones in use, with their values.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/resources/tag-keys
+```
+
+### Examples
+
+```
+# Command line
+vdr resources list-tag-keys
+
+// Go SDK
+out, err := c.Resources.ListTagKeys(ctx)
+```
+
+```
+GET /v1/resources/tag-keys HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [TagKeyList](#obj-TagKeyList) object:
+
+```
+{
+  "items": [
+    {
+      "key": "micro",
+      "description": "Production workloads",
+      "allowed_values": [
+        "203.0.113.0/24"
+      ],
+      "defined": true,
+      "resources": 9,
+      "values": [
+        {
+          "value": null,
+          "resources": null
+        }
+      ],
+      "access_rules": 1
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="CreateTagKey"></a>
+
+## CreateTagKey
+
+Define a tag key, with an optional list of allowed values.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/resources/tag-keys
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `key` | body | string | yes | Up to 128 characters. |
+| `description` | body | string | no |  |
+| `allowed_values` | body | array of string | no | Empty: any value. At most 100. |
+
+### Examples
+
+```
+# Command line
+vdr resources create-tag-key --key micro
+
+// Go SDK
+out, err := c.Resources.CreateTagKey(ctx, &vdr.CreateTagKeyInput{Key: "micro"})
+```
+
+```
+POST /v1/resources/tag-keys HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "key": "micro",
+  "description": "Production workloads",
+  "allowed_values": [
+    "203.0.113.0/24"
+  ]
+}
+```
+
+### Answer
+
+`201 Created`, a [TagKey](#obj-TagKey) object:
+
+```
+{
+  "key": "micro",
+  "description": "Production workloads",
+  "allowed_values": [
+    "203.0.113.0/24"
+  ],
+  "defined": true,
+  "resources": 9,
+  "values": [
+    {
+      "value": "example",
+      "resources": 9
+    }
+  ],
+  "access_rules": 1
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="UpdateTagKey"></a>
+
+## UpdateTagKey
+
+Rename a tag key on every resource (and in access rules), or change its description and allowed values.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/resources/tag-keys/update
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `key` | body | string | yes |  |
+| `new_key` | body | string | no | Empty: keep the name. |
+| `description` | body | string or null | no | Left out: keep. |
+| `allowed_values` | body | array of string or null | no | Left out: keep. |
+
+### Examples
+
+```
+# Command line
+vdr resources update-tag-key --key micro
+
+// Go SDK
+out, err := c.Resources.UpdateTagKey(ctx, &vdr.UpdateTagKeyInput{Key: "micro"})
+```
+
+```
+POST /v1/resources/tag-keys/update HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "key": "micro",
+  "new_key": "example",
+  "description": "Production workloads",
+  "allowed_values": [
+    "203.0.113.0/24"
+  ]
+}
+```
+
+### Answer
+
+`200 OK`, a [TagKey](#obj-TagKey) object:
+
+```
+{
+  "key": "micro",
+  "description": "Production workloads",
+  "allowed_values": [
+    "203.0.113.0/24"
+  ],
+  "defined": true,
+  "resources": 9,
+  "values": [
+    {
+      "value": "example",
+      "resources": 9
+    }
+  ],
+  "access_rules": 1
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="DeleteTagKey"></a>
+
+## DeleteTagKey
+
+Take a tag key off every resource and delete it. Refused while access rules use it.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/resources/tag-keys/delete
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `key` | body | string | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr resources delete-tag-key --key micro
+
+// Go SDK
+err := c.Resources.DeleteTagKey(ctx, &vdr.TagKeyInput{Key: "micro"})
+```
+
+```
+POST /v1/resources/tag-keys/delete HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "key": "micro"
+}
+```
+
+### Answer
+
+`204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="RenameTagValue"></a>
+
+## RenameTagValue
+
+Rename one value of a key on every resource (and in access rules).
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/resources/tag-keys/rename-value
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `key` | body | string | yes |  |
+| `old_value` | body | string | no |  |
+| `new_value` | body | string | no |  |
+
+### Examples
+
+```
+# Command line
+vdr resources rename-tag-value --key micro
+
+// Go SDK
+out, err := c.Resources.RenameTagValue(ctx, &vdr.RenameTagValueInput{Key: "micro"})
+```
+
+```
+POST /v1/resources/tag-keys/rename-value HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "key": "micro",
+  "old_value": "example",
+  "new_value": "example"
+}
+```
+
+### Answer
+
+`200 OK`, a [TagKey](#obj-TagKey) object:
+
+```
+{
+  "key": "micro",
+  "description": "Production workloads",
+  "allowed_values": [
+    "203.0.113.0/24"
+  ],
+  "defined": true,
+  "resources": 9,
+  "values": [
+    {
+      "value": "example",
+      "resources": 9
+    }
+  ],
+  "access_rules": 1
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ApplyTag"></a>
+
+## ApplyTag
+
+Put key=value on many resources, or take the key off them.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/resources/tag-keys/apply
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `key` | body | string | yes |  |
+| `value` | body | string | no |  |
+| `resource_ids` | body | array of string | yes | At most 500. |
+| `remove` | body | boolean | no | true: take the key off these resources. |
+
+### Examples
+
+```
+# Command line
+vdr resources apply-tag --key micro --resource-ids '["203.0.113.0/24"]'
+
+// Go SDK
+out, err := c.Resources.ApplyTag(ctx, &vdr.ApplyTagInput{Key: "micro", ResourceIDs: []string{"env"}})
+```
+
+```
+POST /v1/resources/tag-keys/apply HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "key": "micro",
+  "value": "example",
+  "resource_ids": [
+    "203.0.113.0/24"
+  ],
+  "remove": true
+}
+```
+
+### Answer
+
+`200 OK`, an [ApplyTagResult](#obj-ApplyTagResult) object:
+
+```
+{
+  "changed": 1
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="objects"></a>
 
 ## Objects
@@ -313,6 +692,36 @@ Errors: see [errors and limits](api-errors.md).
 | `deleted_at` | time or null |  |
 | `tags` | array of [Tag](#obj-Tag) |  |
 
+<a id="obj-TagKeyList"></a>
+
+### TagKeyList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [TagKey](#obj-TagKey) |  |
+
+<a id="obj-TagKey"></a>
+
+### TagKey
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | string |  |
+| `description` | string |  |
+| `allowed_values` | array of string | Empty: any value. |
+| `defined` | boolean | false: only in use on resources. |
+| `resources` | integer |  |
+| `values` | array of [TagValue](#obj-TagValue) |  |
+| `access_rules` | integer |  |
+
+<a id="obj-ApplyTagResult"></a>
+
+### ApplyTagResult
+
+| Field | Type | Description |
+|---|---|---|
+| `changed` | integer |  |
+
 <a id="obj-Tag"></a>
 
 ### Tag
@@ -321,6 +730,15 @@ Errors: see [errors and limits](api-errors.md).
 |---|---|---|
 | `key` | string |  |
 | `value` | string |  |
+
+<a id="obj-TagValue"></a>
+
+### TagValue
+
+| Field | Type | Description |
+|---|---|---|
+| `value` | string |  |
+| `resources` | integer |  |
 
 ---
 

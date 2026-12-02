@@ -192,7 +192,7 @@ POST https://api.vdrtech.ai/v1/access/grants
 | `subject_id` | body | string | yes | A user ID, group ID, role name, tag (key=value) or resource ID. |
 | `target_type` | body | string | yes | resource or tag. |
 | `target_id` | body | string | yes |  |
-| `protocol` | body | string | no | Default tcp. |
+| `protocol` | body | string | no | tcp, udp, icmp or any. Default: any (all traffic). |
 | `ports` | body | string | no |  |
 
 ### Examples

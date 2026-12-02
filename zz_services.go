@@ -18,6 +18,8 @@ type services struct {
 	Containers *ContainersService
 	// Databases: Database servers, databases and their users.
 	Databases *DatabasesService
+	// DNS: Domains hosted on VDR Tech's name servers and their records.
+	Dns *DnsService
 	// Identity and access: Projects, users, groups, roles, API tokens and access keys.
 	IAM *IAMService
 	// Public Access: Publish servers on your private network to the internet under your own names.
@@ -35,6 +37,7 @@ func (c *Client) init() {
 	c.Compute = &ComputeService{c}
 	c.Containers = &ContainersService{c}
 	c.Databases = &DatabasesService{c}
+	c.Dns = &DnsService{c}
 	c.IAM = &IAMService{c}
 	c.Public = &PublicService{c}
 	c.Resources = &ResourcesService{c}
@@ -549,6 +552,100 @@ func (s *DatabasesService) ResetDatabasePassword(ctx context.Context, in *Databa
 	return &out, nil
 }
 
+// DnsService is the dns API. Domains hosted on VDR Tech's name servers and their records.
+type DnsService struct{ c *Client }
+
+// ListDNSZones: The hosted domains.
+func (s *DnsService) ListDNSZones(ctx context.Context) (*DNSZoneList, error) {
+	var out DNSZoneList
+	if err := s.c.call(ctx, "GET", "/v1/dns/zones", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetDNSZone: One domain.
+func (s *DnsService) GetDNSZone(ctx context.Context, in *IDInput) (*DNSZone, error) {
+	var out DNSZone
+	if err := s.c.call(ctx, "GET", "/v1/dns/zones/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateDNSZone: Host a domain. It is active when the registrar points to ns1.vdrtech.ai and ns2.vdrtech.ai.
+func (s *DnsService) CreateDNSZone(ctx context.Context, in *CreateDNSZoneInput) (*DNSZone, error) {
+	var out DNSZone
+	if err := s.c.call(ctx, "POST", "/v1/dns/zones", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteDNSZone: Stop hosting a domain. Its records are deleted.
+func (s *DnsService) DeleteDNSZone(ctx context.Context, in *IDInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/dns/zones/{id}", in, nil)
+}
+
+// CheckDNSZone: Check the delegation now.
+func (s *DnsService) CheckDNSZone(ctx context.Context, in *IDInput) (*DNSZone, error) {
+	var out DNSZone
+	if err := s.c.call(ctx, "POST", "/v1/dns/zones/{id}/check", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListDNSRecords: A domain's records (without the SOA and NS that VDR Tech makes).
+func (s *DnsService) ListDNSRecords(ctx context.Context, in *IDInput) (*DNSRecordList, error) {
+	var out DNSRecordList
+	if err := s.c.call(ctx, "GET", "/v1/dns/zones/{id}/records", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateDNSRecord: Add a record. The name servers answer it within a minute.
+func (s *DnsService) CreateDNSRecord(ctx context.Context, in *DNSRecordInput) (*DNSRecord, error) {
+	var out DNSRecord
+	if err := s.c.call(ctx, "POST", "/v1/dns/zones/{id}/records", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateDNSRecord: Change a record.
+func (s *DnsService) UpdateDNSRecord(ctx context.Context, in *UpdateDNSRecordInput) (*DNSRecord, error) {
+	var out DNSRecord
+	if err := s.c.call(ctx, "PUT", "/v1/dns/zones/{id}/records/{record}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteDNSRecord: Delete a record.
+func (s *DnsService) DeleteDNSRecord(ctx context.Context, in *DNSRecordRef) error {
+	return s.c.call(ctx, "DELETE", "/v1/dns/zones/{id}/records/{record}", in, nil)
+}
+
+// ImportDNSZone: Add the records of a zone file.
+func (s *DnsService) ImportDNSZone(ctx context.Context, in *ImportDNSZoneInput) (*DNSImportResult, error) {
+	var out DNSImportResult
+	if err := s.c.call(ctx, "POST", "/v1/dns/zones/{id}/import", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ExportDNSZone: The domain as a zone file.
+func (s *DnsService) ExportDNSZone(ctx context.Context, in *IDInput) (*DNSZoneFile, error) {
+	var out DNSZoneFile
+	if err := s.c.call(ctx, "GET", "/v1/dns/zones/{id}/export", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // IAMService is the identity and access API. Projects, users, groups, roles, API tokens and access keys.
 type IAMService struct{ c *Client }
 
@@ -660,6 +757,15 @@ func (s *IAMService) UpdateToken(ctx context.Context, in *UpdateTokenInput) (*To
 // RevokeToken: End a token, its access keys and its grants.
 func (s *IAMService) RevokeToken(ctx context.Context, in *IDInput) error {
 	return s.c.call(ctx, "DELETE", "/v1/iam/tokens/{id}", in, nil)
+}
+
+// RefreshToken: Give a token a new bearer secret (in this answer only). The old one stops working at once.
+func (s *IAMService) RefreshToken(ctx context.Context, in *IDInput) (*RefreshedToken, error) {
+	var out RefreshedToken
+	if err := s.c.call(ctx, "POST", "/v1/iam/tokens/{id}/refresh", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // AddTokenRole: Give a token a role on the organisation or a project.
@@ -827,6 +933,56 @@ func (s *ResourcesService) TagResource(ctx context.Context, in *TagResourceInput
 func (s *ResourcesService) UntagResource(ctx context.Context, in *UntagResourceInput) (*Resource, error) {
 	var out Resource
 	if err := s.c.call(ctx, "POST", "/v1/resources/{id}/untag", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListTagKeys: The tag keys: defined ones and the ones in use, with their values.
+func (s *ResourcesService) ListTagKeys(ctx context.Context) (*TagKeyList, error) {
+	var out TagKeyList
+	if err := s.c.call(ctx, "GET", "/v1/resources/tag-keys", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateTagKey: Define a tag key, with an optional list of allowed values.
+func (s *ResourcesService) CreateTagKey(ctx context.Context, in *CreateTagKeyInput) (*TagKey, error) {
+	var out TagKey
+	if err := s.c.call(ctx, "POST", "/v1/resources/tag-keys", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateTagKey: Rename a tag key on every resource (and in access rules), or change its description and allowed values.
+func (s *ResourcesService) UpdateTagKey(ctx context.Context, in *UpdateTagKeyInput) (*TagKey, error) {
+	var out TagKey
+	if err := s.c.call(ctx, "POST", "/v1/resources/tag-keys/update", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteTagKey: Take a tag key off every resource and delete it. Refused while access rules use it.
+func (s *ResourcesService) DeleteTagKey(ctx context.Context, in *TagKeyInput) error {
+	return s.c.call(ctx, "POST", "/v1/resources/tag-keys/delete", in, nil)
+}
+
+// RenameTagValue: Rename one value of a key on every resource (and in access rules).
+func (s *ResourcesService) RenameTagValue(ctx context.Context, in *RenameTagValueInput) (*TagKey, error) {
+	var out TagKey
+	if err := s.c.call(ctx, "POST", "/v1/resources/tag-keys/rename-value", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ApplyTag: Put key=value on many resources, or take the key off them.
+func (s *ResourcesService) ApplyTag(ctx context.Context, in *ApplyTagInput) (*ApplyTagResult, error) {
+	var out ApplyTagResult
+	if err := s.c.call(ctx, "POST", "/v1/resources/tag-keys/apply", in, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil

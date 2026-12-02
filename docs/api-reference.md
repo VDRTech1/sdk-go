@@ -115,6 +115,26 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`DeleteDatabaseUser`](api-databases.md#DeleteDatabaseUser) | `DELETE /v1/databases/databases/{id}/users/{user}` | Remove a user. |
 | [`ResetDatabasePassword`](api-databases.md#ResetDatabasePassword) | `POST /v1/databases/databases/{id}/users/{user}/password` | Give a user a new password. |
 
+<a id="svc-dns"></a>
+
+## DNS
+
+[DNS API](api-dns.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListDNSZones`](api-dns.md#ListDNSZones) | `GET /v1/dns/zones` | The hosted domains. |
+| [`GetDNSZone`](api-dns.md#GetDNSZone) | `GET /v1/dns/zones/{id}` | One domain. |
+| [`CreateDNSZone`](api-dns.md#CreateDNSZone) | `POST /v1/dns/zones` | Host a domain. It is active when the registrar points to ns1.vdrtech.ai and ns2.vdrtech.ai. |
+| [`DeleteDNSZone`](api-dns.md#DeleteDNSZone) | `DELETE /v1/dns/zones/{id}` | Stop hosting a domain. Its records are deleted. |
+| [`CheckDNSZone`](api-dns.md#CheckDNSZone) | `POST /v1/dns/zones/{id}/check` | Check the delegation now. |
+| [`ListDNSRecords`](api-dns.md#ListDNSRecords) | `GET /v1/dns/zones/{id}/records` | A domain's records (without the SOA and NS that VDR Tech makes). |
+| [`CreateDNSRecord`](api-dns.md#CreateDNSRecord) | `POST /v1/dns/zones/{id}/records` | Add a record. The name servers answer it within a minute. |
+| [`UpdateDNSRecord`](api-dns.md#UpdateDNSRecord) | `PUT /v1/dns/zones/{id}/records/{record}` | Change a record. |
+| [`DeleteDNSRecord`](api-dns.md#DeleteDNSRecord) | `DELETE /v1/dns/zones/{id}/records/{record}` | Delete a record. |
+| [`ImportDNSZone`](api-dns.md#ImportDNSZone) | `POST /v1/dns/zones/{id}/import` | Add the records of a zone file. |
+| [`ExportDNSZone`](api-dns.md#ExportDNSZone) | `GET /v1/dns/zones/{id}/export` | The domain as a zone file. |
+
 <a id="svc-iam"></a>
 
 ## Identity and access
@@ -137,6 +157,7 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`GetToken`](api-iam.md#GetToken) | `GET /v1/iam/tokens/{id}` | One token, with its access keys and roles. |
 | [`UpdateToken`](api-iam.md#UpdateToken) | `PATCH /v1/iam/tokens/{id}` | Rename a token or change its expiry (fields left out stay). |
 | [`RevokeToken`](api-iam.md#RevokeToken) | `DELETE /v1/iam/tokens/{id}` | End a token, its access keys and its grants. |
+| [`RefreshToken`](api-iam.md#RefreshToken) | `POST /v1/iam/tokens/{id}/refresh` | Give a token a new bearer secret (in this answer only). The old one stops working at once. |
 | [`AddTokenRole`](api-iam.md#AddTokenRole) | `POST /v1/iam/tokens/{id}/roles` | Give a token a role on the organisation or a project. |
 | [`RemoveTokenRole`](api-iam.md#RemoveTokenRole) | `DELETE /v1/iam/tokens/{id}/roles/{grant}` | Take a role back from a token. |
 | [`ListTokenRules`](api-iam.md#ListTokenRules) | `GET /v1/iam/token-rules` | The sign-in rules of the API tokens: the networks and countries they may call from. |
@@ -175,6 +196,12 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`GetResource`](api-resources.md#GetResource) | `GET /v1/resources/{id}` | One resource. |
 | [`TagResource`](api-resources.md#TagResource) | `POST /v1/resources/{id}/tags` | Add or change tags on a resource (at most 50 tags). |
 | [`UntagResource`](api-resources.md#UntagResource) | `POST /v1/resources/{id}/untag` | Remove tags from a resource. |
+| [`ListTagKeys`](api-resources.md#ListTagKeys) | `GET /v1/resources/tag-keys` | The tag keys: defined ones and the ones in use, with their values. |
+| [`CreateTagKey`](api-resources.md#CreateTagKey) | `POST /v1/resources/tag-keys` | Define a tag key, with an optional list of allowed values. |
+| [`UpdateTagKey`](api-resources.md#UpdateTagKey) | `POST /v1/resources/tag-keys/update` | Rename a tag key on every resource (and in access rules), or change its description and allowed values. |
+| [`DeleteTagKey`](api-resources.md#DeleteTagKey) | `POST /v1/resources/tag-keys/delete` | Take a tag key off every resource and delete it. Refused while access rules use it. |
+| [`RenameTagValue`](api-resources.md#RenameTagValue) | `POST /v1/resources/tag-keys/rename-value` | Rename one value of a key on every resource (and in access rules). |
+| [`ApplyTag`](api-resources.md#ApplyTag) | `POST /v1/resources/tag-keys/apply` | Put key=value on many resources, or take the key off them. |
 
 <a id="svc-security"></a>
 
