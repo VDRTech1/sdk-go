@@ -132,8 +132,18 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`ListGrants`](api-iam.md#ListGrants) | `GET /v1/iam/grants` | The role grants. |
 | [`CreateGrant`](api-iam.md#CreateGrant) | `POST /v1/iam/grants` | Give a user, group or token a role on the organisation or a project. |
 | [`DeleteGrant`](api-iam.md#DeleteGrant) | `DELETE /v1/iam/grants/{id}` | Remove a grant. |
-| [`ListTokens`](api-iam.md#ListTokens) | `GET /v1/iam/tokens` | The API tokens, with their access keys. |
+| [`ListTokens`](api-iam.md#ListTokens) | `GET /v1/iam/tokens` | The API tokens, with their access keys and roles. |
+| [`CreateToken`](api-iam.md#CreateToken) | `POST /v1/iam/tokens` | Make a token with its first role and access key. The secrets are in this answer only. |
+| [`GetToken`](api-iam.md#GetToken) | `GET /v1/iam/tokens/{id}` | One token, with its access keys and roles. |
+| [`UpdateToken`](api-iam.md#UpdateToken) | `PATCH /v1/iam/tokens/{id}` | Rename a token or change its expiry (fields left out stay). |
 | [`RevokeToken`](api-iam.md#RevokeToken) | `DELETE /v1/iam/tokens/{id}` | End a token, its access keys and its grants. |
+| [`AddTokenRole`](api-iam.md#AddTokenRole) | `POST /v1/iam/tokens/{id}/roles` | Give a token a role on the organisation or a project. |
+| [`RemoveTokenRole`](api-iam.md#RemoveTokenRole) | `DELETE /v1/iam/tokens/{id}/roles/{grant}` | Take a role back from a token. |
+| [`ListTokenRules`](api-iam.md#ListTokenRules) | `GET /v1/iam/token-rules` | The sign-in rules of the API tokens: the networks and countries they may call from. |
+| [`CreateTokenRule`](api-iam.md#CreateTokenRule) | `POST /v1/iam/token-rules` | Add a token sign-in rule. A call with a token must pass every enabled rule that applies to it. |
+| [`GetTokenRule`](api-iam.md#GetTokenRule) | `GET /v1/iam/token-rules/{id}` | One token sign-in rule. |
+| [`UpdateTokenRule`](api-iam.md#UpdateTokenRule) | `PATCH /v1/iam/token-rules/{id}` | Change a token sign-in rule (fields left out stay). |
+| [`DeleteTokenRule`](api-iam.md#DeleteTokenRule) | `DELETE /v1/iam/token-rules/{id}` | Delete a token sign-in rule. |
 | [`CreateAccessKey`](api-iam.md#CreateAccessKey) | `POST /v1/iam/tokens/{id}/access-keys` | Add an access key to a token (at most two). |
 | [`DeleteAccessKey`](api-iam.md#DeleteAccessKey) | `DELETE /v1/iam/tokens/{id}/access-keys/{key}` | Delete an access key. |
 

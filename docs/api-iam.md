@@ -19,8 +19,18 @@ Projects, users, groups, roles, API tokens and access keys. SDK: `c.IAM` · CLI:
 | [`ListGrants`](#ListGrants) | `GET /v1/iam/grants` | The role grants. |
 | [`CreateGrant`](#CreateGrant) | `POST /v1/iam/grants` | Give a user, group or token a role on the organisation or a project. |
 | [`DeleteGrant`](#DeleteGrant) | `DELETE /v1/iam/grants/{id}` | Remove a grant. |
-| [`ListTokens`](#ListTokens) | `GET /v1/iam/tokens` | The API tokens, with their access keys. |
+| [`ListTokens`](#ListTokens) | `GET /v1/iam/tokens` | The API tokens, with their access keys and roles. |
+| [`CreateToken`](#CreateToken) | `POST /v1/iam/tokens` | Make a token with its first role and access key. The secrets are in this answer only. |
+| [`GetToken`](#GetToken) | `GET /v1/iam/tokens/{id}` | One token, with its access keys and roles. |
+| [`UpdateToken`](#UpdateToken) | `PATCH /v1/iam/tokens/{id}` | Rename a token or change its expiry (fields left out stay). |
 | [`RevokeToken`](#RevokeToken) | `DELETE /v1/iam/tokens/{id}` | End a token, its access keys and its grants. |
+| [`AddTokenRole`](#AddTokenRole) | `POST /v1/iam/tokens/{id}/roles` | Give a token a role on the organisation or a project. |
+| [`RemoveTokenRole`](#RemoveTokenRole) | `DELETE /v1/iam/tokens/{id}/roles/{grant}` | Take a role back from a token. |
+| [`ListTokenRules`](#ListTokenRules) | `GET /v1/iam/token-rules` | The sign-in rules of the API tokens: the networks and countries they may call from. |
+| [`CreateTokenRule`](#CreateTokenRule) | `POST /v1/iam/token-rules` | Add a token sign-in rule. A call with a token must pass every enabled rule that applies to it. |
+| [`GetTokenRule`](#GetTokenRule) | `GET /v1/iam/token-rules/{id}` | One token sign-in rule. |
+| [`UpdateTokenRule`](#UpdateTokenRule) | `PATCH /v1/iam/token-rules/{id}` | Change a token sign-in rule (fields left out stay). |
+| [`DeleteTokenRule`](#DeleteTokenRule) | `DELETE /v1/iam/token-rules/{id}` | Delete a token sign-in rule. |
 | [`CreateAccessKey`](#CreateAccessKey) | `POST /v1/iam/tokens/{id}/access-keys` | Add an access key to a token (at most two). |
 | [`DeleteAccessKey`](#DeleteAccessKey) | `DELETE /v1/iam/tokens/{id}/access-keys/{key}` | Delete an access key. |
 
@@ -474,7 +484,7 @@ Errors: see [errors and limits](api-errors.md).
 
 ## ListTokens
 
-The API tokens, with their access keys.
+The API tokens, with their access keys and roles.
 
 ### Request
 
@@ -522,7 +532,243 @@ X-Vdr-Content-Sha256: …
           "created_at": null,
           "last_used_at": null
         }
+      ],
+      "roles": [
+        {
+          "grant_id": null,
+          "role": null,
+          "project_id": null,
+          "project_name": null
+        }
       ]
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="CreateToken"></a>
+
+## CreateToken
+
+Make a token with its first role and access key. The secrets are in this answer only.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/iam/tokens
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `name` | body | string | yes | 2 to 60 characters, unique in the organisation. |
+| `days` | body | integer | no | Days until it expires, at most 730. 0: no expiry. |
+| `role` | body | string | yes | Its first role: owner, admin, operator, viewer, billing or a custom role. |
+| `project_id` | body | integer | no | Where the role applies. 0: the whole organisation. |
+
+### Examples
+
+```
+# Command line
+vdr iam create-token --name web-1 --role operator
+
+// Go SDK
+out, err := c.IAM.CreateToken(ctx, &vdr.CreateTokenInput{Name: "web-1", Role: "operator"})
+```
+
+```
+POST /v1/iam/tokens HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "name": "web-1",
+  "days": 1,
+  "role": "operator",
+  "project_id": 7
+}
+```
+
+### Answer
+
+`201 Created`, a [NewToken](#obj-NewToken) object:
+
+```
+{
+  "token": {
+    "id": 7,
+    "name": "web-1",
+    "prefix": "vdrk_AbCdEf",
+    "created_by": "ana@example.com",
+    "created_at": "2026-11-27T10:15:00Z",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "last_used_at": "2026-11-27T10:15:00Z",
+    "last_used_ip": "198.51.100.7",
+    "access_keys": [
+      {
+        "access_key_id": "VDRKZ4NMEQ2QX7LJ3B5A",
+        "created_at": "2026-11-27T10:15:00Z",
+        "last_used_at": "2026-11-27T10:15:00Z"
+      }
+    ],
+    "roles": [
+      {
+        "grant_id": 1,
+        "role": "operator",
+        "project_id": 7,
+        "project_name": "example"
+      }
+    ]
+  },
+  "bearer_token": "example",
+  "access_key_id": "VDRKZ4NMEQ2QX7LJ3B5A",
+  "secret_access_key": "w5Lr0…(shown once)"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetToken"></a>
+
+## GetToken
+
+One token, with its access keys and roles.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/iam/tokens/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr iam get-token --id prj-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.IAM.GetToken(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+GET /v1/iam/tokens/prj-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [Token](#obj-Token) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "prefix": "vdrk_AbCdEf",
+  "created_by": "ana@example.com",
+  "created_at": "2026-11-27T10:15:00Z",
+  "expires_at": "2026-11-27T10:15:00Z",
+  "last_used_at": "2026-11-27T10:15:00Z",
+  "last_used_ip": "198.51.100.7",
+  "access_keys": [
+    {
+      "access_key_id": "VDRKZ4NMEQ2QX7LJ3B5A",
+      "created_at": "2026-11-27T10:15:00Z",
+      "last_used_at": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "roles": [
+    {
+      "grant_id": 1,
+      "role": "operator",
+      "project_id": 7,
+      "project_name": "example"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="UpdateToken"></a>
+
+## UpdateToken
+
+Rename a token or change its expiry (fields left out stay).
+
+### Request
+
+```
+PATCH https://api.vdrtech.ai/v1/iam/tokens/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The token's ID. |
+| `name` | body | string or null | no | Left out: keep. |
+| `days` | body | integer or null | no | Left out: keep. 0: no expiry, else it expires that many days from now (at most 730). |
+
+### Examples
+
+```
+# Command line
+vdr iam update-token --id prj-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.IAM.UpdateToken(ctx, &vdr.UpdateTokenInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+PATCH /v1/iam/tokens/prj-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "name": "web-1",
+  "days": 1
+}
+```
+
+### Answer
+
+`200 OK`, a [Token](#obj-Token) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "prefix": "vdrk_AbCdEf",
+  "created_by": "ana@example.com",
+  "created_at": "2026-11-27T10:15:00Z",
+  "expires_at": "2026-11-27T10:15:00Z",
+  "last_used_at": "2026-11-27T10:15:00Z",
+  "last_used_ip": "198.51.100.7",
+  "access_keys": [
+    {
+      "access_key_id": "VDRKZ4NMEQ2QX7LJ3B5A",
+      "created_at": "2026-11-27T10:15:00Z",
+      "last_used_at": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "roles": [
+    {
+      "grant_id": 1,
+      "role": "operator",
+      "project_id": 7,
+      "project_name": "example"
     }
   ]
 }
@@ -558,6 +804,472 @@ err := c.IAM.RevokeToken(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
 
 ```
 DELETE /v1/iam/tokens/prj-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="AddTokenRole"></a>
+
+## AddTokenRole
+
+Give a token a role on the organisation or a project.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/iam/tokens/{id}/roles
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The token's ID. |
+| `role` | body | string | yes | owner, admin, operator, viewer, billing or a custom role. |
+| `project_id` | body | integer | no | 0: the whole organisation. |
+
+### Examples
+
+```
+# Command line
+vdr iam add-token-role --id prj-3f9a2c7d1e04 --role operator
+
+// Go SDK
+out, err := c.IAM.AddTokenRole(ctx, &vdr.TokenRoleInput{ID: "prj-3f9a2c7d1e04", Role: "operator"})
+```
+
+```
+POST /v1/iam/tokens/prj-3f9a2c7d1e04/roles HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "role": "operator",
+  "project_id": 7
+}
+```
+
+### Answer
+
+`200 OK`, a [Token](#obj-Token) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "prefix": "vdrk_AbCdEf",
+  "created_by": "ana@example.com",
+  "created_at": "2026-11-27T10:15:00Z",
+  "expires_at": "2026-11-27T10:15:00Z",
+  "last_used_at": "2026-11-27T10:15:00Z",
+  "last_used_ip": "198.51.100.7",
+  "access_keys": [
+    {
+      "access_key_id": "VDRKZ4NMEQ2QX7LJ3B5A",
+      "created_at": "2026-11-27T10:15:00Z",
+      "last_used_at": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "roles": [
+    {
+      "grant_id": 1,
+      "role": "operator",
+      "project_id": 7,
+      "project_name": "example"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="RemoveTokenRole"></a>
+
+## RemoveTokenRole
+
+Take a role back from a token.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/iam/tokens/{id}/roles/{grant}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The token's ID. |
+| `grant` | path | string | yes | The role's grant_id. |
+
+### Examples
+
+```
+# Command line
+vdr iam remove-token-role --id prj-3f9a2c7d1e04 --grant example
+
+// Go SDK
+out, err := c.IAM.RemoveTokenRole(ctx, &vdr.TokenRoleIDInput{ID: "prj-3f9a2c7d1e04", GrantID: "example"})
+```
+
+```
+DELETE /v1/iam/tokens/prj-3f9a2c7d1e04/roles/example HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [Token](#obj-Token) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "prefix": "vdrk_AbCdEf",
+  "created_by": "ana@example.com",
+  "created_at": "2026-11-27T10:15:00Z",
+  "expires_at": "2026-11-27T10:15:00Z",
+  "last_used_at": "2026-11-27T10:15:00Z",
+  "last_used_ip": "198.51.100.7",
+  "access_keys": [
+    {
+      "access_key_id": "VDRKZ4NMEQ2QX7LJ3B5A",
+      "created_at": "2026-11-27T10:15:00Z",
+      "last_used_at": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "roles": [
+    {
+      "grant_id": 1,
+      "role": "operator",
+      "project_id": 7,
+      "project_name": "example"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ListTokenRules"></a>
+
+## ListTokenRules
+
+The sign-in rules of the API tokens: the networks and countries they may call from.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/iam/token-rules
+```
+
+### Examples
+
+```
+# Command line
+vdr iam list-token-rules
+
+// Go SDK
+out, err := c.IAM.ListTokenRules(ctx)
+```
+
+```
+GET /v1/iam/token-rules HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [TokenRuleList](#obj-TokenRuleList) object:
+
+```
+{
+  "items": [
+    {
+      "id": 7,
+      "name": "web-1",
+      "token_ids": [
+        24,
+        31
+      ],
+      "networks": [
+        "203.0.113.0/24"
+      ],
+      "countries": [
+        "203.0.113.0/24"
+      ],
+      "enabled": true,
+      "updated_by": "example",
+      "updated_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="CreateTokenRule"></a>
+
+## CreateTokenRule
+
+Add a token sign-in rule. A call with a token must pass every enabled rule that applies to it.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/iam/token-rules
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `name` | body | string | yes | 2 to 60 characters, unique in the organisation. |
+| `token_ids` | body | array of integer | no | The tokens it applies to. Empty: every token. |
+| `networks` | body | array of string | no | Allowed addresses or ranges (IPv4 or IPv6), at most 50. |
+| `countries` | body | array of string | no | Allowed two-letter country codes, at most 100. |
+| `enabled` | body | boolean or null | no | Left out: true. |
+
+### Examples
+
+```
+# Command line
+vdr iam create-token-rule --name web-1
+
+// Go SDK
+out, err := c.IAM.CreateTokenRule(ctx, &vdr.CreateTokenRuleInput{Name: "web-1"})
+```
+
+```
+POST /v1/iam/token-rules HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "name": "web-1",
+  "token_ids": [
+    24,
+    31
+  ],
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true
+}
+```
+
+### Answer
+
+`201 Created`, a [TokenRule](#obj-TokenRule) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "token_ids": [
+    24,
+    31
+  ],
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true,
+  "updated_by": "example",
+  "updated_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetTokenRule"></a>
+
+## GetTokenRule
+
+One token sign-in rule.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/iam/token-rules/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr iam get-token-rule --id prj-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.IAM.GetTokenRule(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+GET /v1/iam/token-rules/prj-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [TokenRule](#obj-TokenRule) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "token_ids": [
+    24,
+    31
+  ],
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true,
+  "updated_by": "example",
+  "updated_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="UpdateTokenRule"></a>
+
+## UpdateTokenRule
+
+Change a token sign-in rule (fields left out stay).
+
+### Request
+
+```
+PATCH https://api.vdrtech.ai/v1/iam/token-rules/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The rule's ID. |
+| `name` | body | string or null | no | Left out: keep. |
+| `token_ids` | body | array of integer or null | no | Left out: keep. Empty: every token. |
+| `networks` | body | array of string or null | no | Left out: keep. |
+| `countries` | body | array of string or null | no | Left out: keep. |
+| `enabled` | body | boolean or null | no | Left out: keep. |
+
+### Examples
+
+```
+# Command line
+vdr iam update-token-rule --id prj-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.IAM.UpdateTokenRule(ctx, &vdr.UpdateTokenRuleInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+PATCH /v1/iam/token-rules/prj-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "name": "web-1",
+  "token_ids": [
+    24,
+    31
+  ],
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true
+}
+```
+
+### Answer
+
+`200 OK`, a [TokenRule](#obj-TokenRule) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "token_ids": [
+    24,
+    31
+  ],
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true,
+  "updated_by": "example",
+  "updated_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="DeleteTokenRule"></a>
+
+## DeleteTokenRule
+
+Delete a token sign-in rule.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/iam/token-rules/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr iam delete-token-rule --id prj-3f9a2c7d1e04
+
+// Go SDK
+err := c.IAM.DeleteTokenRule(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+DELETE /v1/iam/token-rules/prj-3f9a2c7d1e04 HTTP/1.1
 Host: api.vdrtech.ai
 Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
 X-Vdr-Date: 20261127T101500Z
@@ -728,6 +1440,57 @@ Errors: see [errors and limits](api-errors.md).
 |---|---|---|
 | `items` | array of [Token](#obj-Token) |  |
 
+<a id="obj-NewToken"></a>
+
+### NewToken
+
+| Field | Type | Description |
+|---|---|---|
+| `token` | [Token](#obj-Token) |  |
+| `bearer_token` | string | Shown only in this answer. |
+| `access_key_id` | string |  |
+| `secret_access_key` | string | Shown only in this answer. |
+
+<a id="obj-Token"></a>
+
+### Token
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer |  |
+| `name` | string |  |
+| `prefix` | string |  |
+| `created_by` | string |  |
+| `created_at` | time |  |
+| `expires_at` | time or null |  |
+| `last_used_at` | time or null |  |
+| `last_used_ip` | string |  |
+| `access_keys` | array of [AccessKey](#obj-AccessKey) |  |
+| `roles` | array of [TokenRole](#obj-TokenRole) |  |
+
+<a id="obj-TokenRuleList"></a>
+
+### TokenRuleList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [TokenRule](#obj-TokenRule) |  |
+
+<a id="obj-TokenRule"></a>
+
+### TokenRule
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer |  |
+| `name` | string |  |
+| `token_ids` | array of integer | Empty: every token, also the ones made later. |
+| `networks` | array of string | Allowed addresses or ranges. Empty: any network. |
+| `countries` | array of string | Allowed two-letter country codes. Empty: any country. |
+| `enabled` | boolean |  |
+| `updated_by` | string |  |
+| `updated_at` | time |  |
+
 <a id="obj-NewAccessKey"></a>
 
 ### NewAccessKey
@@ -776,22 +1539,6 @@ Errors: see [errors and limits](api-errors.md).
 | `subject` | string |  |
 | `role` | string |  |
 
-<a id="obj-Token"></a>
-
-### Token
-
-| Field | Type | Description |
-|---|---|---|
-| `id` | integer |  |
-| `name` | string |  |
-| `prefix` | string |  |
-| `created_by` | string |  |
-| `created_at` | time |  |
-| `expires_at` | time or null |  |
-| `last_used_at` | time or null |  |
-| `last_used_ip` | string |  |
-| `access_keys` | array of [AccessKey](#obj-AccessKey) |  |
-
 <a id="obj-AccessKey"></a>
 
 ### AccessKey
@@ -801,6 +1548,17 @@ Errors: see [errors and limits](api-errors.md).
 | `access_key_id` | string |  |
 | `created_at` | time |  |
 | `last_used_at` | time or null |  |
+
+<a id="obj-TokenRole"></a>
+
+### TokenRole
+
+| Field | Type | Description |
+|---|---|---|
+| `grant_id` | integer |  |
+| `role` | string |  |
+| `project_id` | integer or null | null: the whole organisation. |
+| `project_name` | string |  |
 
 ---
 

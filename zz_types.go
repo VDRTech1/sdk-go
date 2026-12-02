@@ -314,6 +314,30 @@ type CreateRegistryLoginInput struct {
 	Push bool `json:"push"`
 }
 
+type CreateTokenInput struct {
+	// 2 to 60 characters, unique in the organisation.
+	Name string `json:"name" req:"1"`
+	// Days until it expires, at most 730. 0: no expiry.
+	Days int `json:"days"`
+	// Its first role: owner, admin, operator, viewer, billing or a custom role.
+	Role string `json:"role" req:"1"`
+	// Where the role applies. 0: the whole organisation.
+	ProjectID int64 `json:"project_id"`
+}
+
+type CreateTokenRuleInput struct {
+	// 2 to 60 characters, unique in the organisation.
+	Name string `json:"name" req:"1"`
+	// The tokens it applies to. Empty: every token.
+	TokenIDs []int64 `json:"token_ids"`
+	// Allowed addresses or ranges (IPv4 or IPv6), at most 50.
+	Networks []string `json:"networks"`
+	// Allowed two-letter country codes, at most 100.
+	Countries []string `json:"countries"`
+	// Left out: true.
+	Enabled *bool `json:"enabled"`
+}
+
 type Database struct {
 	// db-…
 	ID   string `json:"id"`
@@ -578,6 +602,15 @@ type NewRegistryLogin struct {
 	Registry string `json:"registry"`
 }
 
+type NewToken struct {
+	Token Token `json:"token"`
+	// Shown only in this answer.
+	BearerToken string `json:"bearer_token"`
+	AccessKeyID string `json:"access_key_id"`
+	// Shown only in this answer.
+	SecretAccessKey string `json:"secret_access_key"`
+}
+
 type NumIDInput struct {
 	ID int64 `json:"-" path:"id" req:"1"`
 }
@@ -784,10 +817,53 @@ type Token struct {
 	LastUsedAt *time.Time  `json:"last_used_at"`
 	LastUsedIP string      `json:"last_used_ip"`
 	AccessKeys []AccessKey `json:"access_keys"`
+	Roles      []TokenRole `json:"roles"`
 }
 
 type TokenList struct {
 	Items []Token `json:"items"`
+}
+
+type TokenRole struct {
+	GrantID int64  `json:"grant_id"`
+	Role    string `json:"role"`
+	// null: the whole organisation.
+	ProjectID   *int64 `json:"project_id"`
+	ProjectName string `json:"project_name"`
+}
+
+type TokenRoleIDInput struct {
+	// The token's ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// The role's grant_id.
+	GrantID string `json:"-" path:"grant" req:"1"`
+}
+
+type TokenRoleInput struct {
+	// The token's ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// owner, admin, operator, viewer, billing or a custom role.
+	Role string `json:"role" req:"1"`
+	// 0: the whole organisation.
+	ProjectID int64 `json:"project_id"`
+}
+
+type TokenRule struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+	// Empty: every token, also the ones made later.
+	TokenIDs []int64 `json:"token_ids"`
+	// Allowed addresses or ranges. Empty: any network.
+	Networks []string `json:"networks"`
+	// Allowed two-letter country codes. Empty: any country.
+	Countries []string  `json:"countries"`
+	Enabled   bool      `json:"enabled"`
+	UpdatedBy string    `json:"updated_by"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type TokenRuleList struct {
+	Items []TokenRule `json:"items"`
 }
 
 type UntagResourceInput struct {
@@ -835,6 +911,30 @@ type UpdatePublicNameInput struct {
 	Deny          *[]string `json:"deny"`
 	RateLimit     *int      `json:"rate_limit"`
 	Balance       *string   `json:"balance"`
+}
+
+type UpdateTokenInput struct {
+	// The token's ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// Left out: keep.
+	Name *string `json:"name"`
+	// Left out: keep. 0: no expiry, else it expires that many days from now (at most 730).
+	Days *int `json:"days"`
+}
+
+type UpdateTokenRuleInput struct {
+	// The rule's ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// Left out: keep.
+	Name *string `json:"name"`
+	// Left out: keep. Empty: every token.
+	TokenIDs *[]int64 `json:"token_ids"`
+	// Left out: keep.
+	Networks *[]string `json:"networks"`
+	// Left out: keep.
+	Countries *[]string `json:"countries"`
+	// Left out: keep.
+	Enabled *bool `json:"enabled"`
 }
 
 type Usage struct {

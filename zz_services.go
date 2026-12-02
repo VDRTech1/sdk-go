@@ -621,7 +621,7 @@ func (s *IAMService) DeleteGrant(ctx context.Context, in *IDInput) error {
 	return s.c.call(ctx, "DELETE", "/v1/iam/grants/{id}", in, nil)
 }
 
-// ListTokens: The API tokens, with their access keys.
+// ListTokens: The API tokens, with their access keys and roles.
 func (s *IAMService) ListTokens(ctx context.Context) (*TokenList, error) {
 	var out TokenList
 	if err := s.c.call(ctx, "GET", "/v1/iam/tokens", nil, &out); err != nil {
@@ -630,9 +630,95 @@ func (s *IAMService) ListTokens(ctx context.Context) (*TokenList, error) {
 	return &out, nil
 }
 
+// CreateToken: Make a token with its first role and access key. The secrets are in this answer only.
+func (s *IAMService) CreateToken(ctx context.Context, in *CreateTokenInput) (*NewToken, error) {
+	var out NewToken
+	if err := s.c.call(ctx, "POST", "/v1/iam/tokens", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetToken: One token, with its access keys and roles.
+func (s *IAMService) GetToken(ctx context.Context, in *IDInput) (*Token, error) {
+	var out Token
+	if err := s.c.call(ctx, "GET", "/v1/iam/tokens/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateToken: Rename a token or change its expiry (fields left out stay).
+func (s *IAMService) UpdateToken(ctx context.Context, in *UpdateTokenInput) (*Token, error) {
+	var out Token
+	if err := s.c.call(ctx, "PATCH", "/v1/iam/tokens/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RevokeToken: End a token, its access keys and its grants.
 func (s *IAMService) RevokeToken(ctx context.Context, in *IDInput) error {
 	return s.c.call(ctx, "DELETE", "/v1/iam/tokens/{id}", in, nil)
+}
+
+// AddTokenRole: Give a token a role on the organisation or a project.
+func (s *IAMService) AddTokenRole(ctx context.Context, in *TokenRoleInput) (*Token, error) {
+	var out Token
+	if err := s.c.call(ctx, "POST", "/v1/iam/tokens/{id}/roles", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RemoveTokenRole: Take a role back from a token.
+func (s *IAMService) RemoveTokenRole(ctx context.Context, in *TokenRoleIDInput) (*Token, error) {
+	var out Token
+	if err := s.c.call(ctx, "DELETE", "/v1/iam/tokens/{id}/roles/{grant}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListTokenRules: The sign-in rules of the API tokens: the networks and countries they may call from.
+func (s *IAMService) ListTokenRules(ctx context.Context) (*TokenRuleList, error) {
+	var out TokenRuleList
+	if err := s.c.call(ctx, "GET", "/v1/iam/token-rules", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateTokenRule: Add a token sign-in rule. A call with a token must pass every enabled rule that applies to it.
+func (s *IAMService) CreateTokenRule(ctx context.Context, in *CreateTokenRuleInput) (*TokenRule, error) {
+	var out TokenRule
+	if err := s.c.call(ctx, "POST", "/v1/iam/token-rules", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetTokenRule: One token sign-in rule.
+func (s *IAMService) GetTokenRule(ctx context.Context, in *IDInput) (*TokenRule, error) {
+	var out TokenRule
+	if err := s.c.call(ctx, "GET", "/v1/iam/token-rules/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateTokenRule: Change a token sign-in rule (fields left out stay).
+func (s *IAMService) UpdateTokenRule(ctx context.Context, in *UpdateTokenRuleInput) (*TokenRule, error) {
+	var out TokenRule
+	if err := s.c.call(ctx, "PATCH", "/v1/iam/token-rules/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteTokenRule: Delete a token sign-in rule.
+func (s *IAMService) DeleteTokenRule(ctx context.Context, in *IDInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/iam/token-rules/{id}", in, nil)
 }
 
 // CreateAccessKey: Add an access key to a token (at most two).

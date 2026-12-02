@@ -31,7 +31,7 @@ Each service has its own reference page with every operation, its parameters, ex
 | [Virtual machines](api-compute.md) | `/v1/compute/` | `c.Compute` | `vdr compute` | 10 |
 | [Containers](api-containers.md) | `/v1/containers/` | `c.Containers` | `vdr containers` | 22 |
 | [Databases](api-databases.md) | `/v1/databases/` | `c.Databases` | `vdr databases` | 12 |
-| [Identity and access](api-iam.md) | `/v1/iam/` | `c.IAM` | `vdr iam` | 13 |
+| [Identity and access](api-iam.md) | `/v1/iam/` | `c.IAM` | `vdr iam` | 23 |
 | [Public Access](api-public.md) | `/v1/public/` | `c.Public` | `vdr public` | 7 |
 | [Resources and tags](api-resources.md) | `/v1/resources/` | `c.Resources` | `vdr resources` | 4 |
 | [Security](api-security.md) | `/v1/security/` | `c.Security` | `vdr security` | 2 |
