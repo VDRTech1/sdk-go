@@ -92,7 +92,7 @@ GET https://api.vdrtech.ai/v1/databases/servers
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `project` | query | integer | no | 0: every project the caller can see. |
+| `subscription` | query | integer | no | 0: every subscription the caller can see. |
 
 ### Examples
 
@@ -101,7 +101,7 @@ GET https://api.vdrtech.ai/v1/databases/servers
 vdr databases list-database-servers
 
 // Go SDK
-out, err := c.Databases.ListDatabaseServers(ctx, &vdr.ListByProjectInput{})
+out, err := c.Databases.ListDatabaseServers(ctx, &vdr.ListBySubscriptionInput{})
 ```
 
 ```
@@ -125,7 +125,7 @@ X-Vdr-Content-Sha256: …
       "engine": "mysql",
       "plan": "dedicated-micro",
       "region": "fr1",
-      "project_id": 7,
+      "subscription_id": 1,
       "address": "10.145.0.10",
       "port": 443,
       "vcpus": 2,
@@ -187,7 +187,7 @@ X-Vdr-Content-Sha256: …
   "engine": "mysql",
   "plan": "dedicated-micro",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "address": "10.145.0.10",
   "port": 443,
   "vcpus": 2,
@@ -221,7 +221,7 @@ POST https://api.vdrtech.ai/v1/databases/servers
 | `name` | body | string | yes |  |
 | `engine` | body | string | yes | An engine of the plan. |
 | `plan` | body | string | yes | A plan's key from ListDatabasePlans. |
-| `project_id` | body | integer | no | Default: the organisation's default project. |
+| `subscription_id` | body | integer | no | Default: the organisation's default subscription. |
 | `subnet_id` | body | integer | no | A cloud subnet; 0: the default. |
 
 ### Examples
@@ -246,7 +246,7 @@ Content-Type: application/json
   "name": "web-1",
   "engine": "mysql",
   "plan": "dedicated-micro",
-  "project_id": 7,
+  "subscription_id": 1,
   "subnet_id": 1
 }
 ```
@@ -262,7 +262,7 @@ Content-Type: application/json
   "engine": "mysql",
   "plan": "dedicated-micro",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "address": "10.145.0.10",
   "port": 443,
   "vcpus": 2,
@@ -333,7 +333,7 @@ GET https://api.vdrtech.ai/v1/databases/databases
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `project` | query | integer | no | 0: every project the caller can see. |
+| `subscription` | query | integer | no | 0: every subscription the caller can see. |
 
 ### Examples
 
@@ -342,7 +342,7 @@ GET https://api.vdrtech.ai/v1/databases/databases
 vdr databases list-databases
 
 // Go SDK
-out, err := c.Databases.ListDatabases(ctx, &vdr.ListByProjectInput{})
+out, err := c.Databases.ListDatabases(ctx, &vdr.ListBySubscriptionInput{})
 ```
 
 ```
@@ -724,7 +724,7 @@ Errors: see [errors and limits](api-errors.md).
 | `engine` | string |  |
 | `plan` | string |  |
 | `region` | string |  |
-| `project_id` | integer |  |
+| `subscription_id` | integer |  |
 | `address` | string | The private address. |
 | `port` | integer |  |
 | `vcpus` | integer |  |

@@ -12,7 +12,7 @@ The API is a JSON API over HTTPS at `https://api.vdrtech.ai/v1/`. Requests are s
 |---|---|
 | [Quickstart](api-quickstart.md) | Your first call in five minutes, with the command line, the Go SDK or curl. |
 | [Authentication and signing](api-authentication.md) | API tokens, access keys, the VDR1-HMAC-SHA256 signature and key rotation. |
-| [Requests and answers](api-conventions.md) | Resource IDs, projects, regions, lists, times, secrets and long-running operations. |
+| [Requests and answers](api-conventions.md) | Resource IDs, subscriptions, regions, lists, times, secrets and long-running operations. |
 | [Errors, limits and retries](api-errors.md) | The error format, every status code, rate limits, retries and idempotency keys. |
 | [Go SDK](api-sdk-go.md) | Install the Go SDK, configure credentials, call services, handle errors and wait for resources. |
 | [Command line](api-cli.md) | Install vdr, configure profiles, run commands and use the output in scripts. |

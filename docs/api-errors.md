@@ -22,7 +22,7 @@ An error answer has an HTTP status and a JSON body with a code and a message. Ev
 | 401 | `unauthenticated` | No valid credential, or the key or token was revoked. | Check the key and the signature. |
 | 401 | `request_expired` | The request time is more than five minutes from the server's. | Correct the computer's clock. |
 | 403 | `forbidden` | The token's roles do not allow this. | Give the token a role on the right scope. |
-| 404 | `not_found` | The resource does not exist, or the token cannot see it. | Check the ID and the token's project. |
+| 404 | `not_found` | The resource does not exist, or the token cannot see it. | Check the ID and the token's subscription. |
 | 409 | `not_enabled` | The service is not turned on for the organisation. | Turn the service on in the console. |
 | 409 | `in_progress` | A request with the same idempotency key is still running. | Wait, then retry with the same key. |
 | 413 | `too_large` | The body is larger than 1 MB. | Send a smaller body. |

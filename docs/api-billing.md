@@ -59,7 +59,7 @@ X-Vdr-Content-Sha256: …
   "lines": [
     {
       "resource_id": "vm-3f9a2c7d1e04",
-      "project_id": 7,
+      "subscription_id": 1,
       "service": "compute",
       "name": "web-1",
       "sku": "vm.micro",
@@ -101,7 +101,7 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `resource_id` | string |  |
-| `project_id` | integer |  |
+| `subscription_id` | integer |  |
 | `service` | string |  |
 | `name` | string |  |
 | `sku` | string |  |

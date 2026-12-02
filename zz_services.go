@@ -20,11 +20,11 @@ type services struct {
 	Databases *DatabasesService
 	// DNS: Domains hosted on VDR Tech's name servers and their records.
 	Dns *DnsService
-	// Identity and access: Projects, users, groups, roles, API tokens and access keys.
+	// Identity and access: Subscriptions, users, groups, roles, API tokens and access keys.
 	IAM *IAMService
 	// Public Access: Publish servers on your private network to the internet under your own names.
 	Public *PublicService
-	// Resources and tags: Every resource's ID, TRN, project and tags.
+	// Resources and tags: Every resource's ID, TRN, subscription and tags.
 	Resources *ResourcesService
 	// Security: Server Monitoring: the sensors and the last 24 hours.
 	Security *SecurityService
@@ -281,7 +281,7 @@ func (s *ContainersService) ListContainerPlans(ctx context.Context) (*ContainerP
 }
 
 // ListEnvironments: The container environments.
-func (s *ContainersService) ListEnvironments(ctx context.Context, in *ListByProjectInput) (*EnvironmentList, error) {
+func (s *ContainersService) ListEnvironments(ctx context.Context, in *ListBySubscriptionInput) (*EnvironmentList, error) {
 	var out EnvironmentList
 	if err := s.c.call(ctx, "GET", "/v1/containers/environments", in, &out); err != nil {
 		return nil, err
@@ -464,7 +464,7 @@ func (s *DatabasesService) ListDatabasePlans(ctx context.Context) (*DatabasePlan
 }
 
 // ListDatabaseServers: The database servers.
-func (s *DatabasesService) ListDatabaseServers(ctx context.Context, in *ListByProjectInput) (*DatabaseServerList, error) {
+func (s *DatabasesService) ListDatabaseServers(ctx context.Context, in *ListBySubscriptionInput) (*DatabaseServerList, error) {
 	var out DatabaseServerList
 	if err := s.c.call(ctx, "GET", "/v1/databases/servers", in, &out); err != nil {
 		return nil, err
@@ -498,7 +498,7 @@ func (s *DatabasesService) DeleteDatabaseServer(ctx context.Context, in *IDInput
 }
 
 // ListDatabases: The databases.
-func (s *DatabasesService) ListDatabases(ctx context.Context, in *ListByProjectInput) (*DatabaseList, error) {
+func (s *DatabasesService) ListDatabases(ctx context.Context, in *ListBySubscriptionInput) (*DatabaseList, error) {
 	var out DatabaseList
 	if err := s.c.call(ctx, "GET", "/v1/databases/databases", in, &out); err != nil {
 		return nil, err
@@ -664,7 +664,7 @@ func (s *DnsService) ExportDNSZone(ctx context.Context, in *IDInput) (*DNSZoneFi
 	return &out, nil
 }
 
-// IAMService is the identity and access API. Projects, users, groups, roles, API tokens and access keys.
+// IAMService is the identity and access API. Subscriptions, users, groups, roles, API tokens and access keys.
 type IAMService struct{ c *Client }
 
 // GetCallerIdentity: Who the credential is, with its roles.
@@ -676,27 +676,27 @@ func (s *IAMService) GetCallerIdentity(ctx context.Context) (*Identity, error) {
 	return &out, nil
 }
 
-// ListProjects: The projects the caller can see.
-func (s *IAMService) ListProjects(ctx context.Context) (*ProjectList, error) {
-	var out ProjectList
-	if err := s.c.call(ctx, "GET", "/v1/iam/projects", nil, &out); err != nil {
+// ListSubscriptions: The subscriptions the caller can see.
+func (s *IAMService) ListSubscriptions(ctx context.Context) (*SubscriptionList, error) {
+	var out SubscriptionList
+	if err := s.c.call(ctx, "GET", "/v1/iam/subscriptions", nil, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// CreateProject: Make a project.
-func (s *IAMService) CreateProject(ctx context.Context, in *CreateProjectInput) (*Project, error) {
-	var out Project
-	if err := s.c.call(ctx, "POST", "/v1/iam/projects", in, &out); err != nil {
+// CreateSubscription: Make a subscription.
+func (s *IAMService) CreateSubscription(ctx context.Context, in *CreateSubscriptionInput) (*Subscription, error) {
+	var out Subscription
+	if err := s.c.call(ctx, "POST", "/v1/iam/subscriptions", in, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
 }
 
-// DeleteProject: Delete an empty project.
-func (s *IAMService) DeleteProject(ctx context.Context, in *IDInput) error {
-	return s.c.call(ctx, "DELETE", "/v1/iam/projects/{id}", in, nil)
+// DeleteSubscription: Delete an empty subscription.
+func (s *IAMService) DeleteSubscription(ctx context.Context, in *IDInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/iam/subscriptions/{id}", in, nil)
 }
 
 // ListUsers: The organisation's users.
@@ -726,7 +726,7 @@ func (s *IAMService) ListGrants(ctx context.Context) (*GrantList, error) {
 	return &out, nil
 }
 
-// CreateGrant: Give a user, group or token a role on the organisation or a project.
+// CreateGrant: Give a user, group or token a role on the organisation or a subscription.
 func (s *IAMService) CreateGrant(ctx context.Context, in *CreateGrantInput) error {
 	return s.c.call(ctx, "POST", "/v1/iam/grants", in, nil)
 }
@@ -786,7 +786,7 @@ func (s *IAMService) RefreshToken(ctx context.Context, in *IDInput) (*RefreshedT
 	return &out, nil
 }
 
-// AddTokenRole: Give a token a role on the organisation or a project.
+// AddTokenRole: Give a token a role on the organisation or a subscription.
 func (s *IAMService) AddTokenRole(ctx context.Context, in *TokenRoleInput) (*Token, error) {
 	var out Token
 	if err := s.c.call(ctx, "POST", "/v1/iam/tokens/{id}/roles", in, &out); err != nil {
@@ -917,7 +917,7 @@ func (s *PublicService) RemovePublicBackend(ctx context.Context, in *PublicBacke
 	return s.c.call(ctx, "DELETE", "/v1/public/names/{id}/backends/{backend}", in, nil)
 }
 
-// ResourcesService is the resources and tags API. Every resource's ID, TRN, project and tags.
+// ResourcesService is the resources and tags API. Every resource's ID, TRN, subscription and tags.
 type ResourcesService struct{ c *Client }
 
 // ListResources: Resources, with filters.

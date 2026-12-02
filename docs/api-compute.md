@@ -184,7 +184,7 @@ GET https://api.vdrtech.ai/v1/compute/instances
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `project` | query | integer | no | 0: every project the caller can see. |
+| `subscription` | query | integer | no | 0: every subscription the caller can see. |
 
 ### Examples
 
@@ -215,7 +215,7 @@ X-Vdr-Content-Sha256: …
       "id": "vm-3f9a2c7d1e04",
       "name": "web-1",
       "region": "fr1",
-      "project_id": 7,
+      "subscription_id": 1,
       "type": "micro",
       "vcpus": 2,
       "memory_mb": 4096,
@@ -274,7 +274,7 @@ X-Vdr-Content-Sha256: …
   "id": "vm-3f9a2c7d1e04",
   "name": "web-1",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "type": "micro",
   "vcpus": 2,
   "memory_mb": 4096,
@@ -308,7 +308,7 @@ POST https://api.vdrtech.ai/v1/compute/instances
 | `type` | body | string | yes | An instance type's key. |
 | `image` | body | string | no | An image key from ListImages. Default: the platform's default image. |
 | `region` | body | string | no | Default: the organisation's region. |
-| `project_id` | body | integer | no | Default: the organisation's first project. |
+| `subscription_id` | body | integer | no | Default: the organisation's first subscription. |
 | `ssh_key` | body | string | no | Ed25519, ECDSA or RSA public keys, one on each line. |
 | `generate_key` | body | boolean | no | Make a key pair: the private key is in this answer only. |
 | `username` | body | string | no | The sign-in user. Default: the image's own user. |
@@ -338,7 +338,7 @@ Content-Type: application/json
   "type": "micro",
   "image": "ubuntu-24.04",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "ssh_key": "ssh-ed25519 AAAAC3Nz… ana@laptop",
   "generate_key": true,
   "username": "c42_shop__app",
@@ -356,7 +356,7 @@ Content-Type: application/json
   "id": "vm-3f9a2c7d1e04",
   "name": "web-1",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "type": "micro",
   "vcpus": 2,
   "memory_mb": 4096,
@@ -413,7 +413,7 @@ X-Vdr-Content-Sha256: …
   "id": "vm-3f9a2c7d1e04",
   "name": "web-1",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "type": "micro",
   "vcpus": 2,
   "memory_mb": 4096,
@@ -470,7 +470,7 @@ X-Vdr-Content-Sha256: …
   "id": "vm-3f9a2c7d1e04",
   "name": "web-1",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "type": "micro",
   "vcpus": 2,
   "memory_mb": 4096,
@@ -527,7 +527,7 @@ X-Vdr-Content-Sha256: …
   "id": "vm-3f9a2c7d1e04",
   "name": "web-1",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "type": "micro",
   "vcpus": 2,
   "memory_mb": 4096,
@@ -628,7 +628,7 @@ Errors: see [errors and limits](api-errors.md).
 | `id` | string | vm-3f9a2c7d1e04 |
 | `name` | string | The hostname. |
 | `region` | string |  |
-| `project_id` | integer |  |
+| `subscription_id` | integer |  |
 | `type` | string | The instance type's key. |
 | `vcpus` | integer |  |
 | `memory_mb` | integer |  |

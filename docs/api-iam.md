@@ -6,18 +6,18 @@ The operations of this service, with their parameters, examples and answers. Rea
 
 ## Operations
 
-Projects, users, groups, roles, API tokens and access keys. SDK: `c.IAM` · CLI: `vdr iam` · HTTP: `https://api.vdrtech.ai/v1/iam/`
+Subscriptions, users, groups, roles, API tokens and access keys. SDK: `c.IAM` · CLI: `vdr iam` · HTTP: `https://api.vdrtech.ai/v1/iam/`
 
 | Operation | Request | Description |
 |---|---|---|
 | [`GetCallerIdentity`](#GetCallerIdentity) | `GET /v1/iam/whoami` | Who the credential is, with its roles. |
-| [`ListProjects`](#ListProjects) | `GET /v1/iam/projects` | The projects the caller can see. |
-| [`CreateProject`](#CreateProject) | `POST /v1/iam/projects` | Make a project. |
-| [`DeleteProject`](#DeleteProject) | `DELETE /v1/iam/projects/{id}` | Delete an empty project. |
+| [`ListSubscriptions`](#ListSubscriptions) | `GET /v1/iam/subscriptions` | The subscriptions the caller can see. |
+| [`CreateSubscription`](#CreateSubscription) | `POST /v1/iam/subscriptions` | Make a subscription. |
+| [`DeleteSubscription`](#DeleteSubscription) | `DELETE /v1/iam/subscriptions/{id}` | Delete an empty subscription. |
 | [`ListUsers`](#ListUsers) | `GET /v1/iam/users` | The organisation's users. |
 | [`ListGroups`](#ListGroups) | `GET /v1/iam/groups` | The organisation's groups. |
 | [`ListGrants`](#ListGrants) | `GET /v1/iam/grants` | The role grants. |
-| [`CreateGrant`](#CreateGrant) | `POST /v1/iam/grants` | Give a user, group or token a role on the organisation or a project. |
+| [`CreateGrant`](#CreateGrant) | `POST /v1/iam/grants` | Give a user, group or token a role on the organisation or a subscription. |
 | [`DeleteGrant`](#DeleteGrant) | `DELETE /v1/iam/grants/{id}` | Remove a grant. |
 | [`ListTokens`](#ListTokens) | `GET /v1/iam/tokens` | The API tokens, with their access keys and roles. |
 | [`CreateToken`](#CreateToken) | `POST /v1/iam/tokens` | Make a token with its first role and access key. The secrets are in this answer only. |
@@ -25,7 +25,7 @@ Projects, users, groups, roles, API tokens and access keys. SDK: `c.IAM` · CLI:
 | [`UpdateToken`](#UpdateToken) | `PATCH /v1/iam/tokens/{id}` | Rename a token or change its expiry (fields left out stay). |
 | [`RevokeToken`](#RevokeToken) | `DELETE /v1/iam/tokens/{id}` | End a token, its access keys and its grants. |
 | [`RefreshToken`](#RefreshToken) | `POST /v1/iam/tokens/{id}/refresh` | Give a token a new bearer secret (in this answer only). The old one stops working at once. |
-| [`AddTokenRole`](#AddTokenRole) | `POST /v1/iam/tokens/{id}/roles` | Give a token a role on the organisation or a project. |
+| [`AddTokenRole`](#AddTokenRole) | `POST /v1/iam/tokens/{id}/roles` | Give a token a role on the organisation or a subscription. |
 | [`RemoveTokenRole`](#RemoveTokenRole) | `DELETE /v1/iam/tokens/{id}/roles/{grant}` | Take a role back from a token. |
 | [`ListTokenRules`](#ListTokenRules) | `GET /v1/iam/token-rules` | The sign-in rules of the API tokens: the networks and countries they may call from. |
 | [`CreateTokenRule`](#CreateTokenRule) | `POST /v1/iam/token-rules` | Add a token sign-in rule. A call with a token must pass every enabled rule that applies to it. |
@@ -79,38 +79,38 @@ X-Vdr-Content-Sha256: …
   "roles": [
     "operator"
   ],
-  "project_roles": {
-    "7": "operator"
+  "subscription_roles": {
+    "key": "value"
   }
 }
 ```
 
 Errors: see [errors and limits](api-errors.md).
 
-<a id="ListProjects"></a>
+<a id="ListSubscriptions"></a>
 
-## ListProjects
+## ListSubscriptions
 
-The projects the caller can see.
+The subscriptions the caller can see.
 
 ### Request
 
 ```
-GET https://api.vdrtech.ai/v1/iam/projects
+GET https://api.vdrtech.ai/v1/iam/subscriptions
 ```
 
 ### Examples
 
 ```
 # Command line
-vdr iam list-projects
+vdr iam list-subscriptions
 
 // Go SDK
-out, err := c.IAM.ListProjects(ctx)
+out, err := c.IAM.ListSubscriptions(ctx)
 ```
 
 ```
-GET /v1/iam/projects HTTP/1.1
+GET /v1/iam/subscriptions HTTP/1.1
 Host: api.vdrtech.ai
 Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
 X-Vdr-Date: 20261127T101500Z
@@ -119,7 +119,7 @@ X-Vdr-Content-Sha256: …
 
 ### Answer
 
-`200 OK`, a [ProjectList](#obj-ProjectList) object:
+`200 OK`, a [SubscriptionList](#obj-SubscriptionList) object:
 
 ```
 {
@@ -137,16 +137,16 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
-<a id="CreateProject"></a>
+<a id="CreateSubscription"></a>
 
-## CreateProject
+## CreateSubscription
 
-Make a project.
+Make a subscription.
 
 ### Request
 
 ```
-POST https://api.vdrtech.ai/v1/iam/projects
+POST https://api.vdrtech.ai/v1/iam/subscriptions
 ```
 
 | Parameter | In | Type | Required | Description |
@@ -158,14 +158,14 @@ POST https://api.vdrtech.ai/v1/iam/projects
 
 ```
 # Command line
-vdr iam create-project --name web-1
+vdr iam create-subscription --name web-1
 
 // Go SDK
-out, err := c.IAM.CreateProject(ctx, &vdr.CreateProjectInput{Name: "web-1"})
+out, err := c.IAM.CreateSubscription(ctx, &vdr.CreateSubscriptionInput{Name: "web-1"})
 ```
 
 ```
-POST /v1/iam/projects HTTP/1.1
+POST /v1/iam/subscriptions HTTP/1.1
 Host: api.vdrtech.ai
 Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
 X-Vdr-Date: 20261127T101500Z
@@ -180,7 +180,7 @@ Content-Type: application/json
 
 ### Answer
 
-`201 Created`, a [Project](#obj-Project) object:
+`201 Created`, a [Subscription](#obj-Subscription) object:
 
 ```
 {
@@ -194,16 +194,16 @@ Content-Type: application/json
 
 Errors: see [errors and limits](api-errors.md).
 
-<a id="DeleteProject"></a>
+<a id="DeleteSubscription"></a>
 
-## DeleteProject
+## DeleteSubscription
 
-Delete an empty project.
+Delete an empty subscription.
 
 ### Request
 
 ```
-DELETE https://api.vdrtech.ai/v1/iam/projects/{id}
+DELETE https://api.vdrtech.ai/v1/iam/subscriptions/{id}
 ```
 
 | Parameter | In | Type | Required | Description |
@@ -214,14 +214,14 @@ DELETE https://api.vdrtech.ai/v1/iam/projects/{id}
 
 ```
 # Command line
-vdr iam delete-project --id prj-3f9a2c7d1e04
+vdr iam delete-subscription --id prj-3f9a2c7d1e04
 
 // Go SDK
-err := c.IAM.DeleteProject(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
+err := c.IAM.DeleteSubscription(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
 ```
 
 ```
-DELETE /v1/iam/projects/prj-3f9a2c7d1e04 HTTP/1.1
+DELETE /v1/iam/subscriptions/prj-3f9a2c7d1e04 HTTP/1.1
 Host: api.vdrtech.ai
 Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
 X-Vdr-Date: 20261127T101500Z
@@ -377,8 +377,8 @@ X-Vdr-Content-Sha256: …
   "items": [
     {
       "id": 7,
-      "project_id": 7,
-      "project": "default",
+      "subscription_id": 1,
+      "subscription": "example",
       "subject_type": "user",
       "subject_id": 24,
       "subject": "ana@example.com",
@@ -394,7 +394,7 @@ Errors: see [errors and limits](api-errors.md).
 
 ## CreateGrant
 
-Give a user, group or token a role on the organisation or a project.
+Give a user, group or token a role on the organisation or a subscription.
 
 ### Request
 
@@ -404,7 +404,7 @@ POST https://api.vdrtech.ai/v1/iam/grants
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `project_id` | body | integer | no | 0: the whole organisation. |
+| `subscription_id` | body | integer | no | 0: the whole organisation. |
 | `subject_type` | body | string | yes | user, group or token. |
 | `subject_id` | body | integer | yes |  |
 | `role` | body | string | yes | owner, admin, operator, viewer or billing. |
@@ -428,7 +428,7 @@ X-Vdr-Content-Sha256: …
 Content-Type: application/json
 
 {
-  "project_id": 7,
+  "subscription_id": 1,
   "subject_type": "user",
   "subject_id": 24,
   "role": "operator"
@@ -538,8 +538,8 @@ X-Vdr-Content-Sha256: …
         {
           "grant_id": null,
           "role": null,
-          "project_id": null,
-          "project_name": null
+          "subscription_id": null,
+          "subscription_name": null
         }
       ]
     }
@@ -566,7 +566,7 @@ POST https://api.vdrtech.ai/v1/iam/tokens
 | `name` | body | string | yes | 2 to 60 characters, unique in the organisation. |
 | `days` | body | integer | no | Days until it expires, at most 730. 0: no expiry. |
 | `role` | body | string | yes | Its first role: owner, admin, operator, viewer, billing or a custom role. |
-| `project_id` | body | integer | no | Where the role applies. 0: the whole organisation. |
+| `subscription_id` | body | integer | no | Where the role applies. 0: the whole organisation. |
 
 ### Examples
 
@@ -590,7 +590,7 @@ Content-Type: application/json
   "name": "web-1",
   "days": 1,
   "role": "operator",
-  "project_id": 7
+  "subscription_id": 1
 }
 ```
 
@@ -620,8 +620,8 @@ Content-Type: application/json
       {
         "grant_id": 1,
         "role": "operator",
-        "project_id": 7,
-        "project_name": "example"
+        "subscription_id": 1,
+        "subscription_name": "example"
       }
     ]
   },
@@ -692,8 +692,8 @@ X-Vdr-Content-Sha256: …
     {
       "grant_id": 1,
       "role": "operator",
-      "project_id": 7,
-      "project_name": "example"
+      "subscription_id": 1,
+      "subscription_name": "example"
     }
   ]
 }
@@ -768,8 +768,8 @@ Content-Type: application/json
     {
       "grant_id": 1,
       "role": "operator",
-      "project_id": 7,
-      "project_name": "example"
+      "subscription_id": 1,
+      "subscription_name": "example"
     }
   ]
 }
@@ -877,8 +877,8 @@ X-Vdr-Content-Sha256: …
       {
         "grant_id": 1,
         "role": "operator",
-        "project_id": 7,
-        "project_name": "example"
+        "subscription_id": 1,
+        "subscription_name": "example"
       }
     ]
   },
@@ -892,7 +892,7 @@ Errors: see [errors and limits](api-errors.md).
 
 ## AddTokenRole
 
-Give a token a role on the organisation or a project.
+Give a token a role on the organisation or a subscription.
 
 ### Request
 
@@ -904,7 +904,7 @@ POST https://api.vdrtech.ai/v1/iam/tokens/{id}/roles
 |---|---|---|---|---|
 | `id` | path | string | yes | The token's ID. |
 | `role` | body | string | yes | owner, admin, operator, viewer, billing or a custom role. |
-| `project_id` | body | integer | no | 0: the whole organisation. |
+| `subscription_id` | body | integer | no | 0: the whole organisation. |
 
 ### Examples
 
@@ -926,7 +926,7 @@ Content-Type: application/json
 
 {
   "role": "operator",
-  "project_id": 7
+  "subscription_id": 1
 }
 ```
 
@@ -955,8 +955,8 @@ Content-Type: application/json
     {
       "grant_id": 1,
       "role": "operator",
-      "project_id": 7,
-      "project_name": "example"
+      "subscription_id": 1,
+      "subscription_name": "example"
     }
   ]
 }
@@ -1024,8 +1024,8 @@ X-Vdr-Content-Sha256: …
     {
       "grant_id": 1,
       "role": "operator",
-      "project_id": 7,
-      "project_name": "example"
+      "subscription_id": 1,
+      "subscription_name": "example"
     }
   ]
 }
@@ -1458,19 +1458,19 @@ Errors: see [errors and limits](api-errors.md).
 | `user` | integer |  |
 | `token` | integer |  |
 | `roles` | array of string | Roles on the whole organisation. |
-| `project_roles` | object of string | Role on each project, by project ID. |
+| `subscription_roles` | object of string | Role on each subscription, by subscription ID. |
 
-<a id="obj-ProjectList"></a>
+<a id="obj-SubscriptionList"></a>
 
-### ProjectList
+### SubscriptionList
 
 | Field | Type | Description |
 |---|---|---|
-| `items` | array of [Project](#obj-Project) |  |
+| `items` | array of [Subscription](#obj-Subscription) |  |
 
-<a id="obj-Project"></a>
+<a id="obj-Subscription"></a>
 
-### Project
+### Subscription
 
 | Field | Type | Description |
 |---|---|---|
@@ -1613,8 +1613,8 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `id` | integer |  |
-| `project_id` | integer or null | null: the whole organisation. |
-| `project` | string |  |
+| `subscription_id` | integer or null | null: the whole organisation. |
+| `subscription` | string |  |
 | `subject_type` | string | user, group or token. |
 | `subject_id` | integer |  |
 | `subject` | string |  |
@@ -1638,8 +1638,8 @@ Errors: see [errors and limits](api-errors.md).
 |---|---|---|
 | `grant_id` | integer |  |
 | `role` | string |  |
-| `project_id` | integer or null | null: the whole organisation. |
-| `project_name` | string |  |
+| `subscription_id` | integer or null | null: the whole organisation. |
+| `subscription_name` | string |  |
 
 ---
 

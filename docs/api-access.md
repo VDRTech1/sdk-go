@@ -111,7 +111,7 @@ X-Vdr-Content-Sha256: …
       "id": "srv-3f9a2c7d1e04",
       "name": "web-1",
       "type": "micro",
-      "project_id": 7
+      "subscription_id": 1
     }
   ]
 }
@@ -312,7 +312,7 @@ X-Vdr-Content-Sha256: …
       "purpose": "example",
       "cidr": "10.145.0.0/20",
       "region": "fr1",
-      "project_id": 7,
+      "subscription_id": 1,
       "default": true,
       "used": 12
     }
@@ -382,7 +382,7 @@ Errors: see [errors and limits](api-errors.md).
 | `id` | string |  |
 | `name` | string |  |
 | `type` | string | service/type |
-| `project_id` | integer or null |  |
+| `subscription_id` | integer or null |  |
 
 <a id="obj-AccessGrant"></a>
 
@@ -412,7 +412,7 @@ Errors: see [errors and limits](api-errors.md).
 | `purpose` | string | cloud, site or devices. |
 | `cidr` | string |  |
 | `region` | string |  |
-| `project_id` | integer or null |  |
+| `subscription_id` | integer or null |  |
 | `default` | boolean |  |
 | `used` | integer | Addresses in use. |
 

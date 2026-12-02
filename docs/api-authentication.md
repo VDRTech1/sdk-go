@@ -88,7 +88,7 @@ print(call("GET", "/v1/compute/instances"))
 ## Security practice
 
 - Use access keys, not bearer tokens, for anything that runs unattended.
-- Give each script or pipeline its own API token with the smallest role it needs, on one project when possible.
+- Give each script or pipeline its own API token with the smallest role it needs, on one subscription when possible.
 - Keep secret access keys in a secrets manager or in environment variables, never in source code.
 - Rotate keys regularly with the second key slot, and delete keys that are no longer used.
 - Keep the computer's clock correct: a signed request is refused when its time differs from the server's by more than five minutes.

@@ -6,7 +6,7 @@ The operations of this service, with their parameters, examples and answers. Rea
 
 ## Operations
 
-Every resource's ID, TRN, project and tags. SDK: `c.Resources` · CLI: `vdr resources` · HTTP: `https://api.vdrtech.ai/v1/resources/`
+Every resource's ID, TRN, subscription and tags. SDK: `c.Resources` · CLI: `vdr resources` · HTTP: `https://api.vdrtech.ai/v1/resources/`
 
 | Operation | Request | Description |
 |---|---|---|
@@ -36,7 +36,7 @@ GET https://api.vdrtech.ai/v1/resources
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `type` | query | string | no | service/type, for example compute/instance. |
-| `project` | query | integer | no |  |
+| `subscription` | query | integer | no |  |
 | `tag` | query | string | no | key or key=value. |
 | `q` | query | string | no | Part of the name or the ID. |
 
@@ -72,8 +72,8 @@ X-Vdr-Content-Sha256: …
       "type": "micro",
       "name": "web-1",
       "region": "fr1",
-      "project_id": 7,
-      "project": "default",
+      "subscription_id": 1,
+      "subscription": "example",
       "created_at": "2026-11-27T10:15:00Z",
       "deleted_at": "2026-11-27T10:15:00Z",
       "tags": [
@@ -135,8 +135,8 @@ X-Vdr-Content-Sha256: …
   "type": "micro",
   "name": "web-1",
   "region": "fr1",
-  "project_id": 7,
-  "project": "default",
+  "subscription_id": 1,
+  "subscription": "example",
   "created_at": "2026-11-27T10:15:00Z",
   "deleted_at": "2026-11-27T10:15:00Z",
   "tags": [
@@ -205,8 +205,8 @@ Content-Type: application/json
   "type": "micro",
   "name": "web-1",
   "region": "fr1",
-  "project_id": 7,
-  "project": "default",
+  "subscription_id": 1,
+  "subscription": "example",
   "created_at": "2026-11-27T10:15:00Z",
   "deleted_at": "2026-11-27T10:15:00Z",
   "tags": [
@@ -274,8 +274,8 @@ Content-Type: application/json
   "type": "micro",
   "name": "web-1",
   "region": "fr1",
-  "project_id": 7,
-  "project": "default",
+  "subscription_id": 1,
+  "subscription": "example",
   "created_at": "2026-11-27T10:15:00Z",
   "deleted_at": "2026-11-27T10:15:00Z",
   "tags": [
@@ -686,8 +686,8 @@ Errors: see [errors and limits](api-errors.md).
 | `type` | string |  |
 | `name` | string |  |
 | `region` | string |  |
-| `project_id` | integer or null |  |
-| `project` | string |  |
+| `subscription_id` | integer or null |  |
+| `subscription` | string |  |
 | `created_at` | time |  |
 | `deleted_at` | time or null |  |
 | `tags` | array of [Tag](#obj-Tag) |  |

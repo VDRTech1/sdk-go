@@ -71,7 +71,7 @@ X-Vdr-Content-Sha256: …
       ],
       "serial": 1,
       "records": 1,
-      "project_id": 7,
+      "subscription_id": 1,
       "checked_at": "2026-11-27T10:15:00Z",
       "active_at": "2026-11-27T10:15:00Z",
       "created_at": "2026-11-27T10:15:00Z",
@@ -134,7 +134,7 @@ X-Vdr-Content-Sha256: …
   ],
   "serial": 1,
   "records": 1,
-  "project_id": 7,
+  "subscription_id": 1,
   "checked_at": "2026-11-27T10:15:00Z",
   "active_at": "2026-11-27T10:15:00Z",
   "created_at": "2026-11-27T10:15:00Z",
@@ -161,7 +161,7 @@ POST https://api.vdrtech.ai/v1/dns/zones
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `name` | body | string | yes | The domain, for example example.com. |
-| `project_id` | body | integer | no |  |
+| `subscription_id` | body | integer | no |  |
 
 ### Examples
 
@@ -183,7 +183,7 @@ Content-Type: application/json
 
 {
   "name": "web-1",
-  "project_id": 7
+  "subscription_id": 1
 }
 ```
 
@@ -202,7 +202,7 @@ Content-Type: application/json
   ],
   "serial": 1,
   "records": 1,
-  "project_id": 7,
+  "subscription_id": 1,
   "checked_at": "2026-11-27T10:15:00Z",
   "active_at": "2026-11-27T10:15:00Z",
   "created_at": "2026-11-27T10:15:00Z",
@@ -303,7 +303,7 @@ X-Vdr-Content-Sha256: …
   ],
   "serial": 1,
   "records": 1,
-  "project_id": 7,
+  "subscription_id": 1,
   "checked_at": "2026-11-27T10:15:00Z",
   "active_at": "2026-11-27T10:15:00Z",
   "created_at": "2026-11-27T10:15:00Z",
@@ -364,7 +364,7 @@ X-Vdr-Content-Sha256: …
   ],
   "serial": 1,
   "records": 1,
-  "project_id": 7,
+  "subscription_id": 1,
   "checked_at": "2026-11-27T10:15:00Z",
   "active_at": "2026-11-27T10:15:00Z",
   "created_at": "2026-11-27T10:15:00Z",
@@ -425,7 +425,7 @@ X-Vdr-Content-Sha256: …
   ],
   "serial": 1,
   "records": 1,
-  "project_id": 7,
+  "subscription_id": 1,
   "checked_at": "2026-11-27T10:15:00Z",
   "active_at": "2026-11-27T10:15:00Z",
   "created_at": "2026-11-27T10:15:00Z",
@@ -796,7 +796,7 @@ Errors: see [errors and limits](api-errors.md).
 | `name_servers` | array of string | Set these at your registrar. |
 | `serial` | integer | The SOA serial. It goes up with every change. |
 | `records` | integer |  |
-| `project_id` | integer or null |  |
+| `subscription_id` | integer or null |  |
 | `checked_at` | time or null |  |
 | `active_at` | time or null |  |
 | `created_at` | time |  |

@@ -146,13 +146,13 @@ Every operation of the API, made from the same model as the API itself. Read the
 | Operation | Request | Description |
 |---|---|---|
 | [`GetCallerIdentity`](api-iam.md#GetCallerIdentity) | `GET /v1/iam/whoami` | Who the credential is, with its roles. |
-| [`ListProjects`](api-iam.md#ListProjects) | `GET /v1/iam/projects` | The projects the caller can see. |
-| [`CreateProject`](api-iam.md#CreateProject) | `POST /v1/iam/projects` | Make a project. |
-| [`DeleteProject`](api-iam.md#DeleteProject) | `DELETE /v1/iam/projects/{id}` | Delete an empty project. |
+| [`ListSubscriptions`](api-iam.md#ListSubscriptions) | `GET /v1/iam/subscriptions` | The subscriptions the caller can see. |
+| [`CreateSubscription`](api-iam.md#CreateSubscription) | `POST /v1/iam/subscriptions` | Make a subscription. |
+| [`DeleteSubscription`](api-iam.md#DeleteSubscription) | `DELETE /v1/iam/subscriptions/{id}` | Delete an empty subscription. |
 | [`ListUsers`](api-iam.md#ListUsers) | `GET /v1/iam/users` | The organisation's users. |
 | [`ListGroups`](api-iam.md#ListGroups) | `GET /v1/iam/groups` | The organisation's groups. |
 | [`ListGrants`](api-iam.md#ListGrants) | `GET /v1/iam/grants` | The role grants. |
-| [`CreateGrant`](api-iam.md#CreateGrant) | `POST /v1/iam/grants` | Give a user, group or token a role on the organisation or a project. |
+| [`CreateGrant`](api-iam.md#CreateGrant) | `POST /v1/iam/grants` | Give a user, group or token a role on the organisation or a subscription. |
 | [`DeleteGrant`](api-iam.md#DeleteGrant) | `DELETE /v1/iam/grants/{id}` | Remove a grant. |
 | [`ListTokens`](api-iam.md#ListTokens) | `GET /v1/iam/tokens` | The API tokens, with their access keys and roles. |
 | [`CreateToken`](api-iam.md#CreateToken) | `POST /v1/iam/tokens` | Make a token with its first role and access key. The secrets are in this answer only. |
@@ -160,7 +160,7 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`UpdateToken`](api-iam.md#UpdateToken) | `PATCH /v1/iam/tokens/{id}` | Rename a token or change its expiry (fields left out stay). |
 | [`RevokeToken`](api-iam.md#RevokeToken) | `DELETE /v1/iam/tokens/{id}` | End a token, its access keys and its grants. |
 | [`RefreshToken`](api-iam.md#RefreshToken) | `POST /v1/iam/tokens/{id}/refresh` | Give a token a new bearer secret (in this answer only). The old one stops working at once. |
-| [`AddTokenRole`](api-iam.md#AddTokenRole) | `POST /v1/iam/tokens/{id}/roles` | Give a token a role on the organisation or a project. |
+| [`AddTokenRole`](api-iam.md#AddTokenRole) | `POST /v1/iam/tokens/{id}/roles` | Give a token a role on the organisation or a subscription. |
 | [`RemoveTokenRole`](api-iam.md#RemoveTokenRole) | `DELETE /v1/iam/tokens/{id}/roles/{grant}` | Take a role back from a token. |
 | [`ListTokenRules`](api-iam.md#ListTokenRules) | `GET /v1/iam/token-rules` | The sign-in rules of the API tokens: the networks and countries they may call from. |
 | [`CreateTokenRule`](api-iam.md#CreateTokenRule) | `POST /v1/iam/token-rules` | Add a token sign-in rule. A call with a token must pass every enabled rule that applies to it. |

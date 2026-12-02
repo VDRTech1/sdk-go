@@ -12,23 +12,23 @@ All services follow the same conventions. Learn them once and every operation is
 | Methods | `GET` reads, `POST` creates or acts, `PATCH` changes, `DELETE` deletes. |
 | Body | JSON, with `Content-Type: application/json`, at most 1 MB. Unknown fields are refused. |
 | Path parameters | Where a path has `{id}`, give the resource ID, such as `vm-3f9a2c7d1e04`. |
-| Query parameters | Filters on lists, such as `?project=7`. |
+| Query parameters | Filters on lists, such as `?subscription=7`. |
 
 <a id="ids"></a>
 
-## Resource IDs, projects and regions
+## Resource IDs, subscriptions and regions
 
 Where a path has `{id}`, give the resource ID, such as `vm-3f9a2c7d1e04`. The ID is in every answer and on the Resources page of the console.
 
-A create without `project_id` puts the resource in the default project. Without `region`, it goes to your organisation's region.
+A create without `subscription_id` puts the resource in the default subscription. Without `region`, it goes to your organisation's region.
 
-Lists show the resources of every project the token can see. Add `project` to list one project only.
+Lists show the resources of every subscription the token can see. Add `subscription` to list one subscription only.
 
 <a id="answers"></a>
 
 ## Answers
 
-A list answers with all its items in one array, `items`. Filters, such as `project`, are query parameters.
+A list answers with all its items in one array, `items`. Filters, such as `subscription`, are query parameters.
 
 Times are in UTC, in RFC 3339 form. A field that has no value is `null`.
 

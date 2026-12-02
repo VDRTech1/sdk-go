@@ -114,8 +114,8 @@ type AccessResource struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 	// service/type
-	Type      string `json:"type"`
-	ProjectID *int64 `json:"project_id"`
+	Type           string `json:"type"`
+	SubscriptionID *int64 `json:"subscription_id"`
 }
 
 type AccessResourceList struct {
@@ -256,8 +256,8 @@ type CreateAppInput struct {
 
 type CreateDNSZoneInput struct {
 	// The domain, for example example.com.
-	Name      string `json:"name" req:"1"`
-	ProjectID int64  `json:"project_id"`
+	Name           string `json:"name" req:"1"`
+	SubscriptionID int64  `json:"subscription_id"`
 }
 
 type CreateDatabaseInput struct {
@@ -272,8 +272,8 @@ type CreateDatabaseServerInput struct {
 	Engine string `json:"engine" req:"1"`
 	// A plan's key from ListDatabasePlans.
 	Plan string `json:"plan" req:"1"`
-	// Default: the organisation's default project.
-	ProjectID int64 `json:"project_id"`
+	// Default: the organisation's default subscription.
+	SubscriptionID int64 `json:"subscription_id"`
 	// A cloud subnet; 0: the default.
 	SubnetID int64 `json:"subnet_id"`
 }
@@ -282,15 +282,15 @@ type CreateEnvironmentInput struct {
 	Name string `json:"name" req:"1"`
 	// A plan's key from ListContainerPlans.
 	Plan string `json:"plan" req:"1"`
-	// Default: the organisation's default project.
-	ProjectID int64 `json:"project_id"`
+	// Default: the organisation's default subscription.
+	SubscriptionID int64 `json:"subscription_id"`
 	// A cloud subnet; 0: the default.
 	SubnetID int64 `json:"subnet_id"`
 }
 
 type CreateGrantInput struct {
 	// 0: the whole organisation.
-	ProjectID int64 `json:"project_id"`
+	SubscriptionID int64 `json:"subscription_id"`
 	// user, group or token.
 	SubjectType string `json:"subject_type" req:"1"`
 	SubjectID   int64  `json:"subject_id" req:"1"`
@@ -307,8 +307,8 @@ type CreateInstanceInput struct {
 	Image string `json:"image"`
 	// Default: the organisation's region.
 	Region string `json:"region"`
-	// Default: the organisation's first project.
-	ProjectID int64 `json:"project_id"`
+	// Default: the organisation's first subscription.
+	SubscriptionID int64 `json:"subscription_id"`
 	// Ed25519, ECDSA or RSA public keys, one on each line.
 	SSHKey string `json:"ssh_key"`
 	// Make a key pair: the private key is in this answer only.
@@ -321,12 +321,6 @@ type CreateInstanceInput struct {
 	SubnetID int64 `json:"subnet_id"`
 }
 
-type CreateProjectInput struct {
-	// 2 to 40 characters.
-	Name        string `json:"name" req:"1"`
-	Description string `json:"description"`
-}
-
 type CreatePublicNameInput struct {
 	// www.example.com
 	Host   string `json:"host" req:"1"`
@@ -334,8 +328,8 @@ type CreatePublicNameInput struct {
 	// terminate (default) or passthrough.
 	Mode string `json:"mode"`
 	// The name is behind the CDN.
-	BehindCDN bool  `json:"behind_cdn"`
-	ProjectID int64 `json:"project_id"`
+	BehindCDN      bool  `json:"behind_cdn"`
+	SubscriptionID int64 `json:"subscription_id"`
 	// The first server's private address.
 	Address string `json:"address" req:"1"`
 	Port    int    `json:"port" req:"1"`
@@ -346,6 +340,12 @@ type CreateRegistryLoginInput struct {
 	Name string `json:"name" req:"1"`
 	// true: may push; false: pull only.
 	Push bool `json:"push"`
+}
+
+type CreateSubscriptionInput struct {
+	// 2 to 40 characters.
+	Name        string `json:"name" req:"1"`
+	Description string `json:"description"`
 }
 
 type CreateTagKeyInput struct {
@@ -364,7 +364,7 @@ type CreateTokenInput struct {
 	// Its first role: owner, admin, operator, viewer, billing or a custom role.
 	Role string `json:"role" req:"1"`
 	// Where the role applies. 0: the whole organisation.
-	ProjectID int64 `json:"project_id"`
+	SubscriptionID int64 `json:"subscription_id"`
 }
 
 type CreateTokenRuleInput struct {
@@ -434,12 +434,12 @@ type DNSZone struct {
 	// Set these at your registrar.
 	NameServers []string `json:"name_servers"`
 	// The SOA serial. It goes up with every change.
-	Serial    int64      `json:"serial"`
-	Records   int        `json:"records"`
-	ProjectID *int64     `json:"project_id"`
-	CheckedAt *time.Time `json:"checked_at"`
-	ActiveAt  *time.Time `json:"active_at"`
-	CreatedAt time.Time  `json:"created_at"`
+	Serial         int64      `json:"serial"`
+	Records        int        `json:"records"`
+	SubscriptionID *int64     `json:"subscription_id"`
+	CheckedAt      *time.Time `json:"checked_at"`
+	ActiveAt       *time.Time `json:"active_at"`
+	CreatedAt      time.Time  `json:"created_at"`
 	// off, waiting (add the DS at the registrar), secure, or wrong (the registrar has another DS).
 	DNSSEC string `json:"dnssec"`
 	// The DS record for the registrar: key tag, algorithm (13), digest type (2), digest.
@@ -498,12 +498,12 @@ type DatabasePlanList struct {
 
 type DatabaseServer struct {
 	// dbs-…
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Engine    string `json:"engine"`
-	Plan      string `json:"plan"`
-	Region    string `json:"region"`
-	ProjectID int64  `json:"project_id"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Engine         string `json:"engine"`
+	Plan           string `json:"plan"`
+	Region         string `json:"region"`
+	SubscriptionID int64  `json:"subscription_id"`
 	// The private address.
 	Address  string `json:"address"`
 	Port     int    `json:"port"`
@@ -545,11 +545,11 @@ type DeleteImageTagInput struct {
 
 type Environment struct {
 	// cth-…
-	ID        string `json:"id"`
-	Name      string `json:"name"`
-	Plan      string `json:"plan"`
-	Region    string `json:"region"`
-	ProjectID int64  `json:"project_id"`
+	ID             string `json:"id"`
+	Name           string `json:"name"`
+	Plan           string `json:"plan"`
+	Region         string `json:"region"`
+	SubscriptionID int64  `json:"subscription_id"`
 	// The private address.
 	Address  string `json:"address"`
 	VCPUs    int    `json:"vcpus"`
@@ -574,8 +574,8 @@ type GetUsageInput struct {
 type Grant struct {
 	ID int64 `json:"id"`
 	// null: the whole organisation.
-	ProjectID   *int64 `json:"project_id"`
-	ProjectName string `json:"project"`
+	SubscriptionID   *int64 `json:"subscription_id"`
+	SubscriptionName string `json:"subscription"`
 	// user, group or token.
 	SubjectType string `json:"subject_type"`
 	SubjectID   int64  `json:"subject_id"`
@@ -614,8 +614,8 @@ type Identity struct {
 	TokenID int64  `json:"token,omitempty"`
 	// Roles on the whole organisation.
 	Roles []string `json:"roles"`
-	// Role on each project, by project ID.
-	ProjectRoles map[string]string `json:"project_roles"`
+	// Role on each subscription, by subscription ID.
+	SubscriptionRoles map[string]string `json:"subscription_roles"`
 }
 
 type Image struct {
@@ -640,9 +640,9 @@ type Instance struct {
 	// vm-3f9a2c7d1e04
 	ID string `json:"id"`
 	// The hostname.
-	Name      string `json:"name"`
-	Region    string `json:"region"`
-	ProjectID int64  `json:"project_id"`
+	Name           string `json:"name"`
+	Region         string `json:"region"`
+	SubscriptionID int64  `json:"subscription_id"`
 	// The instance type's key.
 	Type     string `json:"type"`
 	VCPUs    int    `json:"vcpus"`
@@ -684,9 +684,9 @@ type ListAppsInput struct {
 	Environment string `json:"-" query:"environment"`
 }
 
-type ListByProjectInput struct {
-	// 0: every project the caller can see.
-	Project int64 `json:"-" query:"project"`
+type ListBySubscriptionInput struct {
+	// 0: every subscription the caller can see.
+	Subscription int64 `json:"-" query:"subscription"`
 }
 
 type ListImagesInput struct {
@@ -694,14 +694,14 @@ type ListImagesInput struct {
 }
 
 type ListInstancesInput struct {
-	// 0: every project the caller can see.
-	Project int64 `json:"-" query:"project"`
+	// 0: every subscription the caller can see.
+	Subscription int64 `json:"-" query:"subscription"`
 }
 
 type ListResourcesInput struct {
 	// service/type, for example compute/instance.
-	Type    string `json:"-" query:"type"`
-	Project int64  `json:"-" query:"project"`
+	Type         string `json:"-" query:"type"`
+	Subscription int64  `json:"-" query:"subscription"`
 	// key or key=value.
 	Tag string `json:"-" query:"tag"`
 	// Part of the name or the ID.
@@ -741,18 +741,6 @@ type NumIDInput struct {
 	ID int64 `json:"-" path:"id" req:"1"`
 }
 
-type Project struct {
-	ID          int64     `json:"id"`
-	Name        string    `json:"name"`
-	Description string    `json:"description"`
-	CreatedAt   time.Time `json:"created_at"`
-	Resources   int       `json:"resources"`
-}
-
-type ProjectList struct {
-	Items []Project `json:"items"`
-}
-
 type PublicBackend struct {
 	ID int64 `json:"id"`
 	// / or a path prefix.
@@ -773,10 +761,10 @@ type PublicBackendInput struct {
 
 type PublicName struct {
 	// pub-…
-	ID        string `json:"id"`
-	Host      string `json:"host"`
-	Region    string `json:"region"`
-	ProjectID *int64 `json:"project_id"`
+	ID             string `json:"id"`
+	Host           string `json:"host"`
+	Region         string `json:"region"`
+	SubscriptionID *int64 `json:"subscription_id"`
 	// Point the name's A record here.
 	PublicIP string `json:"public_ip"`
 	// terminate or passthrough.
@@ -852,17 +840,17 @@ type RepositoryList struct {
 
 type Resource struct {
 	// vm-3f9a2c7d1e04
-	ID          string     `json:"id"`
-	TRN         string     `json:"trn"`
-	Service     string     `json:"service"`
-	Type        string     `json:"type"`
-	Name        string     `json:"name"`
-	Region      string     `json:"region"`
-	ProjectID   *int64     `json:"project_id"`
-	ProjectName string     `json:"project"`
-	CreatedAt   time.Time  `json:"created_at"`
-	DeletedAt   *time.Time `json:"deleted_at,omitempty"`
-	Tags        []Tag      `json:"tags"`
+	ID               string     `json:"id"`
+	TRN              string     `json:"trn"`
+	Service          string     `json:"service"`
+	Type             string     `json:"type"`
+	Name             string     `json:"name"`
+	Region           string     `json:"region"`
+	SubscriptionID   *int64     `json:"subscription_id"`
+	SubscriptionName string     `json:"subscription"`
+	CreatedAt        time.Time  `json:"created_at"`
+	DeletedAt        *time.Time `json:"deleted_at,omitempty"`
+	Tags             []Tag      `json:"tags"`
 }
 
 type ResourceList struct {
@@ -921,17 +909,29 @@ type Subnet struct {
 	ID   int64  `json:"id"`
 	Name string `json:"name"`
 	// cloud, site or devices.
-	Purpose   string `json:"purpose"`
-	CIDR      string `json:"cidr"`
-	Region    string `json:"region,omitempty"`
-	ProjectID *int64 `json:"project_id"`
-	Default   bool   `json:"default"`
+	Purpose        string `json:"purpose"`
+	CIDR           string `json:"cidr"`
+	Region         string `json:"region,omitempty"`
+	SubscriptionID *int64 `json:"subscription_id"`
+	Default        bool   `json:"default"`
 	// Addresses in use.
 	Used int `json:"used"`
 }
 
 type SubnetList struct {
 	Items []Subnet `json:"items"`
+}
+
+type Subscription struct {
+	ID          int64     `json:"id"`
+	Name        string    `json:"name"`
+	Description string    `json:"description"`
+	CreatedAt   time.Time `json:"created_at"`
+	Resources   int       `json:"resources"`
+}
+
+type SubscriptionList struct {
+	Items []Subscription `json:"items"`
 }
 
 type Tag struct {
@@ -991,8 +991,8 @@ type TokenRole struct {
 	GrantID int64  `json:"grant_id"`
 	Role    string `json:"role"`
 	// null: the whole organisation.
-	ProjectID   *int64 `json:"project_id"`
-	ProjectName string `json:"project_name"`
+	SubscriptionID   *int64 `json:"subscription_id"`
+	SubscriptionName string `json:"subscription_name"`
 }
 
 type TokenRoleIDInput struct {
@@ -1008,7 +1008,7 @@ type TokenRoleInput struct {
 	// owner, admin, operator, viewer, billing or a custom role.
 	Role string `json:"role" req:"1"`
 	// 0: the whole organisation.
-	ProjectID int64 `json:"project_id"`
+	SubscriptionID int64 `json:"subscription_id"`
 }
 
 type TokenRule struct {
@@ -1132,15 +1132,15 @@ type Usage struct {
 }
 
 type UsageLine struct {
-	ResourceID string  `json:"resource_id"`
-	ProjectID  int64   `json:"project_id"`
-	Service    string  `json:"service"`
-	Name       string  `json:"name"`
-	SKU        string  `json:"sku"`
-	Label      string  `json:"label"`
-	Unit       string  `json:"unit"`
-	Hours      float64 `json:"hours"`
-	Quantity   float64 `json:"quantity"`
+	ResourceID     string  `json:"resource_id"`
+	SubscriptionID int64   `json:"subscription_id"`
+	Service        string  `json:"service"`
+	Name           string  `json:"name"`
+	SKU            string  `json:"sku"`
+	Label          string  `json:"label"`
+	Unit           string  `json:"unit"`
+	Hours          float64 `json:"hours"`
+	Quantity       float64 `json:"quantity"`
 	// € per unit.
 	Price float64 `json:"price"`
 	// false: a draft price, not billed yet.

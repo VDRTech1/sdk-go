@@ -59,7 +59,7 @@ X-Vdr-Content-Sha256: …
       "id": "pub-3f9a2c7d1e04",
       "host": "www.example.com",
       "region": "fr1",
-      "project_id": 7,
+      "subscription_id": 1,
       "public_ip": "203.0.113.10",
       "mode": "terminate",
       "status": "running",
@@ -140,7 +140,7 @@ X-Vdr-Content-Sha256: …
   "id": "pub-3f9a2c7d1e04",
   "host": "www.example.com",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "public_ip": "203.0.113.10",
   "mode": "terminate",
   "status": "running",
@@ -194,7 +194,7 @@ POST https://api.vdrtech.ai/v1/public/names
 | `region` | body | string | yes |  |
 | `mode` | body | string | no | terminate (default) or passthrough. |
 | `behind_cdn` | body | boolean | no | The name is behind the CDN. |
-| `project_id` | body | integer | no |  |
+| `subscription_id` | body | integer | no |  |
 | `address` | body | string | yes | The first server's private address. |
 | `port` | body | integer | yes |  |
 | `tls` | body | boolean | no |  |
@@ -222,7 +222,7 @@ Content-Type: application/json
   "region": "fr1",
   "mode": "terminate",
   "behind_cdn": true,
-  "project_id": 7,
+  "subscription_id": 1,
   "address": "10.145.0.10",
   "port": 443,
   "tls": true
@@ -238,7 +238,7 @@ Content-Type: application/json
   "id": "pub-3f9a2c7d1e04",
   "host": "www.example.com",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "public_ip": "203.0.113.10",
   "mode": "terminate",
   "status": "running",
@@ -343,7 +343,7 @@ Content-Type: application/json
   "id": "pub-3f9a2c7d1e04",
   "host": "www.example.com",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "public_ip": "203.0.113.10",
   "mode": "terminate",
   "status": "running",
@@ -476,7 +476,7 @@ Content-Type: application/json
   "id": "pub-3f9a2c7d1e04",
   "host": "www.example.com",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "public_ip": "203.0.113.10",
   "mode": "terminate",
   "status": "running",
@@ -574,7 +574,7 @@ Errors: see [errors and limits](api-errors.md).
 | `id` | string | pub-… |
 | `host` | string |  |
 | `region` | string |  |
-| `project_id` | integer or null |  |
+| `subscription_id` | integer or null |  |
 | `public_ip` | string | Point the name's A record here. |
 | `mode` | string | terminate or passthrough. |
 | `status` | string | dns, live, error. |

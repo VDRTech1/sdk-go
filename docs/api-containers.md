@@ -98,7 +98,7 @@ GET https://api.vdrtech.ai/v1/containers/environments
 
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
-| `project` | query | integer | no | 0: every project the caller can see. |
+| `subscription` | query | integer | no | 0: every subscription the caller can see. |
 
 ### Examples
 
@@ -107,7 +107,7 @@ GET https://api.vdrtech.ai/v1/containers/environments
 vdr containers list-environments
 
 // Go SDK
-out, err := c.Containers.ListEnvironments(ctx, &vdr.ListByProjectInput{})
+out, err := c.Containers.ListEnvironments(ctx, &vdr.ListBySubscriptionInput{})
 ```
 
 ```
@@ -130,7 +130,7 @@ X-Vdr-Content-Sha256: …
       "name": "web-1",
       "plan": "dedicated-micro",
       "region": "fr1",
-      "project_id": 7,
+      "subscription_id": 1,
       "address": "10.145.0.10",
       "vcpus": 2,
       "memory_mb": 4096,
@@ -190,7 +190,7 @@ X-Vdr-Content-Sha256: …
   "name": "web-1",
   "plan": "dedicated-micro",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "address": "10.145.0.10",
   "vcpus": 2,
   "memory_mb": 4096,
@@ -222,7 +222,7 @@ POST https://api.vdrtech.ai/v1/containers/environments
 |---|---|---|---|---|
 | `name` | body | string | yes |  |
 | `plan` | body | string | yes | A plan's key from ListContainerPlans. |
-| `project_id` | body | integer | no | Default: the organisation's default project. |
+| `subscription_id` | body | integer | no | Default: the organisation's default subscription. |
 | `subnet_id` | body | integer | no | A cloud subnet; 0: the default. |
 
 ### Examples
@@ -246,7 +246,7 @@ Content-Type: application/json
 {
   "name": "web-1",
   "plan": "dedicated-micro",
-  "project_id": 7,
+  "subscription_id": 1,
   "subnet_id": 1
 }
 ```
@@ -261,7 +261,7 @@ Content-Type: application/json
   "name": "web-1",
   "plan": "dedicated-micro",
   "region": "fr1",
-  "project_id": 7,
+  "subscription_id": 1,
   "address": "10.145.0.10",
   "vcpus": 2,
   "memory_mb": 4096,
@@ -1311,7 +1311,7 @@ Errors: see [errors and limits](api-errors.md).
 | `name` | string |  |
 | `plan` | string |  |
 | `region` | string |  |
-| `project_id` | integer |  |
+| `subscription_id` | integer |  |
 | `address` | string | The private address. |
 | `vcpus` | integer |  |
 | `memory_mb` | integer |  |
