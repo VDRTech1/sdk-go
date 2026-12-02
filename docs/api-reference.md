@@ -167,6 +167,11 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`GetTokenRule`](api-iam.md#GetTokenRule) | `GET /v1/iam/token-rules/{id}` | One token sign-in rule. |
 | [`UpdateTokenRule`](api-iam.md#UpdateTokenRule) | `PATCH /v1/iam/token-rules/{id}` | Change a token sign-in rule (fields left out stay). |
 | [`DeleteTokenRule`](api-iam.md#DeleteTokenRule) | `DELETE /v1/iam/token-rules/{id}` | Delete a token sign-in rule. |
+| [`ListPersonRules`](api-iam.md#ListPersonRules) | `GET /v1/iam/person-rules` | The sign-in rules for chosen people and groups, on top of the organisation's rules. |
+| [`CreatePersonRule`](api-iam.md#CreatePersonRule) | `POST /v1/iam/person-rules` | Add a sign-in rule for people. A person must pass every enabled rule that names them or one of their groups. |
+| [`GetPersonRule`](api-iam.md#GetPersonRule) | `GET /v1/iam/person-rules/{id}` | One sign-in rule for people. |
+| [`UpdatePersonRule`](api-iam.md#UpdatePersonRule) | `PATCH /v1/iam/person-rules/{id}` | Change a sign-in rule for people (fields left out stay). |
+| [`DeletePersonRule`](api-iam.md#DeletePersonRule) | `DELETE /v1/iam/person-rules/{id}` | Delete a sign-in rule for people. |
 | [`CreateAccessKey`](api-iam.md#CreateAccessKey) | `POST /v1/iam/tokens/{id}/access-keys` | Add an access key to a token (at most two). |
 | [`DeleteAccessKey`](api-iam.md#DeleteAccessKey) | `DELETE /v1/iam/tokens/{id}/access-keys/{key}` | Delete an access key. |
 
@@ -184,6 +189,11 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`UpdatePublicName`](api-public.md#UpdatePublicName) | `PATCH /v1/public/names/{id}` | Change a name's settings (fields left out stay). |
 | [`DeletePublicName`](api-public.md#DeletePublicName) | `DELETE /v1/public/names/{id}` | Stop publishing a name. |
 | [`AddPublicBackend`](api-public.md#AddPublicBackend) | `POST /v1/public/names/{id}/backends` | Add a server behind a name. |
+| [`SetPublicGate`](api-public.md#SetPublicGate) | `PUT /v1/public/names/{id}/gate` | Change a name's sign-in gate (fields left out stay). |
+| [`ListPublicAccessRequests`](api-public.md#ListPublicAccessRequests) | `GET /v1/public/names/{id}/requests` | Requests for time-limited access to a gated name: every pending or live one, and the last 30 days. |
+| [`ApprovePublicAccessRequest`](api-public.md#ApprovePublicAccessRequest) | `POST /v1/public/names/{id}/requests/{request}/approve` | Approve a pending request. Access starts now, for the hours asked. |
+| [`DenyPublicAccessRequest`](api-public.md#DenyPublicAccessRequest) | `POST /v1/public/names/{id}/requests/{request}/deny` | Deny a pending request. |
+| [`RevokePublicAccessRequest`](api-public.md#RevokePublicAccessRequest) | `POST /v1/public/names/{id}/requests/{request}/revoke` | End an approved request now. The person's token ends within 15 minutes. |
 | [`RemovePublicBackend`](api-public.md#RemovePublicBackend) | `DELETE /v1/public/names/{id}/backends/{backend}` | Remove a server. |
 
 <a id="svc-resources"></a>

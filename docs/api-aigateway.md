@@ -333,6 +333,27 @@ X-Vdr-Content-Sha256: …
   ],
   "detector_kinds": [
     "203.0.113.0/24"
+  ],
+  "categories": [
+    {
+      "key": "micro",
+      "label": "Sovereign Micro",
+      "description": "Production workloads",
+      "action": "example"
+    }
+  ],
+  "types": [
+    {
+      "kind": "cloud",
+      "label": "Sovereign Micro",
+      "category": "example",
+      "on": true,
+      "action": "example",
+      "needs_context": true
+    }
+  ],
+  "exceptions": [
+    "203.0.113.0/24"
   ]
 }
 ```
@@ -358,6 +379,9 @@ PATCH https://api.vdrtech.ai/v1/aigateway/settings
 | `detectors` | body | array of string or null | no |  |
 | `terms` | body | array of string or null | no | At most 1,000. |
 | `patterns` | body | array of AIPattern or null | no | At most 50. |
+| `types_on` | body | object of boolean or null | no | Types to turn on or off, by kind (types left out stay). |
+| `actions` | body | object of string or null | no | The whole action list: category key or kind → action. An empty value is the default. |
+| `exceptions` | body | array of string or null | no | At most 500. |
 
 ### Examples
 
@@ -395,6 +419,15 @@ Content-Type: application/json
       "kind": "cloud",
       "pattern": "example"
     }
+  ],
+  "types_on": {
+    "key": "value"
+  },
+  "actions": {
+    "key": "value"
+  },
+  "exceptions": [
+    "203.0.113.0/24"
   ]
 }
 ```
@@ -424,6 +457,27 @@ Content-Type: application/json
     }
   ],
   "detector_kinds": [
+    "203.0.113.0/24"
+  ],
+  "categories": [
+    {
+      "key": "micro",
+      "label": "Sovereign Micro",
+      "description": "Production workloads",
+      "action": "example"
+    }
+  ],
+  "types": [
+    {
+      "kind": "cloud",
+      "label": "Sovereign Micro",
+      "category": "example",
+      "on": true,
+      "action": "example",
+      "needs_context": true
+    }
+  ],
+  "exceptions": [
     "203.0.113.0/24"
   ]
 }
@@ -541,6 +595,9 @@ Errors: see [errors and limits](api-errors.md).
 | `terms` | array of string | The organisation's own words to replace (client and case names). |
 | `patterns` | array of [AIPattern](#obj-AIPattern) | The organisation's own detectors (case numbers and the like). |
 | `detector_kinds` | array of string | Every detector there is. USERNAME (first.last) is off unless chosen. |
+| `categories` | array of [AICategory](#obj-AICategory) | Data protection categories with their actions. |
+| `types` | array of [AIType](#obj-AIType) | Every sensitive information type: on or off, and its own action. |
+| `exceptions` | array of string | Values and domains that are never replaced. |
 
 <a id="obj-AIEventList"></a>
 
@@ -558,6 +615,30 @@ Errors: see [errors and limits](api-errors.md).
 |---|---|---|
 | `kind` | string | 2 to 16 capital letters and digits, for example CASE. Values become [CASE_1]. |
 | `pattern` | string | A regular expression (RE2), for example CASE-\d{4,8}. |
+
+<a id="obj-AICategory"></a>
+
+### AICategory
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | string |  |
+| `label` | string |  |
+| `description` | string |  |
+| `action` | string | tokenise (replace and restore in the answer), redact (remove), block (refuse the request) or log (only count). |
+
+<a id="obj-AIType"></a>
+
+### AIType
+
+| Field | Type | Description |
+|---|---|---|
+| `kind` | string |  |
+| `label` | string |  |
+| `category` | string |  |
+| `on` | boolean |  |
+| `action` | string | Its own action; empty: the category's. |
+| `needs_context` | boolean | Counted only when context words stand near the value. |
 
 <a id="obj-AIEvent"></a>
 

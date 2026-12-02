@@ -32,6 +32,11 @@ Subscriptions, users, groups, roles, API tokens and access keys. SDK: `c.IAM` ·
 | [`GetTokenRule`](#GetTokenRule) | `GET /v1/iam/token-rules/{id}` | One token sign-in rule. |
 | [`UpdateTokenRule`](#UpdateTokenRule) | `PATCH /v1/iam/token-rules/{id}` | Change a token sign-in rule (fields left out stay). |
 | [`DeleteTokenRule`](#DeleteTokenRule) | `DELETE /v1/iam/token-rules/{id}` | Delete a token sign-in rule. |
+| [`ListPersonRules`](#ListPersonRules) | `GET /v1/iam/person-rules` | The sign-in rules for chosen people and groups, on top of the organisation's rules. |
+| [`CreatePersonRule`](#CreatePersonRule) | `POST /v1/iam/person-rules` | Add a sign-in rule for people. A person must pass every enabled rule that names them or one of their groups. |
+| [`GetPersonRule`](#GetPersonRule) | `GET /v1/iam/person-rules/{id}` | One sign-in rule for people. |
+| [`UpdatePersonRule`](#UpdatePersonRule) | `PATCH /v1/iam/person-rules/{id}` | Change a sign-in rule for people (fields left out stay). |
+| [`DeletePersonRule`](#DeletePersonRule) | `DELETE /v1/iam/person-rules/{id}` | Delete a sign-in rule for people. |
 | [`CreateAccessKey`](#CreateAccessKey) | `POST /v1/iam/tokens/{id}/access-keys` | Add an access key to a token (at most two). |
 | [`DeleteAccessKey`](#DeleteAccessKey) | `DELETE /v1/iam/tokens/{id}/access-keys/{key}` | Delete an access key. |
 
@@ -1354,6 +1359,369 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="ListPersonRules"></a>
+
+## ListPersonRules
+
+The sign-in rules for chosen people and groups, on top of the organisation's rules.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/iam/person-rules
+```
+
+### Examples
+
+```
+# Command line
+vdr iam list-person-rules
+
+// Go SDK
+out, err := c.IAM.ListPersonRules(ctx)
+```
+
+```
+GET /v1/iam/person-rules HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PersonRuleList](#obj-PersonRuleList) object:
+
+```
+{
+  "items": [
+    {
+      "id": 7,
+      "name": "web-1",
+      "user_ids": [
+        24,
+        31
+      ],
+      "group_ids": [
+        24,
+        31
+      ],
+      "require_mfa": true,
+      "session_hours": 1,
+      "networks": [
+        "203.0.113.0/24"
+      ],
+      "countries": [
+        "203.0.113.0/24"
+      ],
+      "enabled": true,
+      "updated_by": "example",
+      "updated_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="CreatePersonRule"></a>
+
+## CreatePersonRule
+
+Add a sign-in rule for people. A person must pass every enabled rule that names them or one of their groups.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/iam/person-rules
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `name` | body | string | yes | 2 to 60 characters, unique in the organisation. |
+| `user_ids` | body | array of integer | no | The people it applies to (at most 200). |
+| `group_ids` | body | array of integer | no | The groups it applies to (at most 50). Give a person or a group. |
+| `require_mfa` | body | boolean | no | Require two-step sign-in. |
+| `session_hours` | body | integer | no | The longest sign-in in hours, 1 to 720. 0: no limit of its own. |
+| `networks` | body | array of string | no | Allowed addresses or ranges (IPv4 or IPv6), at most 50. |
+| `countries` | body | array of string | no | Allowed two-letter country codes, at most 100. |
+| `enabled` | body | boolean or null | no | Left out: true. |
+
+### Examples
+
+```
+# Command line
+vdr iam create-person-rule --name web-1
+
+// Go SDK
+out, err := c.IAM.CreatePersonRule(ctx, &vdr.CreatePersonRuleInput{Name: "web-1"})
+```
+
+```
+POST /v1/iam/person-rules HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "name": "web-1",
+  "user_ids": [
+    24,
+    31
+  ],
+  "group_ids": [
+    24,
+    31
+  ],
+  "require_mfa": true,
+  "session_hours": 1,
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true
+}
+```
+
+### Answer
+
+`201 Created`, a [PersonRule](#obj-PersonRule) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "user_ids": [
+    24,
+    31
+  ],
+  "group_ids": [
+    24,
+    31
+  ],
+  "require_mfa": true,
+  "session_hours": 1,
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true,
+  "updated_by": "example",
+  "updated_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetPersonRule"></a>
+
+## GetPersonRule
+
+One sign-in rule for people.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/iam/person-rules/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr iam get-person-rule --id prj-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.IAM.GetPersonRule(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+GET /v1/iam/person-rules/prj-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PersonRule](#obj-PersonRule) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "user_ids": [
+    24,
+    31
+  ],
+  "group_ids": [
+    24,
+    31
+  ],
+  "require_mfa": true,
+  "session_hours": 1,
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true,
+  "updated_by": "example",
+  "updated_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="UpdatePersonRule"></a>
+
+## UpdatePersonRule
+
+Change a sign-in rule for people (fields left out stay).
+
+### Request
+
+```
+PATCH https://api.vdrtech.ai/v1/iam/person-rules/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The rule's ID. |
+| `name` | body | string or null | no | Left out: keep. |
+| `user_ids` | body | array of integer or null | no | Left out: keep. |
+| `group_ids` | body | array of integer or null | no | Left out: keep. |
+| `require_mfa` | body | boolean or null | no | Left out: keep. |
+| `session_hours` | body | integer or null | no | Left out: keep. |
+| `networks` | body | array of string or null | no | Left out: keep. |
+| `countries` | body | array of string or null | no | Left out: keep. |
+| `enabled` | body | boolean or null | no | Left out: keep. |
+
+### Examples
+
+```
+# Command line
+vdr iam update-person-rule --id prj-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.IAM.UpdatePersonRule(ctx, &vdr.UpdatePersonRuleInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+PATCH /v1/iam/person-rules/prj-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "name": "web-1",
+  "user_ids": [
+    24,
+    31
+  ],
+  "group_ids": [
+    24,
+    31
+  ],
+  "require_mfa": true,
+  "session_hours": 1,
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true
+}
+```
+
+### Answer
+
+`200 OK`, a [PersonRule](#obj-PersonRule) object:
+
+```
+{
+  "id": 7,
+  "name": "web-1",
+  "user_ids": [
+    24,
+    31
+  ],
+  "group_ids": [
+    24,
+    31
+  ],
+  "require_mfa": true,
+  "session_hours": 1,
+  "networks": [
+    "203.0.113.0/24"
+  ],
+  "countries": [
+    "203.0.113.0/24"
+  ],
+  "enabled": true,
+  "updated_by": "example",
+  "updated_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="DeletePersonRule"></a>
+
+## DeletePersonRule
+
+Delete a sign-in rule for people.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/iam/person-rules/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr iam delete-person-rule --id prj-3f9a2c7d1e04
+
+// Go SDK
+err := c.IAM.DeletePersonRule(ctx, &vdr.IDInput{ID: "prj-3f9a2c7d1e04"})
+```
+
+```
+DELETE /v1/iam/person-rules/prj-3f9a2c7d1e04 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="CreateAccessKey"></a>
 
 ## CreateAccessKey
@@ -1566,6 +1934,32 @@ Errors: see [errors and limits](api-errors.md).
 | `id` | integer |  |
 | `name` | string |  |
 | `token_ids` | array of integer | Empty: every token, also the ones made later. |
+| `networks` | array of string | Allowed addresses or ranges. Empty: any network. |
+| `countries` | array of string | Allowed two-letter country codes. Empty: any country. |
+| `enabled` | boolean |  |
+| `updated_by` | string |  |
+| `updated_at` | time |  |
+
+<a id="obj-PersonRuleList"></a>
+
+### PersonRuleList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [PersonRule](#obj-PersonRule) |  |
+
+<a id="obj-PersonRule"></a>
+
+### PersonRule
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer |  |
+| `name` | string |  |
+| `user_ids` | array of integer | The people it applies to. |
+| `group_ids` | array of integer | The groups it applies to: every member. |
+| `require_mfa` | boolean | These people must use two-step sign-in. |
+| `session_hours` | integer | The longest sign-in in hours. 0: no limit of its own. |
 | `networks` | array of string | Allowed addresses or ranges. Empty: any network. |
 | `countries` | array of string | Allowed two-letter country codes. Empty: any country. |
 | `enabled` | boolean |  |

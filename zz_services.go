@@ -845,6 +845,47 @@ func (s *IAMService) DeleteTokenRule(ctx context.Context, in *IDInput) error {
 	return s.c.call(ctx, "DELETE", "/v1/iam/token-rules/{id}", in, nil)
 }
 
+// ListPersonRules: The sign-in rules for chosen people and groups, on top of the organisation's rules.
+func (s *IAMService) ListPersonRules(ctx context.Context) (*PersonRuleList, error) {
+	var out PersonRuleList
+	if err := s.c.call(ctx, "GET", "/v1/iam/person-rules", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreatePersonRule: Add a sign-in rule for people. A person must pass every enabled rule that names them or one of their groups.
+func (s *IAMService) CreatePersonRule(ctx context.Context, in *CreatePersonRuleInput) (*PersonRule, error) {
+	var out PersonRule
+	if err := s.c.call(ctx, "POST", "/v1/iam/person-rules", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetPersonRule: One sign-in rule for people.
+func (s *IAMService) GetPersonRule(ctx context.Context, in *IDInput) (*PersonRule, error) {
+	var out PersonRule
+	if err := s.c.call(ctx, "GET", "/v1/iam/person-rules/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdatePersonRule: Change a sign-in rule for people (fields left out stay).
+func (s *IAMService) UpdatePersonRule(ctx context.Context, in *UpdatePersonRuleInput) (*PersonRule, error) {
+	var out PersonRule
+	if err := s.c.call(ctx, "PATCH", "/v1/iam/person-rules/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeletePersonRule: Delete a sign-in rule for people.
+func (s *IAMService) DeletePersonRule(ctx context.Context, in *IDInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/iam/person-rules/{id}", in, nil)
+}
+
 // CreateAccessKey: Add an access key to a token (at most two).
 func (s *IAMService) CreateAccessKey(ctx context.Context, in *IDInput) (*NewAccessKey, error) {
 	var out NewAccessKey
@@ -907,6 +948,51 @@ func (s *PublicService) DeletePublicName(ctx context.Context, in *IDInput) error
 func (s *PublicService) AddPublicBackend(ctx context.Context, in *AddPublicBackendInput) (*PublicName, error) {
 	var out PublicName
 	if err := s.c.call(ctx, "POST", "/v1/public/names/{id}/backends", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetPublicGate: Change a name's sign-in gate (fields left out stay).
+func (s *PublicService) SetPublicGate(ctx context.Context, in *SetPublicGateInput) (*PublicName, error) {
+	var out PublicName
+	if err := s.c.call(ctx, "PUT", "/v1/public/names/{id}/gate", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPublicAccessRequests: Requests for time-limited access to a gated name: every pending or live one, and the last 30 days.
+func (s *PublicService) ListPublicAccessRequests(ctx context.Context, in *IDInput) (*PublicAccessRequestList, error) {
+	var out PublicAccessRequestList
+	if err := s.c.call(ctx, "GET", "/v1/public/names/{id}/requests", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ApprovePublicAccessRequest: Approve a pending request. Access starts now, for the hours asked.
+func (s *PublicService) ApprovePublicAccessRequest(ctx context.Context, in *PublicAccessRequestInput) (*PublicAccessRequest, error) {
+	var out PublicAccessRequest
+	if err := s.c.call(ctx, "POST", "/v1/public/names/{id}/requests/{request}/approve", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DenyPublicAccessRequest: Deny a pending request.
+func (s *PublicService) DenyPublicAccessRequest(ctx context.Context, in *PublicAccessRequestInput) (*PublicAccessRequest, error) {
+	var out PublicAccessRequest
+	if err := s.c.call(ctx, "POST", "/v1/public/names/{id}/requests/{request}/deny", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RevokePublicAccessRequest: End an approved request now. The person's token ends within 15 minutes.
+func (s *PublicService) RevokePublicAccessRequest(ctx context.Context, in *PublicAccessRequestInput) (*PublicAccessRequest, error) {
+	var out PublicAccessRequest
+	if err := s.c.call(ctx, "POST", "/v1/public/names/{id}/requests/{request}/revoke", in, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil

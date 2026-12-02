@@ -6,6 +6,14 @@ import "time"
 
 var _ = time.Time{}
 
+type AICategory struct {
+	Key         string `json:"key"`
+	Label       string `json:"label"`
+	Description string `json:"description"`
+	// tokenise (replace and restore in the answer), redact (remove), block (refuse the request) or log (only count).
+	Action string `json:"action"`
+}
+
 type AIEvent struct {
 	At time.Time `json:"at"`
 	// The gateway's resource ID.
@@ -75,6 +83,23 @@ type AISettings struct {
 	Patterns []AIPattern `json:"patterns"`
 	// Every detector there is. USERNAME (first.last) is off unless chosen.
 	DetectorKinds []string `json:"detector_kinds"`
+	// Data protection categories with their actions.
+	Categories []AICategory `json:"categories"`
+	// Every sensitive information type: on or off, and its own action.
+	Types []AIType `json:"types"`
+	// Values and domains that are never replaced.
+	Exceptions []string `json:"exceptions"`
+}
+
+type AIType struct {
+	Kind     string `json:"kind"`
+	Label    string `json:"label"`
+	Category string `json:"category"`
+	On       bool   `json:"on"`
+	// Its own action; empty: the category's.
+	Action string `json:"action,omitempty"`
+	// Counted only when context words stand near the value.
+	NeedsContext bool `json:"needs_context"`
 }
 
 type AccessGrant struct {
@@ -319,6 +344,25 @@ type CreateInstanceInput struct {
 	Password string `json:"password"`
 	// A cloud subnet; 0: the default.
 	SubnetID int64 `json:"subnet_id"`
+}
+
+type CreatePersonRuleInput struct {
+	// 2 to 60 characters, unique in the organisation.
+	Name string `json:"name" req:"1"`
+	// The people it applies to (at most 200).
+	UserIDs []int64 `json:"user_ids"`
+	// The groups it applies to (at most 50). Give a person or a group.
+	GroupIDs []int64 `json:"group_ids"`
+	// Require two-step sign-in.
+	RequireMFA bool `json:"require_mfa"`
+	// The longest sign-in in hours, 1 to 720. 0: no limit of its own.
+	SessionHours int `json:"session_hours"`
+	// Allowed addresses or ranges (IPv4 or IPv6), at most 50.
+	Networks []string `json:"networks"`
+	// Allowed two-letter country codes, at most 100.
+	Countries []string `json:"countries"`
+	// Left out: true.
+	Enabled *bool `json:"enabled"`
 }
 
 type CreatePublicNameInput struct {
@@ -741,6 +785,54 @@ type NumIDInput struct {
 	ID int64 `json:"-" path:"id" req:"1"`
 }
 
+type PersonRule struct {
+	ID   int64  `json:"id"`
+	Name string `json:"name"`
+	// The people it applies to.
+	UserIDs []int64 `json:"user_ids"`
+	// The groups it applies to: every member.
+	GroupIDs []int64 `json:"group_ids"`
+	// These people must use two-step sign-in.
+	RequireMFA bool `json:"require_mfa"`
+	// The longest sign-in in hours. 0: no limit of its own.
+	SessionHours int `json:"session_hours"`
+	// Allowed addresses or ranges. Empty: any network.
+	Networks []string `json:"networks"`
+	// Allowed two-letter country codes. Empty: any country.
+	Countries []string  `json:"countries"`
+	Enabled   bool      `json:"enabled"`
+	UpdatedBy string    `json:"updated_by"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type PersonRuleList struct {
+	Items []PersonRule `json:"items"`
+}
+
+type PublicAccessRequest struct {
+	ID     int64  `json:"id"`
+	UserID int64  `json:"user_id"`
+	Email  string `json:"email"`
+	Reason string `json:"reason"`
+	Hours  int    `json:"hours"`
+	// pending, approved, denied or revoked.
+	Status string `json:"status"`
+	// Approved and not ended.
+	Live      bool       `json:"live"`
+	EndsAt    *time.Time `json:"ends_at"`
+	DecidedBy string     `json:"decided_by"`
+	CreatedAt time.Time  `json:"created_at"`
+}
+
+type PublicAccessRequestInput struct {
+	ID        string `json:"-" path:"id" req:"1"`
+	RequestID int64  `json:"-" path:"request" req:"1"`
+}
+
+type PublicAccessRequestList struct {
+	Items []PublicAccessRequest `json:"items"`
+}
+
 type PublicBackend struct {
 	ID int64 `json:"id"`
 	// / or a path prefix.
@@ -757,6 +849,19 @@ type PublicBackend struct {
 type PublicBackendInput struct {
 	ID        string `json:"-" path:"id" req:"1"`
 	BackendID int64  `json:"-" path:"backend" req:"1"`
+}
+
+type PublicGate struct {
+	// Visitors sign in before they reach the name. The app gets the person's address in X-VDR-User.
+	Enabled bool `json:"enabled"`
+	// People who always get through.
+	UserIDs []int64 `json:"user_ids"`
+	// Groups whose members always get through.
+	GroupIDs []int64 `json:"group_ids"`
+	// Other people of the organisation may ask for time-limited access.
+	Requests bool `json:"requests"`
+	// The longest access a request may give, 1 to 720 hours.
+	MaxHours int `json:"max_hours"`
 }
 
 type PublicName struct {
@@ -785,9 +890,11 @@ type PublicName struct {
 	// Requests in 10 s for each visitor address; 0: none.
 	RateLimit int `json:"rate_limit"`
 	// roundrobin or leastconn.
-	Balance   string          `json:"balance"`
-	Backends  []PublicBackend `json:"backends"`
-	CreatedAt time.Time       `json:"created_at"`
+	Balance  string          `json:"balance"`
+	Backends []PublicBackend `json:"backends"`
+	// The sign-in gate (names that end TLS here).
+	Gate      *PublicGate `json:"gate,omitempty"`
+	CreatedAt time.Time   `json:"created_at"`
 }
 
 type PublicNameList struct {
@@ -885,6 +992,20 @@ type Sensor struct {
 
 type SensorList struct {
 	Items []Sensor `json:"items"`
+}
+
+type SetPublicGateInput struct {
+	ID string `json:"-" path:"id" req:"1"`
+	// Left out: keep.
+	Enabled *bool `json:"enabled"`
+	// Left out: keep.
+	UserIDs *[]int64 `json:"user_ids"`
+	// Left out: keep.
+	GroupIDs *[]int64 `json:"group_ids"`
+	// Left out: keep.
+	Requests *bool `json:"requests"`
+	// Left out: keep.
+	MaxHours *int `json:"max_hours"`
 }
 
 type Site struct {
@@ -1045,6 +1166,12 @@ type UpdateAISettingsInput struct {
 	Terms *[]string `json:"terms"`
 	// At most 50.
 	Patterns *[]AIPattern `json:"patterns"`
+	// Types to turn on or off, by kind (types left out stay).
+	TypesOn *map[string]bool `json:"types_on"`
+	// The whole action list: category key or kind → action. An empty value is the default.
+	Actions *map[string]string `json:"actions"`
+	// At most 500.
+	Exceptions *[]string `json:"exceptions"`
 }
 
 type UpdateAppInput struct {
@@ -1073,6 +1200,27 @@ type UpdateDNSRecordInput struct {
 	Value    string `json:"value" req:"1"`
 	TTL      int    `json:"ttl"`
 	Priority int    `json:"priority"`
+}
+
+type UpdatePersonRuleInput struct {
+	// The rule's ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// Left out: keep.
+	Name *string `json:"name"`
+	// Left out: keep.
+	UserIDs *[]int64 `json:"user_ids"`
+	// Left out: keep.
+	GroupIDs *[]int64 `json:"group_ids"`
+	// Left out: keep.
+	RequireMFA *bool `json:"require_mfa"`
+	// Left out: keep.
+	SessionHours *int `json:"session_hours"`
+	// Left out: keep.
+	Networks *[]string `json:"networks"`
+	// Left out: keep.
+	Countries *[]string `json:"countries"`
+	// Left out: keep.
+	Enabled *bool `json:"enabled"`
 }
 
 type UpdatePublicNameInput struct {

@@ -16,6 +16,11 @@ Publish servers on your private network to the internet under your own names. SD
 | [`UpdatePublicName`](#UpdatePublicName) | `PATCH /v1/public/names/{id}` | Change a name's settings (fields left out stay). |
 | [`DeletePublicName`](#DeletePublicName) | `DELETE /v1/public/names/{id}` | Stop publishing a name. |
 | [`AddPublicBackend`](#AddPublicBackend) | `POST /v1/public/names/{id}/backends` | Add a server behind a name. |
+| [`SetPublicGate`](#SetPublicGate) | `PUT /v1/public/names/{id}/gate` | Change a name's sign-in gate (fields left out stay). |
+| [`ListPublicAccessRequests`](#ListPublicAccessRequests) | `GET /v1/public/names/{id}/requests` | Requests for time-limited access to a gated name: every pending or live one, and the last 30 days. |
+| [`ApprovePublicAccessRequest`](#ApprovePublicAccessRequest) | `POST /v1/public/names/{id}/requests/{request}/approve` | Approve a pending request. Access starts now, for the hours asked. |
+| [`DenyPublicAccessRequest`](#DenyPublicAccessRequest) | `POST /v1/public/names/{id}/requests/{request}/deny` | Deny a pending request. |
+| [`RevokePublicAccessRequest`](#RevokePublicAccessRequest) | `POST /v1/public/names/{id}/requests/{request}/revoke` | End an approved request now. The person's token ends within 15 minutes. |
 | [`RemovePublicBackend`](#RemovePublicBackend) | `DELETE /v1/public/names/{id}/backends/{backend}` | Remove a server. |
 
 <a id="ListPublicNames"></a>
@@ -89,6 +94,19 @@ X-Vdr-Content-Sha256: …
           "health_path": null
         }
       ],
+      "gate": {
+        "enabled": true,
+        "user_ids": [
+          24,
+          31
+        ],
+        "group_ids": [
+          24,
+          31
+        ],
+        "requests": true,
+        "max_hours": 1
+      },
       "created_at": "2026-11-27T10:15:00Z"
     }
   ]
@@ -170,6 +188,19 @@ X-Vdr-Content-Sha256: …
       "health_path": "/healthz"
     }
   ],
+  "gate": {
+    "enabled": true,
+    "user_ids": [
+      24,
+      31
+    ],
+    "group_ids": [
+      24,
+      31
+    ],
+    "requests": true,
+    "max_hours": 1
+  },
   "created_at": "2026-11-27T10:15:00Z"
 }
 ```
@@ -268,6 +299,19 @@ Content-Type: application/json
       "health_path": "/healthz"
     }
   ],
+  "gate": {
+    "enabled": true,
+    "user_ids": [
+      24,
+      31
+    ],
+    "group_ids": [
+      24,
+      31
+    ],
+    "requests": true,
+    "max_hours": 1
+  },
   "created_at": "2026-11-27T10:15:00Z"
 }
 ```
@@ -373,6 +417,19 @@ Content-Type: application/json
       "health_path": "/healthz"
     }
   ],
+  "gate": {
+    "enabled": true,
+    "user_ids": [
+      24,
+      31
+    ],
+    "group_ids": [
+      24,
+      31
+    ],
+    "requests": true,
+    "max_hours": 1
+  },
   "created_at": "2026-11-27T10:15:00Z"
 }
 ```
@@ -506,6 +563,358 @@ Content-Type: application/json
       "health_path": "/healthz"
     }
   ],
+  "gate": {
+    "enabled": true,
+    "user_ids": [
+      24,
+      31
+    ],
+    "group_ids": [
+      24,
+      31
+    ],
+    "requests": true,
+    "max_hours": 1
+  },
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="SetPublicGate"></a>
+
+## SetPublicGate
+
+Change a name's sign-in gate (fields left out stay).
+
+### Request
+
+```
+PUT https://api.vdrtech.ai/v1/public/names/{id}/gate
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes |  |
+| `enabled` | body | boolean or null | no | Left out: keep. |
+| `user_ids` | body | array of integer or null | no | Left out: keep. |
+| `group_ids` | body | array of integer or null | no | Left out: keep. |
+| `requests` | body | boolean or null | no | Left out: keep. |
+| `max_hours` | body | integer or null | no | Left out: keep. |
+
+### Examples
+
+```
+# Command line
+vdr public set-public-gate --id pub-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.Public.SetPublicGate(ctx, &vdr.SetPublicGateInput{ID: "pub-3f9a2c7d1e04"})
+```
+
+```
+PUT /v1/public/names/pub-3f9a2c7d1e04/gate HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "enabled": true,
+  "user_ids": [
+    24,
+    31
+  ],
+  "group_ids": [
+    24,
+    31
+  ],
+  "requests": true,
+  "max_hours": 1
+}
+```
+
+### Answer
+
+`200 OK`, a [PublicName](#obj-PublicName) object:
+
+```
+{
+  "id": "pub-3f9a2c7d1e04",
+  "host": "www.example.com",
+  "region": "fr1",
+  "subscription_id": 1,
+  "public_ip": "203.0.113.10",
+  "mode": "terminate",
+  "status": "running",
+  "error": "",
+  "cert_state": "ready",
+  "cert_not_after": "2026-11-27T10:15:00Z",
+  "behind_cdn": true,
+  "https_redirect": true,
+  "hsts": true,
+  "www_redirect": true,
+  "allow": [
+    "203.0.113.0/24"
+  ],
+  "deny": [
+    "203.0.113.0/24"
+  ],
+  "rate_limit": 100,
+  "balance": "roundrobin",
+  "backends": [
+    {
+      "id": 7,
+      "path": "/",
+      "address": "10.145.0.10",
+      "port": 443,
+      "tls": true,
+      "weight": 100,
+      "health_path": "/healthz"
+    }
+  ],
+  "gate": {
+    "enabled": true,
+    "user_ids": [
+      24,
+      31
+    ],
+    "group_ids": [
+      24,
+      31
+    ],
+    "requests": true,
+    "max_hours": 1
+  },
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ListPublicAccessRequests"></a>
+
+## ListPublicAccessRequests
+
+Requests for time-limited access to a gated name: every pending or live one, and the last 30 days.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/public/names/{id}/requests
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr public list-public-access-requests --id pub-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.Public.ListPublicAccessRequests(ctx, &vdr.IDInput{ID: "pub-3f9a2c7d1e04"})
+```
+
+```
+GET /v1/public/names/pub-3f9a2c7d1e04/requests HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PublicAccessRequestList](#obj-PublicAccessRequestList) object:
+
+```
+{
+  "items": [
+    {
+      "id": 7,
+      "user_id": 1,
+      "email": "ana@example.com",
+      "reason": "example",
+      "hours": 1,
+      "status": "running",
+      "live": true,
+      "ends_at": "2026-11-27T10:15:00Z",
+      "decided_by": "example",
+      "created_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ApprovePublicAccessRequest"></a>
+
+## ApprovePublicAccessRequest
+
+Approve a pending request. Access starts now, for the hours asked.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/public/names/{id}/requests/{request}/approve
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes |  |
+| `request` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr public approve-public-access-request --id pub-3f9a2c7d1e04 --request 1
+
+// Go SDK
+out, err := c.Public.ApprovePublicAccessRequest(ctx, &vdr.PublicAccessRequestInput{ID: "pub-3f9a2c7d1e04", RequestID: 1})
+```
+
+```
+POST /v1/public/names/pub-3f9a2c7d1e04/requests/1/approve HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PublicAccessRequest](#obj-PublicAccessRequest) object:
+
+```
+{
+  "id": 7,
+  "user_id": 1,
+  "email": "ana@example.com",
+  "reason": "example",
+  "hours": 1,
+  "status": "running",
+  "live": true,
+  "ends_at": "2026-11-27T10:15:00Z",
+  "decided_by": "example",
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="DenyPublicAccessRequest"></a>
+
+## DenyPublicAccessRequest
+
+Deny a pending request.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/public/names/{id}/requests/{request}/deny
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes |  |
+| `request` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr public deny-public-access-request --id pub-3f9a2c7d1e04 --request 1
+
+// Go SDK
+out, err := c.Public.DenyPublicAccessRequest(ctx, &vdr.PublicAccessRequestInput{ID: "pub-3f9a2c7d1e04", RequestID: 1})
+```
+
+```
+POST /v1/public/names/pub-3f9a2c7d1e04/requests/1/deny HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PublicAccessRequest](#obj-PublicAccessRequest) object:
+
+```
+{
+  "id": 7,
+  "user_id": 1,
+  "email": "ana@example.com",
+  "reason": "example",
+  "hours": 1,
+  "status": "running",
+  "live": true,
+  "ends_at": "2026-11-27T10:15:00Z",
+  "decided_by": "example",
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="RevokePublicAccessRequest"></a>
+
+## RevokePublicAccessRequest
+
+End an approved request now. The person's token ends within 15 minutes.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/public/names/{id}/requests/{request}/revoke
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes |  |
+| `request` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr public revoke-public-access-request --id pub-3f9a2c7d1e04 --request 1
+
+// Go SDK
+out, err := c.Public.RevokePublicAccessRequest(ctx, &vdr.PublicAccessRequestInput{ID: "pub-3f9a2c7d1e04", RequestID: 1})
+```
+
+```
+POST /v1/public/names/pub-3f9a2c7d1e04/requests/1/revoke HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PublicAccessRequest](#obj-PublicAccessRequest) object:
+
+```
+{
+  "id": 7,
+  "user_id": 1,
+  "email": "ana@example.com",
+  "reason": "example",
+  "hours": 1,
+  "status": "running",
+  "live": true,
+  "ends_at": "2026-11-27T10:15:00Z",
+  "decided_by": "example",
   "created_at": "2026-11-27T10:15:00Z"
 }
 ```
@@ -590,6 +999,32 @@ Errors: see [errors and limits](api-errors.md).
 | `rate_limit` | integer | Requests in 10 s for each visitor address; 0: none. |
 | `balance` | string | roundrobin or leastconn. |
 | `backends` | array of [PublicBackend](#obj-PublicBackend) |  |
+| `gate` | [PublicGate](#obj-PublicGate) or null | The sign-in gate (names that end TLS here). |
+| `created_at` | time |  |
+
+<a id="obj-PublicAccessRequestList"></a>
+
+### PublicAccessRequestList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [PublicAccessRequest](#obj-PublicAccessRequest) |  |
+
+<a id="obj-PublicAccessRequest"></a>
+
+### PublicAccessRequest
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer |  |
+| `user_id` | integer |  |
+| `email` | string |  |
+| `reason` | string |  |
+| `hours` | integer |  |
+| `status` | string | pending, approved, denied or revoked. |
+| `live` | boolean | Approved and not ended. |
+| `ends_at` | time or null |  |
+| `decided_by` | string |  |
 | `created_at` | time |  |
 
 <a id="obj-PublicBackend"></a>
@@ -605,6 +1040,18 @@ Errors: see [errors and limits](api-errors.md).
 | `tls` | boolean | The server speaks HTTPS. |
 | `weight` | integer |  |
 | `health_path` | string |  |
+
+<a id="obj-PublicGate"></a>
+
+### PublicGate
+
+| Field | Type | Description |
+|---|---|---|
+| `enabled` | boolean | Visitors sign in before they reach the name. The app gets the person's address in X-VDR-User. |
+| `user_ids` | array of integer | People who always get through. |
+| `group_ids` | array of integer | Groups whose members always get through. |
+| `requests` | boolean | Other people of the organisation may ask for time-limited access. |
+| `max_hours` | integer | The longest access a request may give, 1 to 720 hours. |
 
 ---
 
