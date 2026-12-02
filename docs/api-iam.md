@@ -510,7 +510,7 @@ X-Vdr-Content-Sha256: …
     {
       "id": 7,
       "name": "web-1",
-      "prefix": "tdk_AbCdEf",
+      "prefix": "vdrk_AbCdEf",
       "created_by": "ana@example.com",
       "created_at": "2026-11-27T10:15:00Z",
       "expires_at": "2026-11-27T10:15:00Z",
