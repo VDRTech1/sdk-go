@@ -110,6 +110,10 @@ X-Vdr-Content-Sha256: …
       "vcpus": 2,
       "memory_mb": 4096,
       "disk_gb": 60,
+      "disk_sizes_gb": [
+        24,
+        31
+      ],
       "eur_month": 14
     }
   ]
@@ -314,6 +318,7 @@ POST https://api.vdrtech.ai/v1/compute/instances
 | `username` | body | string | no | The sign-in user. Default: the image's own user. |
 | `password` | body | string | no | The user's password, 12 to 128 characters. Never kept. Give at least one of ssh_key, generate_key, password. |
 | `subnet_id` | body | integer | no | A cloud subnet; 0: the default. |
+| `disk_gb` | body | integer | no | A larger disk from the type's disk_sizes_gb; 0: the type's own disk. |
 
 ### Examples
 
@@ -343,7 +348,8 @@ Content-Type: application/json
   "generate_key": true,
   "username": "c42_shop__app",
   "password": "Yq8…(shown once)",
-  "subnet_id": 1
+  "subnet_id": 1,
+  "disk_gb": 60
 }
 ```
 
@@ -657,6 +663,7 @@ Errors: see [errors and limits](api-errors.md).
 | `vcpus` | integer |  |
 | `memory_mb` | integer |  |
 | `disk_gb` | integer |  |
+| `disk_sizes_gb` | array of integer | The larger disks this type may have (CreateInstance disk_gb). Disks are billed by the GB-hour. |
 | `eur_month` | number |  |
 
 <a id="obj-Image"></a>

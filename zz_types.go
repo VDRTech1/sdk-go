@@ -344,6 +344,8 @@ type CreateInstanceInput struct {
 	Password string `json:"password"`
 	// A cloud subnet; 0: the default.
 	SubnetID int64 `json:"subnet_id"`
+	// A larger disk from the type's disk_sizes_gb; 0: the type's own disk.
+	DiskGB int `json:"disk_gb"`
 }
 
 type CreatePersonRuleInput struct {
@@ -707,11 +709,13 @@ type InstanceList struct {
 
 type InstanceType struct {
 	// micro, standard, business, scale
-	Key      string  `json:"key"`
-	VCPUs    int     `json:"vcpus"`
-	MemoryMB int     `json:"memory_mb"`
-	DiskGB   int     `json:"disk_gb"`
-	EurMonth float64 `json:"eur_month"`
+	Key      string `json:"key"`
+	VCPUs    int    `json:"vcpus"`
+	MemoryMB int    `json:"memory_mb"`
+	DiskGB   int    `json:"disk_gb"`
+	// The larger disks this type may have (CreateInstance disk_gb). Disks are billed by the GB-hour.
+	DiskSizesGB []int   `json:"disk_sizes_gb"`
+	EurMonth    float64 `json:"eur_month"`
 }
 
 type InstanceTypeList struct {
