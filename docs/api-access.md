@@ -16,6 +16,11 @@ Sites, reachable resources, access grants and subnets. SDK: `c.Access` · CLI: `
 | [`CreateAccessGrant`](#CreateAccessGrant) | `POST /v1/access/grants` | Let a subject reach a resource or a tag on a protocol and ports. |
 | [`DeleteAccessGrant`](#DeleteAccessGrant) | `DELETE /v1/access/grants/{id}` | Remove an access grant. |
 | [`ListSubnets`](#ListSubnets) | `GET /v1/access/subnets` | The organisation's subnets. |
+| [`ListDevices`](#ListDevices) | `GET /v1/access/devices` | The devices that connect people to the organisation's network. |
+| [`CreateDevice`](#CreateDevice) | `POST /v1/access/devices` | Add a device for a person. The answer has its WireGuard configuration; with no public_key it holds the private key, shown only here. |
+| [`GetDeviceConfig`](#GetDeviceConfig) | `GET /v1/access/devices/{id}/config` | The device's configuration as it is now (routes, DNS, endpoint), with a placeholder for the private key, which is never kept. |
+| [`RekeyDevice`](#RekeyDevice) | `POST /v1/access/devices/{id}/rekey` | Give the device a new key pair. The old configuration stops working; the answer has the new one, shown only here. |
+| [`RevokeDevice`](#RevokeDevice) | `DELETE /v1/access/devices/{id}` | Remove a device. It cannot connect any more. |
 
 <a id="ListSites"></a>
 
@@ -322,6 +327,255 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="ListDevices"></a>
+
+## ListDevices
+
+The devices that connect people to the organisation's network.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/access/devices
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `user_id` | query | integer | no | 0: every person's devices. |
+
+### Examples
+
+```
+# Command line
+vdr access list-devices
+
+// Go SDK
+out, err := c.Access.ListDevices(ctx, &vdr.ListDevicesInput{})
+```
+
+```
+GET /v1/access/devices HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [DeviceList](#obj-DeviceList) object:
+
+```
+{
+  "items": [
+    {
+      "id": 7,
+      "user_id": 1,
+      "email": "ana@example.com",
+      "name": "web-1",
+      "kind": "cloud",
+      "address": "10.145.0.10",
+      "public_key": "example",
+      "created_at": "2026-11-27T10:15:00Z",
+      "expires_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="CreateDevice"></a>
+
+## CreateDevice
+
+Add a device for a person. The answer has its WireGuard configuration; with no public_key it holds the private key, shown only here.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/access/devices
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `user_id` | body | integer | yes | The person, a user of the organisation. |
+| `name` | body | string | yes | Up to 60 characters, for example laptop. |
+| `kind` | body | string | no | laptop (default), phone or server. |
+| `days` | body | integer | no | Days until the device expires; 0: it does not expire. |
+| `public_key` | body | string | no | The device's own WireGuard public key. Empty: the platform makes the key pair and the configuration holds the private key. |
+
+### Examples
+
+```
+# Command line
+vdr access create-device --user-id 1 --name web-1
+
+// Go SDK
+out, err := c.Access.CreateDevice(ctx, &vdr.CreateDeviceInput{UserID: 1, Name: "web-1"})
+```
+
+```
+POST /v1/access/devices HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "user_id": 1,
+  "name": "web-1",
+  "kind": "cloud",
+  "days": 1,
+  "public_key": "example"
+}
+```
+
+### Answer
+
+`201 Created`, a [DeviceWithConfig](#obj-DeviceWithConfig) object:
+
+```
+{
+  "config": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetDeviceConfig"></a>
+
+## GetDeviceConfig
+
+The device's configuration as it is now (routes, DNS, endpoint), with a placeholder for the private key, which is never kept.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/access/devices/{id}/config
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr access get-device-config --id srv-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.Access.GetDeviceConfig(ctx, &vdr.NumIDInput{ID: 7})
+```
+
+```
+GET /v1/access/devices/7/config HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [DeviceWithConfig](#obj-DeviceWithConfig) object:
+
+```
+{
+  "config": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="RekeyDevice"></a>
+
+## RekeyDevice
+
+Give the device a new key pair. The old configuration stops working; the answer has the new one, shown only here.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/access/devices/{id}/rekey
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr access rekey-device --id srv-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.Access.RekeyDevice(ctx, &vdr.NumIDInput{ID: 7})
+```
+
+```
+POST /v1/access/devices/7/rekey HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [DeviceWithConfig](#obj-DeviceWithConfig) object:
+
+```
+{
+  "config": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="RevokeDevice"></a>
+
+## RevokeDevice
+
+Remove a device. It cannot connect any more.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/access/devices/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr access revoke-device --id srv-3f9a2c7d1e04
+
+// Go SDK
+err := c.Access.RevokeDevice(ctx, &vdr.NumIDInput{ID: 7})
+```
+
+```
+DELETE /v1/access/devices/7 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="objects"></a>
 
 ## Objects
@@ -357,6 +611,22 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `items` | array of [Subnet](#obj-Subnet) |  |
+
+<a id="obj-DeviceList"></a>
+
+### DeviceList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [Device](#obj-Device) |  |
+
+<a id="obj-DeviceWithConfig"></a>
+
+### DeviceWithConfig
+
+| Field | Type | Description |
+|---|---|---|
+| `config` | string | The WireGuard configuration file. |
 
 <a id="obj-Site"></a>
 
@@ -415,6 +685,22 @@ Errors: see [errors and limits](api-errors.md).
 | `subscription_id` | integer or null |  |
 | `default` | boolean |  |
 | `used` | integer | Addresses in use. |
+
+<a id="obj-Device"></a>
+
+### Device
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer |  |
+| `user_id` | integer |  |
+| `email` | string |  |
+| `name` | string |  |
+| `kind` | string | laptop, phone or server |
+| `address` | string | The device's address in the organisation's network. |
+| `public_key` | string |  |
+| `created_at` | time |  |
+| `expires_at` | time or null |  |
 
 ---
 

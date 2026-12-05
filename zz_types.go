@@ -303,6 +303,19 @@ type CreateDatabaseServerInput struct {
 	SubnetID int64 `json:"subnet_id"`
 }
 
+type CreateDeviceInput struct {
+	// The person, a user of the organisation.
+	UserID int64 `json:"user_id" req:"1"`
+	// Up to 60 characters, for example laptop.
+	Name string `json:"name" req:"1"`
+	// laptop (default), phone or server.
+	Kind string `json:"kind"`
+	// Days until the device expires; 0: it does not expire.
+	Days int `json:"days"`
+	// The device's own WireGuard public key. Empty: the platform makes the key pair and the configuration holds the private key.
+	PublicKey string `json:"public_key"`
+}
+
 type CreateEnvironmentInput struct {
 	Name string `json:"name" req:"1"`
 	// A plan's key from ListContainerPlans.
@@ -589,6 +602,30 @@ type DeleteImageTagInput struct {
 	Tag        string `json:"tag" req:"1"`
 }
 
+type Device struct {
+	ID     int64  `json:"id"`
+	UserID int64  `json:"user_id"`
+	Email  string `json:"email"`
+	Name   string `json:"name"`
+	// laptop, phone or server
+	Kind string `json:"kind"`
+	// The device's address in the organisation's network.
+	Address   string     `json:"address"`
+	PublicKey string     `json:"public_key"`
+	CreatedAt time.Time  `json:"created_at"`
+	ExpiresAt *time.Time `json:"expires_at"`
+}
+
+type DeviceList struct {
+	Items []Device `json:"items"`
+}
+
+type DeviceWithConfig struct {
+	Device Device `json:"-"`
+	// The WireGuard configuration file.
+	Config string `json:"config"`
+}
+
 type Environment struct {
 	// cth-…
 	ID             string `json:"id"`
@@ -694,7 +731,7 @@ type Instance struct {
 	VCPUs    int    `json:"vcpus"`
 	MemoryMB int    `json:"memory_mb"`
 	DiskGB   int    `json:"disk_gb"`
-	// The private address.
+	// The address in the organisation's network (devices and other resources reach it here).
 	IPv4 string `json:"ipv4"`
 	// provisioning, running, stopped, suspended
 	Status    string    `json:"status"`
@@ -735,6 +772,11 @@ type ListAppsInput struct {
 type ListBySubscriptionInput struct {
 	// 0: every subscription the caller can see.
 	Subscription int64 `json:"-" query:"subscription"`
+}
+
+type ListDevicesInput struct {
+	// 0: every person's devices.
+	UserID int64 `json:"-" query:"user_id"`
 }
 
 type ListImagesInput struct {

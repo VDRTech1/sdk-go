@@ -16,6 +16,11 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`CreateAccessGrant`](api-access.md#CreateAccessGrant) | `POST /v1/access/grants` | Let a subject reach a resource or a tag on a protocol and ports. |
 | [`DeleteAccessGrant`](api-access.md#DeleteAccessGrant) | `DELETE /v1/access/grants/{id}` | Remove an access grant. |
 | [`ListSubnets`](api-access.md#ListSubnets) | `GET /v1/access/subnets` | The organisation's subnets. |
+| [`ListDevices`](api-access.md#ListDevices) | `GET /v1/access/devices` | The devices that connect people to the organisation's network. |
+| [`CreateDevice`](api-access.md#CreateDevice) | `POST /v1/access/devices` | Add a device for a person. The answer has its WireGuard configuration; with no public_key it holds the private key, shown only here. |
+| [`GetDeviceConfig`](api-access.md#GetDeviceConfig) | `GET /v1/access/devices/{id}/config` | The device's configuration as it is now (routes, DNS, endpoint), with a placeholder for the private key, which is never kept. |
+| [`RekeyDevice`](api-access.md#RekeyDevice) | `POST /v1/access/devices/{id}/rekey` | Give the device a new key pair. The old configuration stops working; the answer has the new one, shown only here. |
+| [`RevokeDevice`](api-access.md#RevokeDevice) | `DELETE /v1/access/devices/{id}` | Remove a device. It cannot connect any more. |
 
 <a id="svc-aigateway"></a>
 

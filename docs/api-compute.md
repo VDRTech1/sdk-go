@@ -639,7 +639,7 @@ Errors: see [errors and limits](api-errors.md).
 | `vcpus` | integer |  |
 | `memory_mb` | integer |  |
 | `disk_gb` | integer |  |
-| `ipv4` | string | The private address. |
+| `ipv4` | string | The address in the organisation's network (devices and other resources reach it here). |
 | `status` | string | provisioning, running, stopped, suspended |
 | `created_at` | time |  |
 | `private_key` | string | Only in the CreateInstance answer, with generate_key. |

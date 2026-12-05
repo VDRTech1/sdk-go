@@ -93,6 +93,47 @@ func (s *AccessService) ListSubnets(ctx context.Context) (*SubnetList, error) {
 	return &out, nil
 }
 
+// ListDevices: The devices that connect people to the organisation's network.
+func (s *AccessService) ListDevices(ctx context.Context, in *ListDevicesInput) (*DeviceList, error) {
+	var out DeviceList
+	if err := s.c.call(ctx, "GET", "/v1/access/devices", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateDevice: Add a device for a person. The answer has its WireGuard configuration; with no public_key it holds the private key, shown only here.
+func (s *AccessService) CreateDevice(ctx context.Context, in *CreateDeviceInput) (*DeviceWithConfig, error) {
+	var out DeviceWithConfig
+	if err := s.c.call(ctx, "POST", "/v1/access/devices", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetDeviceConfig: The device's configuration as it is now (routes, DNS, endpoint), with a placeholder for the private key, which is never kept.
+func (s *AccessService) GetDeviceConfig(ctx context.Context, in *NumIDInput) (*DeviceWithConfig, error) {
+	var out DeviceWithConfig
+	if err := s.c.call(ctx, "GET", "/v1/access/devices/{id}/config", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RekeyDevice: Give the device a new key pair. The old configuration stops working; the answer has the new one, shown only here.
+func (s *AccessService) RekeyDevice(ctx context.Context, in *NumIDInput) (*DeviceWithConfig, error) {
+	var out DeviceWithConfig
+	if err := s.c.call(ctx, "POST", "/v1/access/devices/{id}/rekey", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RevokeDevice: Remove a device. It cannot connect any more.
+func (s *AccessService) RevokeDevice(ctx context.Context, in *NumIDInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/access/devices/{id}", in, nil)
+}
+
 // AIGatewayService is the ai gateway API. Gateways that replace personal data in prompts to AI sites, their settings and events.
 type AIGatewayService struct{ c *Client }
 
