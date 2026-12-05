@@ -15,6 +15,7 @@ Sites, reachable resources, access grants and subnets. SDK: `c.Access` · CLI: `
 | [`ListAccessGrants`](#ListAccessGrants) | `GET /v1/access/grants` | The access grants. |
 | [`CreateAccessGrant`](#CreateAccessGrant) | `POST /v1/access/grants` | Let a subject reach a resource or a tag on a protocol and ports. |
 | [`DeleteAccessGrant`](#DeleteAccessGrant) | `DELETE /v1/access/grants/{id}` | Remove an access grant. |
+| [`SetRelay`](#SetRelay) | `POST /v1/access/sites/{id}/relay` | Make a VDR Tech cloud site the organisation's relay. Device-to-device traffic and server sites go through the relay. Get the devices' configurations again after it (GetDeviceConfig). |
 | [`ListSubnets`](#ListSubnets) | `GET /v1/access/subnets` | The organisation's subnets. |
 | [`ListDevices`](#ListDevices) | `GET /v1/access/devices` | The devices that connect people to the organisation's network. |
 | [`CreateDevice`](#CreateDevice) | `POST /v1/access/devices` | Add a device for a person. The answer has its WireGuard configuration; with no public_key it holds the private key, shown only here. |
@@ -262,6 +263,46 @@ err := c.Access.DeleteAccessGrant(ctx, &vdr.NumIDInput{ID: 7})
 
 ```
 DELETE /v1/access/grants/7 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="SetRelay"></a>
+
+## SetRelay
+
+Make a VDR Tech cloud site the organisation's relay. Device-to-device traffic and server sites go through the relay. Get the devices' configurations again after it (GetDeviceConfig).
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/access/sites/{id}/relay
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr access set-relay --id srv-3f9a2c7d1e04
+
+// Go SDK
+err := c.Access.SetRelay(ctx, &vdr.NumIDInput{ID: 7})
+```
+
+```
+POST /v1/access/sites/7/relay HTTP/1.1
 Host: api.vdrtech.ai
 Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
 X-Vdr-Date: 20261127T101500Z

@@ -759,6 +759,26 @@ type InstanceTypeList struct {
 	Items []InstanceType `json:"items"`
 }
 
+type Invitation struct {
+	ID    int64  `json:"id"`
+	Email string `json:"email"`
+	// admin, billing or member
+	Role      string    `json:"role"`
+	CreatedAt time.Time `json:"created_at"`
+	ExpiresAt time.Time `json:"expires_at"`
+}
+
+type InvitationList struct {
+	Items []Invitation `json:"items"`
+}
+
+type InviteUserInput struct {
+	// The person's email address. It must not have a VDR Tech account yet.
+	Email string `json:"email" req:"1"`
+	// admin, billing or member (default).
+	Role string `json:"role"`
+}
+
 type ListAIEventsInput struct {
 	// 1 to 1,000; default 200. The newest first.
 	Limit int `json:"-" query:"limit"`

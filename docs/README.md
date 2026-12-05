@@ -25,14 +25,14 @@ Each service has its own reference page with every operation, its parameters, ex
 
 | Service | Path | Go SDK | Command line | Operations |
 |---|---|---|---|---|
-| [Zero Trust Access](api-access.md) | `/v1/access/` | `c.Access` | `vdr access` | 11 |
+| [Zero Trust Access](api-access.md) | `/v1/access/` | `c.Access` | `vdr access` | 12 |
 | [AI gateway](api-aigateway.md) | `/v1/aigateway/` | `c.AIGateway` | `vdr aigateway` | 8 |
 | [Billing](api-billing.md) | `/v1/billing/` | `c.Billing` | `vdr billing` | 1 |
 | [Virtual machines](api-compute.md) | `/v1/compute/` | `c.Compute` | `vdr compute` | 10 |
 | [Containers](api-containers.md) | `/v1/containers/` | `c.Containers` | `vdr containers` | 22 |
 | [Databases](api-databases.md) | `/v1/databases/` | `c.Databases` | `vdr databases` | 12 |
 | [DNS](api-dns.md) | `/v1/dns/` | `c.Dns` | `vdr dns` | 13 |
-| [Identity and access](api-iam.md) | `/v1/iam/` | `c.IAM` | `vdr iam` | 29 |
+| [Identity and access](api-iam.md) | `/v1/iam/` | `c.IAM` | `vdr iam` | 32 |
 | [Public Access](api-public.md) | `/v1/public/` | `c.Public` | `vdr public` | 12 |
 | [Resources and tags](api-resources.md) | `/v1/resources/` | `c.Resources` | `vdr resources` | 10 |
 | [Security](api-security.md) | `/v1/security/` | `c.Security` | `vdr security` | 2 |

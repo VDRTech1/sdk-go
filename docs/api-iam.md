@@ -15,6 +15,9 @@ Subscriptions, users, groups, roles, API tokens and access keys. SDK: `c.IAM` ·
 | [`CreateSubscription`](#CreateSubscription) | `POST /v1/iam/subscriptions` | Make a subscription. |
 | [`DeleteSubscription`](#DeleteSubscription) | `DELETE /v1/iam/subscriptions/{id}` | Delete an empty subscription. |
 | [`ListUsers`](#ListUsers) | `GET /v1/iam/users` | The organisation's users. |
+| [`InviteUser`](#InviteUser) | `POST /v1/iam/invitations` | Invite a person to the organisation by email. They become a user when they accept (7 days). Then give them roles with CreateGrant. |
+| [`ListInvitations`](#ListInvitations) | `GET /v1/iam/invitations` | The invitations not yet accepted, withdrawn or expired. |
+| [`RevokeInvitation`](#RevokeInvitation) | `DELETE /v1/iam/invitations/{id}` | Withdraw an invitation. |
 | [`ListGroups`](#ListGroups) | `GET /v1/iam/groups` | The organisation's groups. |
 | [`ListGrants`](#ListGrants) | `GET /v1/iam/grants` | The role grants. |
 | [`CreateGrant`](#CreateGrant) | `POST /v1/iam/grants` | Give a user, group or token a role on the organisation or a subscription. |
@@ -288,6 +291,153 @@ X-Vdr-Content-Sha256: …
   ]
 }
 ```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="InviteUser"></a>
+
+## InviteUser
+
+Invite a person to the organisation by email. They become a user when they accept (7 days). Then give them roles with CreateGrant.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/iam/invitations
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `email` | body | string | yes | The person's email address. It must not have a VDR Tech account yet. |
+| `role` | body | string | no | admin, billing or member (default). |
+
+### Examples
+
+```
+# Command line
+vdr iam invite-user --email ana@example.com
+
+// Go SDK
+out, err := c.IAM.InviteUser(ctx, &vdr.InviteUserInput{Email: "ana@example.com"})
+```
+
+```
+POST /v1/iam/invitations HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "email": "ana@example.com",
+  "role": "operator"
+}
+```
+
+### Answer
+
+`200 OK`, an [Invitation](#obj-Invitation) object:
+
+```
+{
+  "id": 7,
+  "email": "ana@example.com",
+  "role": "operator",
+  "created_at": "2026-11-27T10:15:00Z",
+  "expires_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ListInvitations"></a>
+
+## ListInvitations
+
+The invitations not yet accepted, withdrawn or expired.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/iam/invitations
+```
+
+### Examples
+
+```
+# Command line
+vdr iam list-invitations
+
+// Go SDK
+out, err := c.IAM.ListInvitations(ctx)
+```
+
+```
+GET /v1/iam/invitations HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [InvitationList](#obj-InvitationList) object:
+
+```
+{
+  "items": [
+    {
+      "id": 7,
+      "email": "ana@example.com",
+      "role": "operator",
+      "created_at": "2026-11-27T10:15:00Z",
+      "expires_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="RevokeInvitation"></a>
+
+## RevokeInvitation
+
+Withdraw an invitation.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/iam/invitations/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr iam revoke-invitation --id prj-3f9a2c7d1e04
+
+// Go SDK
+err := c.IAM.RevokeInvitation(ctx, &vdr.NumIDInput{ID: 7})
+```
+
+```
+DELETE /v1/iam/invitations/7 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`204 No Content`, no body.
 
 Errors: see [errors and limits](api-errors.md).
 
@@ -1855,6 +2005,26 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `items` | array of [User](#obj-User) |  |
+
+<a id="obj-Invitation"></a>
+
+### Invitation
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer |  |
+| `email` | string |  |
+| `role` | string | admin, billing or member |
+| `created_at` | time |  |
+| `expires_at` | time |  |
+
+<a id="obj-InvitationList"></a>
+
+### InvitationList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [Invitation](#obj-Invitation) |  |
 
 <a id="obj-GroupList"></a>
 

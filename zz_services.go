@@ -84,6 +84,11 @@ func (s *AccessService) DeleteAccessGrant(ctx context.Context, in *NumIDInput) e
 	return s.c.call(ctx, "DELETE", "/v1/access/grants/{id}", in, nil)
 }
 
+// SetRelay: Make a VDR Tech cloud site the organisation's relay. Device-to-device traffic and server sites go through the relay. Get the devices' configurations again after it (GetDeviceConfig).
+func (s *AccessService) SetRelay(ctx context.Context, in *NumIDInput) error {
+	return s.c.call(ctx, "POST", "/v1/access/sites/{id}/relay", in, nil)
+}
+
 // ListSubnets: The organisation's subnets.
 func (s *AccessService) ListSubnets(ctx context.Context) (*SubnetList, error) {
 	var out SubnetList
@@ -747,6 +752,29 @@ func (s *IAMService) ListUsers(ctx context.Context) (*UserList, error) {
 		return nil, err
 	}
 	return &out, nil
+}
+
+// InviteUser: Invite a person to the organisation by email. They become a user when they accept (7 days). Then give them roles with CreateGrant.
+func (s *IAMService) InviteUser(ctx context.Context, in *InviteUserInput) (*Invitation, error) {
+	var out Invitation
+	if err := s.c.call(ctx, "POST", "/v1/iam/invitations", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListInvitations: The invitations not yet accepted, withdrawn or expired.
+func (s *IAMService) ListInvitations(ctx context.Context) (*InvitationList, error) {
+	var out InvitationList
+	if err := s.c.call(ctx, "GET", "/v1/iam/invitations", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RevokeInvitation: Withdraw an invitation.
+func (s *IAMService) RevokeInvitation(ctx context.Context, in *NumIDInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/iam/invitations/{id}", in, nil)
 }
 
 // ListGroups: The organisation's groups.
