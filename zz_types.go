@@ -63,6 +63,32 @@ type AIGatewayList struct {
 	Items []AIGateway `json:"items"`
 }
 
+type AIModelServer struct {
+	Name     string `json:"name"`
+	Hardware string `json:"hardware"`
+	// The OpenAI API base URL, e.g. http://198.18.0.10/v1. Plain HTTP on port 80 only.
+	BaseURL string `json:"base_url"`
+	// The IPv4 address. It answers only on TCP port 80.
+	Address string `json:"address"`
+	Port    int    `json:"port"`
+	// available or not_reachable (read in the last minute).
+	State string `json:"state"`
+	// The OpenAI API calls it answers: chat_completions, completions, embeddings, models.
+	API []string `json:"api"`
+	// The models for chat and completions, as the server reports them. Empty when not reachable.
+	Models []string `json:"models"`
+	// The models for /v1/embeddings. Empty when the server has no embeddings.
+	EmbeddingModels []string `json:"embedding_models"`
+	// false: send any API key value.
+	KeyNeeded bool `json:"key_needed"`
+	// virtual_machines, container_apps, databases: in every region, from your cloud networks.
+	ReachableFrom []string `json:"reachable_from"`
+}
+
+type AIModelServerList struct {
+	Items []AIModelServer `json:"items"`
+}
+
 type AIPattern struct {
 	// 2 to 16 capital letters and digits, for example CASE. Values become [CASE_1].
 	Kind string `json:"kind"`

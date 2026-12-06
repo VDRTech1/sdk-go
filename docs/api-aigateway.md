@@ -18,6 +18,7 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 | [`GetAISettings`](#GetAISettings) | `GET /v1/aigateway/settings` | The organisation's gateway settings. |
 | [`UpdateAISettings`](#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
 | [`ListAIEvents`](#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
+| [`ListAIModelServers`](#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="ListAIGateways"></a>
 
@@ -546,6 +547,70 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="ListAIModelServers"></a>
+
+## ListAIModelServers
+
+The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/model-servers
+```
+
+### Examples
+
+```
+# Command line
+vdr aigateway list-ai-model-servers
+
+// Go SDK
+out, err := c.AIGateway.ListAIModelServers(ctx)
+```
+
+```
+GET /v1/aigateway/model-servers HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIModelServerList](#obj-AIModelServerList) object:
+
+```
+{
+  "items": [
+    {
+      "name": "web-1",
+      "hardware": "example",
+      "base_url": "example",
+      "address": "10.145.0.10",
+      "port": 443,
+      "state": "example",
+      "api": [
+        "203.0.113.0/24"
+      ],
+      "models": [
+        "203.0.113.0/24"
+      ],
+      "embedding_models": [
+        "203.0.113.0/24"
+      ],
+      "key_needed": true,
+      "reachable_from": [
+        "203.0.113.0/24"
+      ]
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="objects"></a>
 
 ## Objects
@@ -607,6 +672,14 @@ Errors: see [errors and limits](api-errors.md).
 |---|---|---|
 | `items` | array of [AIEvent](#obj-AIEvent) |  |
 
+<a id="obj-AIModelServerList"></a>
+
+### AIModelServerList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [AIModelServer](#obj-AIModelServer) |  |
+
 <a id="obj-AIPattern"></a>
 
 ### AIPattern
@@ -656,6 +729,24 @@ Errors: see [errors and limits](api-errors.md).
 | `found` | object of integer | Values found, by detector. The text itself is never recorded. |
 | `tokenised` | integer |  |
 | `status` | integer | The AI site's HTTP status. |
+
+<a id="obj-AIModelServer"></a>
+
+### AIModelServer
+
+| Field | Type | Description |
+|---|---|---|
+| `name` | string |  |
+| `hardware` | string |  |
+| `base_url` | string | The OpenAI API base URL, e.g. http://198.18.0.10/v1. Plain HTTP on port 80 only. |
+| `address` | string | The IPv4 address. It answers only on TCP port 80. |
+| `port` | integer |  |
+| `state` | string | available or not_reachable (read in the last minute). |
+| `api` | array of string | The OpenAI API calls it answers: chat_completions, completions, embeddings, models. |
+| `models` | array of string | The models for chat and completions, as the server reports them. Empty when not reachable. |
+| `embedding_models` | array of string | The models for /v1/embeddings. Empty when the server has no embeddings. |
+| `key_needed` | boolean | false: send any API key value. |
+| `reachable_from` | array of string | virtual_machines, container_apps, databases: in every region, from your cloud networks. |
 
 ---
 
