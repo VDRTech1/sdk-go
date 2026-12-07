@@ -25,6 +25,8 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 | [`ListAIClientPolicies`](#ListAIClientPolicies) | `GET /v1/aigateway/client-policies` | Data protection rules for chosen people, groups, devices, resources and addresses. |
 | [`SetAIClientPolicy`](#SetAIClientPolicy) | `PUT /v1/aigateway/client-policies` | Add or change the rule of one subject. It wins over the organisation's settings; the strictest of several matching rules wins. The gateways take it within a minute. |
 | [`DeleteAIClientPolicy`](#DeleteAIClientPolicy) | `DELETE /v1/aigateway/client-policies/{id}` | Remove a rule. |
+| [`ListAIDestinations`](#ListAIDestinations) | `GET /v1/aigateway/destinations` | The platform's AI destination catalogue: each provider, its host names, whether you inspect or block it, and how often it was seen (30 days), with the providers seen but not chosen. |
+| [`SetAIDestinations`](#SetAIDestinations) | `PUT /v1/aigateway/destinations` | Choose the catalogue providers to inspect and to block (each a whole list; left out: unchanged). Your own host names stay. Each change is in the audit trail. |
 | [`GetAIEventStats`](#GetAIEventStats) | `GET /v1/aigateway/event-stats` | Event totals grouped by day, decision, type, site or client (agent report #17). |
 | [`GetAIInventory`](#GetAIInventory) | `GET /v1/aigateway/inventory` | The organisation's AI assets: gateways, model servers, clients seen, labels, rules and API keys used by agents, with their owners (agent report #17). |
 | [`ListAIAuditTrail`](#ListAIAuditTrail) | `GET /v1/aigateway/audit` | Changes to the AI gateways, their settings, rules and labels: who, when, what. Each entry carries the hash of the platform's audit chain. |
@@ -382,7 +384,8 @@ X-Vdr-Content-Sha256: …
   "unreadable_hosts": [
     "203.0.113.0/24"
   ],
-  "images": "example"
+  "images": "example",
+  "enforcement": "example"
 }
 ```
 
@@ -416,6 +419,7 @@ PATCH https://api.vdrtech.ai/v1/aigateway/settings
 | `unreadable_files` | body | string or null | no | log or block. |
 | `unreadable_hosts` | body | array of string or null | no | At most 200. |
 | `images` | body | string or null | no | block, tokenise or log. |
+| `enforcement` | body | string or null | no | off, log or block. |
 
 ### Examples
 
@@ -476,7 +480,8 @@ Content-Type: application/json
   "unreadable_hosts": [
     "203.0.113.0/24"
   ],
-  "images": "example"
+  "images": "example",
+  "enforcement": "example"
 }
 ```
 
@@ -541,7 +546,8 @@ Content-Type: application/json
   "unreadable_hosts": [
     "203.0.113.0/24"
   ],
-  "images": "example"
+  "images": "example",
+  "enforcement": "example"
 }
 ```
 
@@ -947,6 +953,9 @@ X-Vdr-Content-Sha256: …
       "documents": "example",
       "unreadable_files": "example",
       "images": "example",
+      "providers": [
+        "203.0.113.0/24"
+      ],
       "updated_by": "example",
       "updated_at": "2026-11-27T10:15:00Z"
     }
@@ -975,6 +984,7 @@ PUT https://api.vdrtech.ai/v1/aigateway/client-policies
 | `documents` | body | string | no | block, tokenise or log; empty: the organisation's setting. |
 | `unreadable_files` | body | string | no | block or log; empty: the organisation's setting. |
 | `images` | body | string | no | block, tokenise or log; empty: the organisation's setting. |
+| `providers` | body | array of string | no | Catalogue keys (ListAIDestinations) of the AI providers the subject may use. Empty: no limit. |
 
 ### Examples
 
@@ -999,7 +1009,10 @@ Content-Type: application/json
   "subject": "ana@example.com",
   "documents": "example",
   "unreadable_files": "example",
-  "images": "example"
+  "images": "example",
+  "providers": [
+    "203.0.113.0/24"
+  ]
 }
 ```
 
@@ -1016,6 +1029,9 @@ Content-Type: application/json
   "documents": "example",
   "unreadable_files": "example",
   "images": "example",
+  "providers": [
+    "203.0.113.0/24"
+  ],
   "updated_by": "example",
   "updated_at": "2026-11-27T10:15:00Z"
 }
@@ -1060,6 +1076,151 @@ X-Vdr-Content-Sha256: …
 ### Answer
 
 `204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ListAIDestinations"></a>
+
+## ListAIDestinations
+
+The platform's AI destination catalogue: each provider, its host names, whether you inspect or block it, and how often it was seen (30 days), with the providers seen but not chosen.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/destinations
+```
+
+### Examples
+
+```
+# Command line
+vdr aigateway list-ai-destinations
+
+// Go SDK
+out, err := c.AIGateway.ListAIDestinations(ctx)
+```
+
+```
+GET /v1/aigateway/destinations HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIDestinations](#obj-AIDestinations) object:
+
+```
+{
+  "catalog_version": "example",
+  "enforcement": "example",
+  "items": [
+    {
+      "key": "micro",
+      "name": "web-1",
+      "kind": "cloud",
+      "hosts": [
+        "203.0.113.0/24"
+      ],
+      "inspected": true,
+      "partial": true,
+      "blocked": true,
+      "requests_30d": 1,
+      "bypassed_30d": 1,
+      "last_seen": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "custom": [
+    "203.0.113.0/24"
+  ],
+  "seen_not_chosen": [
+    "203.0.113.0/24"
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="SetAIDestinations"></a>
+
+## SetAIDestinations
+
+Choose the catalogue providers to inspect and to block (each a whole list; left out: unchanged). Your own host names stay. Each change is in the audit trail.
+
+### Request
+
+```
+PUT https://api.vdrtech.ai/v1/aigateway/destinations
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `inspect` | body | array of string or null | no | Catalogue keys to inspect (the whole list). |
+| `block` | body | array of string or null | no | Catalogue keys to block (the whole list). |
+
+### Examples
+
+```
+# Command line
+vdr aigateway set-ai-destinations
+
+// Go SDK
+out, err := c.AIGateway.SetAIDestinations(ctx, &vdr.SetAIDestinationsInput{})
+```
+
+```
+PUT /v1/aigateway/destinations HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "inspect": [
+    "203.0.113.0/24"
+  ],
+  "block": [
+    "203.0.113.0/24"
+  ]
+}
+```
+
+### Answer
+
+`200 OK`, an [AIDestinations](#obj-AIDestinations) object:
+
+```
+{
+  "catalog_version": "example",
+  "enforcement": "example",
+  "items": [
+    {
+      "key": "micro",
+      "name": "web-1",
+      "kind": "cloud",
+      "hosts": [
+        "203.0.113.0/24"
+      ],
+      "inspected": true,
+      "partial": true,
+      "blocked": true,
+      "requests_30d": 1,
+      "bypassed_30d": 1,
+      "last_seen": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "custom": [
+    "203.0.113.0/24"
+  ],
+  "seen_not_chosen": [
+    "203.0.113.0/24"
+  ]
+}
+```
 
 Errors: see [errors and limits](api-errors.md).
 
@@ -1220,6 +1381,9 @@ X-Vdr-Content-Sha256: …
       "documents": "example",
       "unreadable_files": "example",
       "images": "example",
+      "providers": [
+        "203.0.113.0/24"
+      ],
       "updated_by": "example",
       "updated_at": "2026-11-27T10:15:00Z"
     }
@@ -1421,6 +1585,7 @@ Errors: see [errors and limits](api-errors.md).
 | `unreadable_files` | string | Content that cannot be read (an image, a scan without text, an archive, an encrypted or broken document, a WebSocket, a request over 32 MB): block (refused, the default) or log (passes, counted). Plain HTTP to an AI site is always refused. |
 | `unreadable_hosts` | array of string | With unreadable_files block: refuse only on these sites (empty: every site inspected). |
 | `images` | string | An image (PNG, JPEG, GIF, WebP) whose text, read by OCR on the gateway, holds a value to replace: block (refuse, the default), tokenise (a box with the token over each value; PNG and JPEG) or log. Images without such values pass. |
+| `enforcement` | string | Traffic from the organisation's cloud resources (virtual machines, container environments, database servers) straight to an AI site of the catalogue, not through a gateway: off, log (recorded as a bypass event) or block (refused, and recorded). Laptops and phones are outside the platform's network: use device management for them. |
 
 <a id="obj-AIEventList"></a>
 
@@ -1499,8 +1664,21 @@ Errors: see [errors and limits](api-errors.md).
 | `documents` | string | block, tokenise or log; empty: the organisation's setting. |
 | `unreadable_files` | string | block or log; empty: the organisation's setting. |
 | `images` | string | block, tokenise or log; empty: the organisation's setting. |
+| `providers` | array of string | Catalogue keys of the AI providers the subject may use; others are refused. Empty: no limit. With several matching rules, only providers that every rule allows. |
 | `updated_by` | string |  |
 | `updated_at` | time |  |
+
+<a id="obj-AIDestinations"></a>
+
+### AIDestinations
+
+| Field | Type | Description |
+|---|---|---|
+| `catalog_version` | string | The catalogue changes with platform releases. |
+| `enforcement` | string |  |
+| `items` | array of [AIDestination](#obj-AIDestination) |  |
+| `custom` | array of string | Your inspected host names that are not in the catalogue. |
+| `seen_not_chosen` | array of string | Providers seen in the last 30 days (through a gateway or as a bypass) that you neither inspect nor block. |
 
 <a id="obj-AIEventStats"></a>
 
@@ -1614,6 +1792,23 @@ Errors: see [errors and limits](api-errors.md).
 | `redacted` | integer | Values removed from the answer. |
 | `matches` | array of [AIMatch](#obj-AIMatch) | GetAIEvent only: each value, without the value. Fields start with answer:. |
 | `cut` | boolean |  |
+
+<a id="obj-AIDestination"></a>
+
+### AIDestination
+
+| Field | Type | Description |
+|---|---|---|
+| `key` | string |  |
+| `name` | string |  |
+| `kind` | string | chat, api, agent, code, image, voice, writing. |
+| `hosts` | array of string | Host names; each covers its subdomains. |
+| `inspected` | boolean | Every host name of the provider is inspected. |
+| `partial` | boolean | Some, not all, of its host names are inspected: the others go around the gateway. |
+| `blocked` | boolean |  |
+| `requests_30d` | integer | Requests through your gateways. |
+| `bypassed_30d` | integer | Connections from your cloud resources that did not go through a gateway (enforcement log or block). |
+| `last_seen` | time or null |  |
 
 <a id="obj-AIEventTotals"></a>
 

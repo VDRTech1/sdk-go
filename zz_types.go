@@ -79,7 +79,9 @@ type AIClientPolicy struct {
 	// block or log; empty: the organisation's setting.
 	UnreadableFiles string `json:"unreadable_files"`
 	// block, tokenise or log; empty: the organisation's setting.
-	Images    string    `json:"images"`
+	Images string `json:"images"`
+	// Catalogue keys of the AI providers the subject may use; others are refused. Empty: no limit. With several matching rules, only providers that every rule allows.
+	Providers []string  `json:"providers"`
 	UpdatedBy string    `json:"updated_by"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
@@ -90,6 +92,36 @@ type AIClientPolicyInput struct {
 
 type AIClientPolicyList struct {
 	Items []AIClientPolicy `json:"items"`
+}
+
+type AIDestination struct {
+	Key  string `json:"key"`
+	Name string `json:"name"`
+	// chat, api, agent, code, image, voice, writing.
+	Kind string `json:"kind"`
+	// Host names; each covers its subdomains.
+	Hosts []string `json:"hosts"`
+	// Every host name of the provider is inspected.
+	Inspected bool `json:"inspected"`
+	// Some, not all, of its host names are inspected: the others go around the gateway.
+	Partial bool `json:"partial"`
+	Blocked bool `json:"blocked"`
+	// Requests through your gateways.
+	Requests int `json:"requests_30d"`
+	// Connections from your cloud resources that did not go through a gateway (enforcement log or block).
+	Bypassed int        `json:"bypassed_30d"`
+	LastSeen *time.Time `json:"last_seen"`
+}
+
+type AIDestinations struct {
+	// The catalogue changes with platform releases.
+	CatalogVersion string          `json:"catalog_version"`
+	Enforcement    string          `json:"enforcement"`
+	Items          []AIDestination `json:"items"`
+	// Your inspected host names that are not in the catalogue.
+	Custom []string `json:"custom"`
+	// Providers seen in the last 30 days (through a gateway or as a bypass) that you neither inspect nor block.
+	SeenNotChosen []string `json:"seen_not_chosen"`
 }
 
 type AIEvent struct {
@@ -361,6 +393,8 @@ type AISettings struct {
 	UnreadableHosts []string `json:"unreadable_hosts"`
 	// An image (PNG, JPEG, GIF, WebP) whose text, read by OCR on the gateway, holds a value to replace: block (refuse, the default), tokenise (a box with the token over each value; PNG and JPEG) or log. Images without such values pass.
 	Images string `json:"images"`
+	// Traffic from the organisation's cloud resources (virtual machines, container environments, database servers) straight to an AI site of the catalogue, not through a gateway: off, log (recorded as a bypass event) or block (refused, and recorded). Laptops and phones are outside the platform's network: use device management for them.
+	Enforcement string `json:"enforcement"`
 }
 
 type AIType struct {
@@ -1368,6 +1402,15 @@ type SetAIClientPolicyInput struct {
 	UnreadableFiles string `json:"unreadable_files"`
 	// block, tokenise or log; empty: the organisation's setting.
 	Images string `json:"images"`
+	// Catalogue keys (ListAIDestinations) of the AI providers the subject may use. Empty: no limit.
+	Providers []string `json:"providers"`
+}
+
+type SetAIDestinationsInput struct {
+	// Catalogue keys to inspect (the whole list).
+	Inspect *[]string `json:"inspect"`
+	// Catalogue keys to block (the whole list).
+	Block *[]string `json:"block"`
 }
 
 type SetPublicGateInput struct {
@@ -1560,6 +1603,8 @@ type UpdateAISettingsInput struct {
 	UnreadableHosts *[]string `json:"unreadable_hosts"`
 	// block, tokenise or log.
 	Images *string `json:"images"`
+	// off, log or block.
+	Enforcement *string `json:"enforcement"`
 }
 
 type UpdateAppInput struct {

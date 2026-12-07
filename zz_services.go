@@ -266,6 +266,24 @@ func (s *AIGatewayService) DeleteAIClientPolicy(ctx context.Context, in *AIClien
 	return s.c.call(ctx, "DELETE", "/v1/aigateway/client-policies/{id}", in, nil)
 }
 
+// ListAIDestinations: The platform's AI destination catalogue: each provider, its host names, whether you inspect or block it, and how often it was seen (30 days), with the providers seen but not chosen.
+func (s *AIGatewayService) ListAIDestinations(ctx context.Context) (*AIDestinations, error) {
+	var out AIDestinations
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/destinations", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetAIDestinations: Choose the catalogue providers to inspect and to block (each a whole list; left out: unchanged). Your own host names stay. Each change is in the audit trail.
+func (s *AIGatewayService) SetAIDestinations(ctx context.Context, in *SetAIDestinationsInput) (*AIDestinations, error) {
+	var out AIDestinations
+	if err := s.c.call(ctx, "PUT", "/v1/aigateway/destinations", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // GetAIEventStats: Event totals grouped by day, decision, type, site or client (agent report #17).
 func (s *AIGatewayService) GetAIEventStats(ctx context.Context, in *AIEventStatsInput) (*AIEventStats, error) {
 	var out AIEventStats
