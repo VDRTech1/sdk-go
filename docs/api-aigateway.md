@@ -30,6 +30,9 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 | [`GetAIEventStats`](#GetAIEventStats) | `GET /v1/aigateway/event-stats` | Event totals grouped by day, decision, type, site or client (agent report #17). |
 | [`GetAIInventory`](#GetAIInventory) | `GET /v1/aigateway/inventory` | The organisation's AI assets: gateways, model servers, clients seen, labels, rules and API keys used by agents, with their owners (agent report #17). |
 | [`ListAIAuditTrail`](#ListAIAuditTrail) | `GET /v1/aigateway/audit` | Changes to the AI gateways, their settings, rules and labels: who, when, what. Each entry carries the hash of the platform's audit chain. |
+| [`GetAIFrameworkMapping`](#GetAIFrameworkMapping) | `GET /v1/aigateway/frameworks` | The organisation's AI controls judged against OWASP Top 10 for LLM Applications 2025, MITRE ATLAS and ISO/IEC 42001 Annex A, from the platform's own records, with the evidence behind each finding (agent report #17). |
+| [`GetAIReportSchedule`](#GetAIReportSchedule) | `GET /v1/aigateway/report-schedule` | The monthly AI compliance report: recipients, state and the last period sent. It needs Security (Server Monitoring). |
+| [`SetAIReportSchedule`](#SetAIReportSchedule) | `PUT /v1/aigateway/report-schedule` | Turn the monthly AI compliance report on or off and set its recipients. Security emails it, signed, after 06:00 UTC on the 1st of each month. |
 | [`ListAIModelServers`](#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="ListAIGateways"></a>
@@ -1461,6 +1464,191 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="GetAIFrameworkMapping"></a>
+
+## GetAIFrameworkMapping
+
+The organisation's AI controls judged against OWASP Top 10 for LLM Applications 2025, MITRE ATLAS and ISO/IEC 42001 Annex A, from the platform's own records, with the evidence behind each finding (agent report #17).
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/frameworks
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `framework` | query | string | no | owasp-llm, mitre-atlas or iso-42001; empty: all three. |
+| `since` | query | string | no | The window of the event evidence: 7d, 30d or 90d; default 30d. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-framework-mapping
+
+// Go SDK
+out, err := c.AIGateway.GetAIFrameworkMapping(ctx, &vdr.AIFrameworksInput{})
+```
+
+```
+GET /v1/aigateway/frameworks HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIFrameworkMapping](#obj-AIFrameworkMapping) object:
+
+```
+{
+  "generated_at": "2026-11-27T10:15:00Z",
+  "since": "example",
+  "frameworks": [
+    {
+      "id": "aig-3f9a2c7d1e04",
+      "name": "web-1",
+      "summary": {
+        "controls": 1,
+        "met": 1,
+        "partial": 1,
+        "gap": 1,
+        "outside": 1,
+        "score": 1
+      },
+      "controls": [
+        {
+          "id": null,
+          "name": null,
+          "status": null,
+          "finding": null,
+          "evidence": null
+        }
+      ]
+    }
+  ],
+  "note": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAIReportSchedule"></a>
+
+## GetAIReportSchedule
+
+The monthly AI compliance report: recipients, state and the last period sent. It needs Security (Server Monitoring).
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/report-schedule
+```
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-report-schedule
+
+// Go SDK
+out, err := c.AIGateway.GetAIReportSchedule(ctx)
+```
+
+```
+GET /v1/aigateway/report-schedule HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIReportSchedule](#obj-AIReportSchedule) object:
+
+```
+{
+  "available": true,
+  "mail_ready": true,
+  "enabled": true,
+  "recipients": [
+    "203.0.113.0/24"
+  ],
+  "last_period": "example",
+  "last_sent_at": "2026-11-27T10:15:00Z",
+  "contents": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="SetAIReportSchedule"></a>
+
+## SetAIReportSchedule
+
+Turn the monthly AI compliance report on or off and set its recipients. Security emails it, signed, after 06:00 UTC on the 1st of each month.
+
+### Request
+
+```
+PUT https://api.vdrtech.ai/v1/aigateway/report-schedule
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `enabled` | body | boolean | no |  |
+| `recipients` | body | array of string | no | 1 to 20 email addresses when enabled. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway set-ai-report-schedule
+
+// Go SDK
+out, err := c.AIGateway.SetAIReportSchedule(ctx, &vdr.SetAIReportScheduleInput{})
+```
+
+```
+PUT /v1/aigateway/report-schedule HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "enabled": true,
+  "recipients": [
+    "203.0.113.0/24"
+  ]
+}
+```
+
+### Answer
+
+`200 OK`, an [AIReportSchedule](#obj-AIReportSchedule) object:
+
+```
+{
+  "available": true,
+  "mail_ready": true,
+  "enabled": true,
+  "recipients": [
+    "203.0.113.0/24"
+  ],
+  "last_period": "example",
+  "last_sent_at": "2026-11-27T10:15:00Z",
+  "contents": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="ListAIModelServers"></a>
 
 ## ListAIModelServers
@@ -1712,6 +1900,31 @@ Errors: see [errors and limits](api-errors.md).
 |---|---|---|
 | `items` | array of [AIAuditEntry](#obj-AIAuditEntry) |  |
 
+<a id="obj-AIFrameworkMapping"></a>
+
+### AIFrameworkMapping
+
+| Field | Type | Description |
+|---|---|---|
+| `generated_at` | time |  |
+| `since` | string |  |
+| `frameworks` | array of [AIFramework](#obj-AIFramework) |  |
+| `note` | string |  |
+
+<a id="obj-AIReportSchedule"></a>
+
+### AIReportSchedule
+
+| Field | Type | Description |
+|---|---|---|
+| `available` | boolean | false: the organisation has no Security (Server Monitoring), which sends the report. |
+| `mail_ready` | boolean | false: set the mail service in Security, Settings, Delivery channels first. |
+| `enabled` | boolean |  |
+| `recipients` | array of string |  |
+| `last_period` | string | The last month sent, YYYY-MM. |
+| `last_sent_at` | time or null |  |
+| `contents` | string |  |
+
 <a id="obj-AIModelServerList"></a>
 
 ### AIModelServerList
@@ -1905,6 +2118,17 @@ Errors: see [errors and limits](api-errors.md).
 | `detail` | object of value |  |
 | `hash` | string | The entry's hash in the platform's audit chain (each entry includes the hash of the one before). |
 
+<a id="obj-AIFramework"></a>
+
+### AIFramework
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | owasp-llm, mitre-atlas or iso-42001. |
+| `name` | string |  |
+| `summary` | [AIFrameworkSummary](#obj-AIFrameworkSummary) |  |
+| `controls` | array of [AIControl](#obj-AIControl) |  |
+
 <a id="obj-AIModelServer"></a>
 
 ### AIModelServer
@@ -1923,6 +2147,42 @@ Errors: see [errors and limits](api-errors.md).
 | `speech_to_text` | boolean | true: Whisper answers POST {base_url}/audio/transcriptions (multipart: file, response_format json or text). |
 | `key_needed` | boolean | false: send any API key value. |
 | `reachable_from` | array of string | virtual_machines, container_apps, databases: in every region, from your cloud networks. |
+
+<a id="obj-AIFrameworkSummary"></a>
+
+### AIFrameworkSummary
+
+| Field | Type | Description |
+|---|---|---|
+| `controls` | integer |  |
+| `met` | integer |  |
+| `partial` | integer |  |
+| `gap` | integer |  |
+| `outside` | integer |  |
+| `score` | integer or null | Per cent of the controls in the gateway's scope: met counts 1, partial 0.5. null when none is in scope. |
+
+<a id="obj-AIControl"></a>
+
+### AIControl
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | The framework's own reference, e.g. LLM02:2025, AML.T0057, A.7. |
+| `name` | string |  |
+| `status` | string | met, partial, gap, or outside (the platform holds no evidence for it; the organisation proves it with its own records). |
+| `finding` | string |  |
+| `evidence` | array of [AIEvidence](#obj-AIEvidence) |  |
+
+<a id="obj-AIEvidence"></a>
+
+### AIEvidence
+
+| Field | Type | Description |
+|---|---|---|
+| `label` | string |  |
+| `value` | string |  |
+| `console` | string | A page on console.vdrtech.ai. |
+| `api` | string | The API call that returns the record, e.g. GET /v1/aigateway/settings. |
 
 ---
 

@@ -51,6 +51,9 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`GetAIEventStats`](api-aigateway.md#GetAIEventStats) | `GET /v1/aigateway/event-stats` | Event totals grouped by day, decision, type, site or client (agent report #17). |
 | [`GetAIInventory`](api-aigateway.md#GetAIInventory) | `GET /v1/aigateway/inventory` | The organisation's AI assets: gateways, model servers, clients seen, labels, rules and API keys used by agents, with their owners (agent report #17). |
 | [`ListAIAuditTrail`](api-aigateway.md#ListAIAuditTrail) | `GET /v1/aigateway/audit` | Changes to the AI gateways, their settings, rules and labels: who, when, what. Each entry carries the hash of the platform's audit chain. |
+| [`GetAIFrameworkMapping`](api-aigateway.md#GetAIFrameworkMapping) | `GET /v1/aigateway/frameworks` | The organisation's AI controls judged against OWASP Top 10 for LLM Applications 2025, MITRE ATLAS and ISO/IEC 42001 Annex A, from the platform's own records, with the evidence behind each finding (agent report #17). |
+| [`GetAIReportSchedule`](api-aigateway.md#GetAIReportSchedule) | `GET /v1/aigateway/report-schedule` | The monthly AI compliance report: recipients, state and the last period sent. It needs Security (Server Monitoring). |
+| [`SetAIReportSchedule`](api-aigateway.md#SetAIReportSchedule) | `PUT /v1/aigateway/report-schedule` | Turn the monthly AI compliance report on or off and set its recipients. Security emails it, signed, after 06:00 UTC on the 1st of each month. |
 | [`ListAIModelServers`](api-aigateway.md#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="svc-billing"></a>

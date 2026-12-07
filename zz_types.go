@@ -94,6 +94,16 @@ type AIClientPolicyList struct {
 	Items []AIClientPolicy `json:"items"`
 }
 
+type AIControl struct {
+	// The framework's own reference, e.g. LLM02:2025, AML.T0057, A.7.
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// met, partial, gap, or outside (the platform holds no evidence for it; the organisation proves it with its own records).
+	Status   string       `json:"status"`
+	Finding  string       `json:"finding"`
+	Evidence []AIEvidence `json:"evidence"`
+}
+
 type AIDestination struct {
 	Key  string `json:"key"`
 	Name string `json:"name"`
@@ -210,6 +220,15 @@ type AIEventTotals struct {
 	Clients int `json:"clients"`
 }
 
+type AIEvidence struct {
+	Label string `json:"label"`
+	Value string `json:"value"`
+	// A page on console.vdrtech.ai.
+	Console string `json:"console,omitempty"`
+	// The API call that returns the record, e.g. GET /v1/aigateway/settings.
+	API string `json:"api,omitempty"`
+}
+
 type AIExclusion struct {
 	// An AI site; it also covers its subdomains. Required.
 	Host string `json:"host"`
@@ -217,6 +236,38 @@ type AIExclusion struct {
 	Field string `json:"field"`
 	// A type, e.g. EMAIL, or a pattern of yours. Types of the secrets category are refused.
 	Kind string `json:"kind"`
+}
+
+type AIFramework struct {
+	// owasp-llm, mitre-atlas or iso-42001.
+	ID       string             `json:"id"`
+	Name     string             `json:"name"`
+	Summary  AIFrameworkSummary `json:"summary"`
+	Controls []AIControl        `json:"controls"`
+}
+
+type AIFrameworkMapping struct {
+	GeneratedAt time.Time     `json:"generated_at"`
+	Since       string        `json:"since"`
+	Frameworks  []AIFramework `json:"frameworks"`
+	Note        string        `json:"note"`
+}
+
+type AIFrameworkSummary struct {
+	Controls int `json:"controls"`
+	Met      int `json:"met"`
+	Partial  int `json:"partial"`
+	Gap      int `json:"gap"`
+	Outside  int `json:"outside"`
+	// Per cent of the controls in the gateway's scope: met counts 1, partial 0.5. null when none is in scope.
+	Score *int `json:"score"`
+}
+
+type AIFrameworksInput struct {
+	// owasp-llm, mitre-atlas or iso-42001; empty: all three.
+	Framework string `json:"-" query:"framework"`
+	// The window of the event evidence: 7d, 30d or 90d; default 30d.
+	Since string `json:"-" query:"since"`
 }
 
 type AIGateway struct {
@@ -360,6 +411,19 @@ type AIPattern struct {
 	Kind string `json:"kind"`
 	// A regular expression (RE2), for example CASE-\d{4,8}.
 	Pattern string `json:"pattern"`
+}
+
+type AIReportSchedule struct {
+	// false: the organisation has no Security (Server Monitoring), which sends the report.
+	Available bool `json:"available"`
+	// false: set the mail service in Security, Settings, Delivery channels first.
+	MailReady  bool     `json:"mail_ready"`
+	Enabled    bool     `json:"enabled"`
+	Recipients []string `json:"recipients"`
+	// The last month sent, YYYY-MM.
+	LastPeriod string     `json:"last_period"`
+	LastSentAt *time.Time `json:"last_sent_at"`
+	Contents   string     `json:"contents"`
 }
 
 type AISettings struct {
@@ -1411,6 +1475,12 @@ type SetAIDestinationsInput struct {
 	Inspect *[]string `json:"inspect"`
 	// Catalogue keys to block (the whole list).
 	Block *[]string `json:"block"`
+}
+
+type SetAIReportScheduleInput struct {
+	Enabled bool `json:"enabled"`
+	// 1 to 20 email addresses when enabled.
+	Recipients []string `json:"recipients"`
 }
 
 type SetPublicGateInput struct {

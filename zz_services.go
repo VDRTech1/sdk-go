@@ -311,6 +311,33 @@ func (s *AIGatewayService) ListAIAuditTrail(ctx context.Context, in *AIAuditInpu
 	return &out, nil
 }
 
+// GetAIFrameworkMapping: The organisation's AI controls judged against OWASP Top 10 for LLM Applications 2025, MITRE ATLAS and ISO/IEC 42001 Annex A, from the platform's own records, with the evidence behind each finding (agent report #17).
+func (s *AIGatewayService) GetAIFrameworkMapping(ctx context.Context, in *AIFrameworksInput) (*AIFrameworkMapping, error) {
+	var out AIFrameworkMapping
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/frameworks", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAIReportSchedule: The monthly AI compliance report: recipients, state and the last period sent. It needs Security (Server Monitoring).
+func (s *AIGatewayService) GetAIReportSchedule(ctx context.Context) (*AIReportSchedule, error) {
+	var out AIReportSchedule
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/report-schedule", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetAIReportSchedule: Turn the monthly AI compliance report on or off and set its recipients. Security emails it, signed, after 06:00 UTC on the 1st of each month.
+func (s *AIGatewayService) SetAIReportSchedule(ctx context.Context, in *SetAIReportScheduleInput) (*AIReportSchedule, error) {
+	var out AIReportSchedule
+	if err := s.c.call(ctx, "PUT", "/v1/aigateway/report-schedule", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListAIModelServers: The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed.
 func (s *AIGatewayService) ListAIModelServers(ctx context.Context) (*AIModelServerList, error) {
 	var out AIModelServerList
