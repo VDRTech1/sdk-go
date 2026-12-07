@@ -636,6 +636,7 @@ X-Vdr-Content-Sha256: …
           "file": null,
           "unreadable": null,
           "ocr": null,
+          "words": null,
           "field": null,
           "start": null,
           "end": null
@@ -731,6 +732,7 @@ X-Vdr-Content-Sha256: …
       "file": "example",
       "unreadable": true,
       "ocr": true,
+      "words": 1,
       "field": "example",
       "start": 1,
       "end": 1
@@ -754,6 +756,7 @@ X-Vdr-Content-Sha256: …
         "file": "example",
         "unreadable": true,
         "ocr": true,
+        "words": 1,
         "field": "example",
         "start": 1,
         "end": 1
@@ -1990,6 +1993,7 @@ Errors: see [errors and limits](api-errors.md).
 | `file` | string | Kind FILE: the file's type (for example application/pdf). Its name and content are never recorded. |
 | `unreadable` | boolean | Kind FILE: the file could not be read (image, scan, archive, encrypted). |
 | `ocr` | boolean | Found or acted on by OCR (an image or a PDF page). |
+| `words` | integer | Kind FILE: how many words OCR read in the file (never the words). |
 | `field` | string | Where: a JSON path (messages[0].content), form:name, body; '&gt;' enters JSON inside a string. |
 | `start` | integer | Byte offset in the field's text as the gateway received it, before any replacement. Gateway 1.5.0 recorded some offsets after an earlier replacement in the same field (fixed in 1.5.1). |
 | `end` | integer | Byte offset of the end of the value, in the same text as start. |

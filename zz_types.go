@@ -370,6 +370,8 @@ type AIMatch struct {
 	Unreadable bool `json:"unreadable,omitempty"`
 	// Found or acted on by OCR (an image or a PDF page).
 	OCR bool `json:"ocr,omitempty"`
+	// Kind FILE: how many words OCR read in the file (never the words).
+	Words int `json:"words,omitempty"`
 	// Where: a JSON path (messages[0].content), form:name, body; '>' enters JSON inside a string.
 	Field string `json:"field"`
 	// Byte offset in the field's text as the gateway received it, before any replacement. Gateway 1.5.0 recorded some offsets after an earlier replacement in the same field (fixed in 1.5.1).
