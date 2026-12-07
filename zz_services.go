@@ -211,6 +211,15 @@ func (s *AIGatewayService) ListAIEvents(ctx context.Context, in *ListAIEventsInp
 	return &out, nil
 }
 
+// GetAIEvent: One event with each value acted on (type, action, token, where) and its timing. Values are never recorded.
+func (s *AIGatewayService) GetAIEvent(ctx context.Context, in *AIEventInput) (*AIEvent, error) {
+	var out AIEvent
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/events/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListAIModelServers: The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed.
 func (s *AIGatewayService) ListAIModelServers(ctx context.Context) (*AIModelServerList, error) {
 	var out AIModelServerList

@@ -15,6 +15,8 @@ type AICategory struct {
 }
 
 type AIEvent struct {
+	// The event's number (GetAIEvent).
+	ID int64     `json:"id"`
 	At time.Time `json:"at"`
 	// The gateway's resource ID.
 	Gateway string `json:"gateway"`
@@ -29,7 +31,23 @@ type AIEvent struct {
 	Found     map[string]int `json:"found"`
 	Tokenised int            `json:"tokenised"`
 	// The AI site's HTTP status.
-	Status int `json:"status"`
+	Status   int `json:"status"`
+	ReqBytes int `json:"req_bytes"`
+	// The whole request, in milliseconds.
+	Ms int `json:"ms"`
+	// Reading and replacing the request. null: gateway older than 1.5.0.
+	InspectMs *int `json:"inspect_ms"`
+	// The AI site, until its answer starts. null: gateway older than 1.5.0.
+	UpstreamMs *int `json:"upstream_ms"`
+	// GetAIEvent only: each value acted on, without the value. Empty for gateways older than 1.5.0.
+	Matches []AIMatch `json:"matches,omitempty"`
+	// true: more than 200 values; the first 200 are listed.
+	MatchesCut bool `json:"matches_cut,omitempty"`
+}
+
+type AIEventInput struct {
+	// The event's number.
+	ID int64 `json:"-" path:"id" req:"1"`
 }
 
 type AIEventList struct {
@@ -61,6 +79,22 @@ type AIGatewayCA struct {
 
 type AIGatewayList struct {
 	Items []AIGateway `json:"items"`
+}
+
+type AIMatch struct {
+	// The type, e.g. CARD, EMAIL, CNP; your patterns and word list by their name or TERM.
+	Kind string `json:"kind"`
+	// identity, contact, financial, secrets, health, special, vehicles, custom
+	Category string `json:"category"`
+	// tokenise, redact, block, log
+	Action string `json:"action"`
+	// The token that replaced the value, e.g. [CARD_1] (tokenise only).
+	Token string `json:"token,omitempty"`
+	// Where: a JSON path (messages[0].content), form:name, body; '>' enters JSON inside a string.
+	Field string `json:"field"`
+	// Byte offset in the field's text as the gateway read it.
+	Start int `json:"start"`
+	End   int `json:"end"`
 }
 
 type AIModelServer struct {
@@ -812,6 +846,22 @@ type InviteUserInput struct {
 type ListAIEventsInput struct {
 	// 1 to 1,000; default 200. The newest first.
 	Limit int `json:"-" query:"limit"`
+	// Only this AI site.
+	Host string `json:"-" query:"host"`
+	// Only events that found this type (CARD, EMAIL…).
+	Kind string `json:"-" query:"kind"`
+	// Only events that found a type of this category.
+	Category string `json:"-" query:"category"`
+	// Only this day, YYYY-MM-DD (UTC).
+	Day string `json:"-" query:"day"`
+	// Only the last 1d, 7d or 14d.
+	Since string `json:"-" query:"since"`
+	// tokenised, passed or blocked.
+	Decision string `json:"-" query:"decision"`
+	// Only this device's address.
+	Client string `json:"-" query:"client"`
+	// true: only events that replaced values.
+	WithData bool `json:"-" query:"with_data"`
 }
 
 type ListAppsInput struct {

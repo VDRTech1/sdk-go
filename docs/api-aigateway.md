@@ -18,6 +18,7 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 | [`GetAISettings`](#GetAISettings) | `GET /v1/aigateway/settings` | The organisation's gateway settings. |
 | [`UpdateAISettings`](#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
 | [`ListAIEvents`](#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
+| [`GetAIEvent`](#GetAIEvent) | `GET /v1/aigateway/events/{id}` | One event with each value acted on (type, action, token, where) and its timing. Values are never recorded. |
 | [`ListAIModelServers`](#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="ListAIGateways"></a>
@@ -501,6 +502,14 @@ GET https://api.vdrtech.ai/v1/aigateway/events
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `limit` | query | integer | no | 1 to 1,000; default 200. The newest first. |
+| `host` | query | string | no | Only this AI site. |
+| `kind` | query | string | no | Only events that found this type (CARD, EMAIL…). |
+| `category` | query | string | no | Only events that found a type of this category. |
+| `day` | query | string | no | Only this day, YYYY-MM-DD (UTC). |
+| `since` | query | string | no | Only the last 1d, 7d or 14d. |
+| `decision` | query | string | no | tokenised, passed or blocked. |
+| `client` | query | string | no | Only this device's address. |
+| `with_data` | query | boolean | no | true: only events that replaced values. |
 
 ### Examples
 
@@ -528,6 +537,7 @@ X-Vdr-Content-Sha256: …
 {
   "items": [
     {
+      "id": 7,
       "at": "2026-11-27T10:15:00Z",
       "gateway": "example",
       "client": "example",
@@ -539,9 +549,99 @@ X-Vdr-Content-Sha256: …
         "key": "value"
       },
       "tokenised": 1,
-      "status": 1
+      "status": 1,
+      "req_bytes": 1,
+      "ms": 1,
+      "inspect_ms": 1,
+      "upstream_ms": 1,
+      "matches": [
+        {
+          "kind": null,
+          "category": null,
+          "action": null,
+          "token": null,
+          "field": null,
+          "start": null,
+          "end": null
+        }
+      ],
+      "matches_cut": true
     }
   ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAIEvent"></a>
+
+## GetAIEvent
+
+One event with each value acted on (type, action, token, where) and its timing. Values are never recorded.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/events/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | integer | yes | The event's number. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-event --id aig-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.AIGateway.GetAIEvent(ctx, &vdr.AIEventInput{ID: 7})
+```
+
+```
+GET /v1/aigateway/events/7 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIEvent](#obj-AIEvent) object:
+
+```
+{
+  "id": 7,
+  "at": "2026-11-27T10:15:00Z",
+  "gateway": "example",
+  "client": "example",
+  "host": "www.example.com",
+  "method": "example",
+  "path": "/",
+  "decision": "example",
+  "found": {
+    "key": "value"
+  },
+  "tokenised": 1,
+  "status": 1,
+  "req_bytes": 1,
+  "ms": 1,
+  "inspect_ms": 1,
+  "upstream_ms": 1,
+  "matches": [
+    {
+      "kind": "cloud",
+      "category": "example",
+      "action": "example",
+      "token": "example",
+      "field": "example",
+      "start": 1,
+      "end": 1
+    }
+  ],
+  "matches_cut": true
 }
 ```
 
@@ -673,6 +773,30 @@ Errors: see [errors and limits](api-errors.md).
 |---|---|---|
 | `items` | array of [AIEvent](#obj-AIEvent) |  |
 
+<a id="obj-AIEvent"></a>
+
+### AIEvent
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer | The event's number (GetAIEvent). |
+| `at` | time |  |
+| `gateway` | string | The gateway's resource ID. |
+| `client` | string | The device's address. |
+| `host` | string |  |
+| `method` | string |  |
+| `path` | string |  |
+| `decision` | string | tokenised, passed, blocked |
+| `found` | object of integer | Values found, by detector. The text itself is never recorded. |
+| `tokenised` | integer |  |
+| `status` | integer | The AI site's HTTP status. |
+| `req_bytes` | integer |  |
+| `ms` | integer | The whole request, in milliseconds. |
+| `inspect_ms` | integer or null | Reading and replacing the request. null: gateway older than 1.5.0. |
+| `upstream_ms` | integer or null | The AI site, until its answer starts. null: gateway older than 1.5.0. |
+| `matches` | array of [AIMatch](#obj-AIMatch) | GetAIEvent only: each value acted on, without the value. Empty for gateways older than 1.5.0. |
+| `matches_cut` | boolean | true: more than 200 values; the first 200 are listed. |
+
 <a id="obj-AIModelServerList"></a>
 
 ### AIModelServerList
@@ -714,22 +838,19 @@ Errors: see [errors and limits](api-errors.md).
 | `action` | string | Its own action; empty: the category's. |
 | `needs_context` | boolean | Counted only when context words stand near the value. |
 
-<a id="obj-AIEvent"></a>
+<a id="obj-AIMatch"></a>
 
-### AIEvent
+### AIMatch
 
 | Field | Type | Description |
 |---|---|---|
-| `at` | time |  |
-| `gateway` | string | The gateway's resource ID. |
-| `client` | string | The device's address. |
-| `host` | string |  |
-| `method` | string |  |
-| `path` | string |  |
-| `decision` | string | tokenised, passed, blocked |
-| `found` | object of integer | Values found, by detector. The text itself is never recorded. |
-| `tokenised` | integer |  |
-| `status` | integer | The AI site's HTTP status. |
+| `kind` | string | The type, e.g. CARD, EMAIL, CNP; your patterns and word list by their name or TERM. |
+| `category` | string | identity, contact, financial, secrets, health, special, vehicles, custom |
+| `action` | string | tokenise, redact, block, log |
+| `token` | string | The token that replaced the value, e.g. [CARD_1] (tokenise only). |
+| `field` | string | Where: a JSON path (messages[0].content), form:name, body; '&gt;' enters JSON inside a string. |
+| `start` | integer | Byte offset in the field's text as the gateway read it. |
+| `end` | integer |  |
 
 <a id="obj-AIModelServer"></a>
 

@@ -39,6 +39,7 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`GetAISettings`](api-aigateway.md#GetAISettings) | `GET /v1/aigateway/settings` | The organisation's gateway settings. |
 | [`UpdateAISettings`](api-aigateway.md#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
 | [`ListAIEvents`](api-aigateway.md#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
+| [`GetAIEvent`](api-aigateway.md#GetAIEvent) | `GET /v1/aigateway/events/{id}` | One event with each value acted on (type, action, token, where) and its timing. Values are never recorded. |
 | [`ListAIModelServers`](api-aigateway.md#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="svc-billing"></a>
