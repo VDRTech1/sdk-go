@@ -18,6 +18,28 @@ type AIAnswer struct {
 	Cut     bool      `json:"cut,omitempty"`
 }
 
+type AIAuditEntry struct {
+	At    time.Time `json:"at"`
+	Actor string    `json:"actor"`
+	// For example aigw.protection, aigw.client_policy.set.
+	Action string         `json:"action"`
+	Target string         `json:"target"`
+	Detail map[string]any `json:"detail"`
+	// The entry's hash in the platform's audit chain (each entry includes the hash of the one before).
+	Hash string `json:"hash"`
+}
+
+type AIAuditInput struct {
+	// 1d, 7d, 30d, 90d or 365d; default 90d.
+	Since string `json:"-" query:"since"`
+	// 1 to 1,000; default 500. The newest first.
+	Limit int `json:"-" query:"limit"`
+}
+
+type AIAuditTrail struct {
+	Items []AIAuditEntry `json:"items"`
+}
+
 type AICategory struct {
 	Key         string `json:"key"`
 	Label       string `json:"label"`
@@ -120,6 +142,42 @@ type AIEventList struct {
 	Items []AIEvent `json:"items"`
 }
 
+type AIEventStats struct {
+	Since  string            `json:"since"`
+	Group  []string          `json:"group"`
+	Totals AIEventTotals     `json:"totals"`
+	Rows   []AIEventStatsRow `json:"rows"`
+}
+
+type AIEventStatsInput struct {
+	// 1d, 7d, 14d, 30d or 90d; default 30d.
+	Since string `json:"-" query:"since"`
+	// Comma list of day, decision, kind, host, client; default day,decision.
+	Group string `json:"-" query:"group"`
+}
+
+type AIEventStatsRow struct {
+	// YYYY-MM-DD (UTC).
+	Day      string `json:"day,omitempty"`
+	Decision string `json:"decision,omitempty"`
+	Kind     string `json:"kind,omitempty"`
+	Host     string `json:"host,omitempty"`
+	// The client's name when the platform knows it, else its address.
+	Client string `json:"client,omitempty"`
+	Events int    `json:"events"`
+	Values int    `json:"values"`
+}
+
+type AIEventTotals struct {
+	Events int `json:"events"`
+	// Events that found values.
+	WithData int `json:"with_data"`
+	Blocked  int `json:"blocked"`
+	// Values found, all types.
+	Values  int `json:"values"`
+	Clients int `json:"clients"`
+}
+
 type AIExclusion struct {
 	// An AI site; it also covers its subdomains. Required.
 	Host string `json:"host"`
@@ -156,6 +214,60 @@ type AIGatewayCA struct {
 
 type AIGatewayList struct {
 	Items []AIGateway `json:"items"`
+}
+
+type AIInventory struct {
+	Gateways     []AIInventoryGateway `json:"gateways"`
+	ModelServers []AIInventoryModel   `json:"model_servers"`
+	// Clients seen in the last 30 days.
+	Clients        []AIInventoryClient `json:"clients"`
+	ClientLabels   []AIClientLabel     `json:"client_labels"`
+	ClientPolicies []AIClientPolicy    `json:"client_policies"`
+	// API keys of the organisation (the identities of its tools and AI agents), with their owners and last use.
+	AgentKeys []AIInventoryKey `json:"agent_keys"`
+}
+
+type AIInventoryClient struct {
+	Address string `json:"address"`
+	// device, resource, label or empty.
+	Kind     string    `json:"kind"`
+	Name     string    `json:"name"`
+	Person   string    `json:"person"`
+	Events   int       `json:"events"`
+	Blocked  int       `json:"blocked"`
+	Values   int       `json:"values"`
+	LastSeen time.Time `json:"last_seen"`
+}
+
+type AIInventoryGateway struct {
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Status  string `json:"status"`
+	Version string `json:"version"`
+	OCR     string `json:"ocr"`
+	Region  string `json:"region"`
+	// Who added it.
+	Owner     string     `json:"owner"`
+	CreatedAt time.Time  `json:"created_at"`
+	SeenAt    *time.Time `json:"seen_at"`
+}
+
+type AIInventoryKey struct {
+	ID       string     `json:"id"`
+	Name     string     `json:"name"`
+	Owner    string     `json:"owner"`
+	Created  time.Time  `json:"created_at"`
+	Expires  *time.Time `json:"expires_at"`
+	LastUsed *time.Time `json:"last_used_at"`
+}
+
+type AIInventoryModel struct {
+	Name     string   `json:"name"`
+	Hardware string   `json:"hardware"`
+	Address  string   `json:"address"`
+	APIs     []string `json:"apis"`
+	// VDR Tech: the platform's model servers.
+	Owner string `json:"owner"`
 }
 
 type AIMatch struct {

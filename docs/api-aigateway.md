@@ -25,6 +25,9 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 | [`ListAIClientPolicies`](#ListAIClientPolicies) | `GET /v1/aigateway/client-policies` | Data protection rules for chosen people, groups, devices, resources and addresses. |
 | [`SetAIClientPolicy`](#SetAIClientPolicy) | `PUT /v1/aigateway/client-policies` | Add or change the rule of one subject. It wins over the organisation's settings; the strictest of several matching rules wins. The gateways take it within a minute. |
 | [`DeleteAIClientPolicy`](#DeleteAIClientPolicy) | `DELETE /v1/aigateway/client-policies/{id}` | Remove a rule. |
+| [`GetAIEventStats`](#GetAIEventStats) | `GET /v1/aigateway/event-stats` | Event totals grouped by day, decision, type, site or client (agent report #17). |
+| [`GetAIInventory`](#GetAIInventory) | `GET /v1/aigateway/inventory` | The organisation's AI assets: gateways, model servers, clients seen, labels, rules and API keys used by agents, with their owners (agent report #17). |
+| [`ListAIAuditTrail`](#ListAIAuditTrail) | `GET /v1/aigateway/audit` | Changes to the AI gateways, their settings, rules and labels: who, when, what. Each entry carries the hash of the platform's audit chain. |
 | [`ListAIModelServers`](#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="ListAIGateways"></a>
@@ -1060,6 +1063,240 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="GetAIEventStats"></a>
+
+## GetAIEventStats
+
+Event totals grouped by day, decision, type, site or client (agent report #17).
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/event-stats
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `since` | query | string | no | 1d, 7d, 14d, 30d or 90d; default 30d. |
+| `group` | query | string | no | Comma list of day, decision, kind, host, client; default day,decision. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-event-stats
+
+// Go SDK
+out, err := c.AIGateway.GetAIEventStats(ctx, &vdr.AIEventStatsInput{})
+```
+
+```
+GET /v1/aigateway/event-stats HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIEventStats](#obj-AIEventStats) object:
+
+```
+{
+  "since": "example",
+  "group": [
+    "203.0.113.0/24"
+  ],
+  "totals": {
+    "events": 18342,
+    "with_data": 1,
+    "blocked": 12,
+    "values": 1,
+    "clients": 1
+  },
+  "rows": [
+    {
+      "day": "example",
+      "decision": "example",
+      "kind": "cloud",
+      "host": "www.example.com",
+      "client": "example",
+      "events": 18342,
+      "values": 1
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAIInventory"></a>
+
+## GetAIInventory
+
+The organisation's AI assets: gateways, model servers, clients seen, labels, rules and API keys used by agents, with their owners (agent report #17).
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/inventory
+```
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-inventory
+
+// Go SDK
+out, err := c.AIGateway.GetAIInventory(ctx)
+```
+
+```
+GET /v1/aigateway/inventory HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIInventory](#obj-AIInventory) object:
+
+```
+{
+  "gateways": [
+    {
+      "id": "aig-3f9a2c7d1e04",
+      "name": "web-1",
+      "status": "running",
+      "version": "1.9.1",
+      "ocr": "example",
+      "region": "fr1",
+      "owner": "example",
+      "created_at": "2026-11-27T10:15:00Z",
+      "seen_at": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "model_servers": [
+    {
+      "name": "web-1",
+      "hardware": "example",
+      "address": "10.145.0.10",
+      "apis": [
+        "203.0.113.0/24"
+      ],
+      "owner": "example"
+    }
+  ],
+  "clients": [
+    {
+      "address": "10.145.0.10",
+      "kind": "cloud",
+      "name": "web-1",
+      "person": "example",
+      "events": 18342,
+      "blocked": 12,
+      "values": 1,
+      "last_seen": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "client_labels": [
+    {
+      "address": "10.145.0.10",
+      "label": "Sovereign Micro",
+      "updated_by": "example",
+      "updated_at": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "client_policies": [
+    {
+      "id": 7,
+      "subject_kind": "example",
+      "subject": "ana@example.com",
+      "subject_ref": "example",
+      "documents": "example",
+      "unreadable_files": "example",
+      "images": "example",
+      "updated_by": "example",
+      "updated_at": "2026-11-27T10:15:00Z"
+    }
+  ],
+  "agent_keys": [
+    {
+      "id": "aig-3f9a2c7d1e04",
+      "name": "web-1",
+      "owner": "example",
+      "created_at": "2026-11-27T10:15:00Z",
+      "expires_at": "2026-11-27T10:15:00Z",
+      "last_used_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ListAIAuditTrail"></a>
+
+## ListAIAuditTrail
+
+Changes to the AI gateways, their settings, rules and labels: who, when, what. Each entry carries the hash of the platform's audit chain.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/audit
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `since` | query | string | no | 1d, 7d, 30d, 90d or 365d; default 90d. |
+| `limit` | query | integer | no | 1 to 1,000; default 500. The newest first. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway list-ai-audit-trail
+
+// Go SDK
+out, err := c.AIGateway.ListAIAuditTrail(ctx, &vdr.AIAuditInput{})
+```
+
+```
+GET /v1/aigateway/audit HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIAuditTrail](#obj-AIAuditTrail) object:
+
+```
+{
+  "items": [
+    {
+      "at": "2026-11-27T10:15:00Z",
+      "actor": "example",
+      "action": "example",
+      "target": "web-1",
+      "detail": {
+        "key": "value"
+      },
+      "hash": "example"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="ListAIModelServers"></a>
 
 ## ListAIModelServers
@@ -1265,6 +1502,38 @@ Errors: see [errors and limits](api-errors.md).
 | `updated_by` | string |  |
 | `updated_at` | time |  |
 
+<a id="obj-AIEventStats"></a>
+
+### AIEventStats
+
+| Field | Type | Description |
+|---|---|---|
+| `since` | string |  |
+| `group` | array of string |  |
+| `totals` | [AIEventTotals](#obj-AIEventTotals) |  |
+| `rows` | array of [AIEventStatsRow](#obj-AIEventStatsRow) |  |
+
+<a id="obj-AIInventory"></a>
+
+### AIInventory
+
+| Field | Type | Description |
+|---|---|---|
+| `gateways` | array of [AIInventoryGateway](#obj-AIInventoryGateway) |  |
+| `model_servers` | array of [AIInventoryModel](#obj-AIInventoryModel) |  |
+| `clients` | array of [AIInventoryClient](#obj-AIInventoryClient) | Clients seen in the last 30 days. |
+| `client_labels` | array of [AIClientLabel](#obj-AIClientLabel) |  |
+| `client_policies` | array of [AIClientPolicy](#obj-AIClientPolicy) |  |
+| `agent_keys` | array of [AIInventoryKey](#obj-AIInventoryKey) | API keys of the organisation (the identities of its tools and AI agents), with their owners and last use. |
+
+<a id="obj-AIAuditTrail"></a>
+
+### AIAuditTrail
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [AIAuditEntry](#obj-AIAuditEntry) |  |
+
 <a id="obj-AIModelServerList"></a>
 
 ### AIModelServerList
@@ -1345,6 +1614,101 @@ Errors: see [errors and limits](api-errors.md).
 | `redacted` | integer | Values removed from the answer. |
 | `matches` | array of [AIMatch](#obj-AIMatch) | GetAIEvent only: each value, without the value. Fields start with answer:. |
 | `cut` | boolean |  |
+
+<a id="obj-AIEventTotals"></a>
+
+### AIEventTotals
+
+| Field | Type | Description |
+|---|---|---|
+| `events` | integer |  |
+| `with_data` | integer | Events that found values. |
+| `blocked` | integer |  |
+| `values` | integer | Values found, all types. |
+| `clients` | integer |  |
+
+<a id="obj-AIEventStatsRow"></a>
+
+### AIEventStatsRow
+
+| Field | Type | Description |
+|---|---|---|
+| `day` | string | YYYY-MM-DD (UTC). |
+| `decision` | string |  |
+| `kind` | string |  |
+| `host` | string |  |
+| `client` | string | The client's name when the platform knows it, else its address. |
+| `events` | integer |  |
+| `values` | integer |  |
+
+<a id="obj-AIInventoryGateway"></a>
+
+### AIInventoryGateway
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `name` | string |  |
+| `status` | string |  |
+| `version` | string |  |
+| `ocr` | string |  |
+| `region` | string |  |
+| `owner` | string | Who added it. |
+| `created_at` | time |  |
+| `seen_at` | time or null |  |
+
+<a id="obj-AIInventoryModel"></a>
+
+### AIInventoryModel
+
+| Field | Type | Description |
+|---|---|---|
+| `name` | string |  |
+| `hardware` | string |  |
+| `address` | string |  |
+| `apis` | array of string |  |
+| `owner` | string | VDR Tech: the platform's model servers. |
+
+<a id="obj-AIInventoryClient"></a>
+
+### AIInventoryClient
+
+| Field | Type | Description |
+|---|---|---|
+| `address` | string |  |
+| `kind` | string | device, resource, label or empty. |
+| `name` | string |  |
+| `person` | string |  |
+| `events` | integer |  |
+| `blocked` | integer |  |
+| `values` | integer |  |
+| `last_seen` | time |  |
+
+<a id="obj-AIInventoryKey"></a>
+
+### AIInventoryKey
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string |  |
+| `name` | string |  |
+| `owner` | string |  |
+| `created_at` | time |  |
+| `expires_at` | time or null |  |
+| `last_used_at` | time or null |  |
+
+<a id="obj-AIAuditEntry"></a>
+
+### AIAuditEntry
+
+| Field | Type | Description |
+|---|---|---|
+| `at` | time |  |
+| `actor` | string |  |
+| `action` | string | For example aigw.protection, aigw.client_policy.set. |
+| `target` | string |  |
+| `detail` | object of value |  |
+| `hash` | string | The entry's hash in the platform's audit chain (each entry includes the hash of the one before). |
 
 <a id="obj-AIModelServer"></a>
 

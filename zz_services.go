@@ -266,6 +266,33 @@ func (s *AIGatewayService) DeleteAIClientPolicy(ctx context.Context, in *AIClien
 	return s.c.call(ctx, "DELETE", "/v1/aigateway/client-policies/{id}", in, nil)
 }
 
+// GetAIEventStats: Event totals grouped by day, decision, type, site or client (agent report #17).
+func (s *AIGatewayService) GetAIEventStats(ctx context.Context, in *AIEventStatsInput) (*AIEventStats, error) {
+	var out AIEventStats
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/event-stats", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAIInventory: The organisation's AI assets: gateways, model servers, clients seen, labels, rules and API keys used by agents, with their owners (agent report #17).
+func (s *AIGatewayService) GetAIInventory(ctx context.Context) (*AIInventory, error) {
+	var out AIInventory
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/inventory", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListAIAuditTrail: Changes to the AI gateways, their settings, rules and labels: who, when, what. Each entry carries the hash of the platform's audit chain.
+func (s *AIGatewayService) ListAIAuditTrail(ctx context.Context, in *AIAuditInput) (*AIAuditTrail, error) {
+	var out AIAuditTrail
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/audit", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListAIModelServers: The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed.
 func (s *AIGatewayService) ListAIModelServers(ctx context.Context) (*AIModelServerList, error) {
 	var out AIModelServerList

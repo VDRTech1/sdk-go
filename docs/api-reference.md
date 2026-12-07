@@ -46,6 +46,9 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`ListAIClientPolicies`](api-aigateway.md#ListAIClientPolicies) | `GET /v1/aigateway/client-policies` | Data protection rules for chosen people, groups, devices, resources and addresses. |
 | [`SetAIClientPolicy`](api-aigateway.md#SetAIClientPolicy) | `PUT /v1/aigateway/client-policies` | Add or change the rule of one subject. It wins over the organisation's settings; the strictest of several matching rules wins. The gateways take it within a minute. |
 | [`DeleteAIClientPolicy`](api-aigateway.md#DeleteAIClientPolicy) | `DELETE /v1/aigateway/client-policies/{id}` | Remove a rule. |
+| [`GetAIEventStats`](api-aigateway.md#GetAIEventStats) | `GET /v1/aigateway/event-stats` | Event totals grouped by day, decision, type, site or client (agent report #17). |
+| [`GetAIInventory`](api-aigateway.md#GetAIInventory) | `GET /v1/aigateway/inventory` | The organisation's AI assets: gateways, model servers, clients seen, labels, rules and API keys used by agents, with their owners (agent report #17). |
+| [`ListAIAuditTrail`](api-aigateway.md#ListAIAuditTrail) | `GET /v1/aigateway/audit` | Changes to the AI gateways, their settings, rules and labels: who, when, what. Each entry carries the hash of the platform's audit chain. |
 | [`ListAIModelServers`](api-aigateway.md#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="svc-billing"></a>
