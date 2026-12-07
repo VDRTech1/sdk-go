@@ -22,6 +22,9 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 | [`ListAIClientLabels`](#ListAIClientLabels) | `GET /v1/aigateway/client-labels` | Your labels for client addresses. |
 | [`SetAIClientLabel`](#SetAIClientLabel) | `PUT /v1/aigateway/client-labels` | Label a client address. Events that arrive later carry the label, unless the address is a Zero Trust Access device or a cloud resource (the platform names those). |
 | [`DeleteAIClientLabel`](#DeleteAIClientLabel) | `DELETE /v1/aigateway/client-labels/{address}` | Remove the label of an address. |
+| [`ListAIClientPolicies`](#ListAIClientPolicies) | `GET /v1/aigateway/client-policies` | Data protection rules for chosen people, groups, devices, resources and addresses. |
+| [`SetAIClientPolicy`](#SetAIClientPolicy) | `PUT /v1/aigateway/client-policies` | Add or change the rule of one subject. It wins over the organisation's settings; the strictest of several matching rules wins. The gateways take it within a minute. |
+| [`DeleteAIClientPolicy`](#DeleteAIClientPolicy) | `DELETE /v1/aigateway/client-policies/{id}` | Remove a rule. |
 | [`ListAIModelServers`](#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="ListAIGateways"></a>
@@ -402,7 +405,7 @@ PATCH https://api.vdrtech.ai/v1/aigateway/settings
 | `exceptions` | body | array of string or null | no | At most 500. |
 | `exclusions` | body | array of AIExclusion or null | no | The whole list; at most 100. |
 | `answer_scan` | body | string or null | no | default, log, redact or off. |
-| `documents` | body | string or null | no | block or log. |
+| `documents` | body | string or null | no | block, tokenise or log. |
 | `unreadable_files` | body | string or null | no | log or block. |
 | `unreadable_hosts` | body | array of string or null | no | At most 200. |
 
@@ -886,6 +889,163 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="ListAIClientPolicies"></a>
+
+## ListAIClientPolicies
+
+Data protection rules for chosen people, groups, devices, resources and addresses.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/client-policies
+```
+
+### Examples
+
+```
+# Command line
+vdr aigateway list-ai-client-policies
+
+// Go SDK
+out, err := c.AIGateway.ListAIClientPolicies(ctx)
+```
+
+```
+GET /v1/aigateway/client-policies HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIClientPolicyList](#obj-AIClientPolicyList) object:
+
+```
+{
+  "items": [
+    {
+      "id": 7,
+      "subject_kind": "example",
+      "subject": "ana@example.com",
+      "subject_ref": "example",
+      "documents": "example",
+      "unreadable_files": "example",
+      "updated_by": "example",
+      "updated_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="SetAIClientPolicy"></a>
+
+## SetAIClientPolicy
+
+Add or change the rule of one subject. It wins over the organisation's settings; the strictest of several matching rules wins. The gateways take it within a minute.
+
+### Request
+
+```
+PUT https://api.vdrtech.ai/v1/aigateway/client-policies
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `subject_kind` | body | string | yes | person, group, device, resource or address. |
+| `subject` | body | string | yes | An email or usr- ID (person), a name or grp- ID (group), a device name, a vm- or cth- resource ID, or an IP address. |
+| `documents` | body | string | no | block, tokenise or log; empty: the organisation's setting. |
+| `unreadable_files` | body | string | no | block or log; empty: the organisation's setting. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway set-ai-client-policy --subject-kind example --subject ana@example.com
+
+// Go SDK
+out, err := c.AIGateway.SetAIClientPolicy(ctx, &vdr.SetAIClientPolicyInput{SubjectKind: "example", Subject: "ana@example.com"})
+```
+
+```
+PUT /v1/aigateway/client-policies HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "subject_kind": "example",
+  "subject": "ana@example.com",
+  "documents": "example",
+  "unreadable_files": "example"
+}
+```
+
+### Answer
+
+`200 OK`, an [AIClientPolicy](#obj-AIClientPolicy) object:
+
+```
+{
+  "id": 7,
+  "subject_kind": "example",
+  "subject": "ana@example.com",
+  "subject_ref": "example",
+  "documents": "example",
+  "unreadable_files": "example",
+  "updated_by": "example",
+  "updated_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="DeleteAIClientPolicy"></a>
+
+## DeleteAIClientPolicy
+
+Remove a rule.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/aigateway/client-policies/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | integer | yes |  |
+
+### Examples
+
+```
+# Command line
+vdr aigateway delete-ai-client-policy --id aig-3f9a2c7d1e04
+
+// Go SDK
+err := c.AIGateway.DeleteAIClientPolicy(ctx, &vdr.AIClientPolicyInput{ID: 7})
+```
+
+```
+DELETE /v1/aigateway/client-policies/7 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`204 No Content`, no body.
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="ListAIModelServers"></a>
 
 ## ListAIModelServers
@@ -1005,9 +1165,9 @@ Errors: see [errors and limits](api-errors.md).
 | `exceptions` | array of string | Values and domains that are never replaced. |
 | `exclusions` | array of [AIExclusion](#obj-AIExclusion) | Narrow exceptions: a type in a field of requests to one AI site is only counted (action log), never replaced. Secrets are never excluded. |
 | `answer_scan` | string | Personal data that the AI site writes in its answer: default (secrets redacted, the rest logged), log, redact or off. |
-| `documents` | string | A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log cannot be rebuilt: block (refuse the request, the default) or log. Text files are replaced like text. |
-| `unreadable_files` | string | A file that cannot be read (image, scan without text, archive, encrypted or broken document): log (passes, counted; the default) or block. |
-| `unreadable_hosts` | array of string | With unreadable_files block: refuse only on these sites (empty: every site). |
+| `documents` | string | A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log: block (refuse the request, the default), tokenise (Office files: the values are replaced inside the file, which is checked again; a PDF is refused until it can be rebuilt) or log. Text files are replaced like text. |
+| `unreadable_files` | string | Content that cannot be read (an image, a scan without text, an archive, an encrypted or broken document, a WebSocket, a request over 32 MB): block (refused, the default) or log (passes, counted). Plain HTTP to an AI site is always refused. |
+| `unreadable_hosts` | array of string | With unreadable_files block: refuse only on these sites (empty: every site inspected). |
 
 <a id="obj-AIEventList"></a>
 
@@ -1062,6 +1222,29 @@ Errors: see [errors and limits](api-errors.md).
 |---|---|---|
 | `address` | string | An IPv4 or IPv6 address. |
 | `label` | string | 1 to 80 characters. |
+| `updated_by` | string |  |
+| `updated_at` | time |  |
+
+<a id="obj-AIClientPolicyList"></a>
+
+### AIClientPolicyList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [AIClientPolicy](#obj-AIClientPolicy) |  |
+
+<a id="obj-AIClientPolicy"></a>
+
+### AIClientPolicy
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | integer |  |
+| `subject_kind` | string | person, group, device (Zero Trust Access), resource (a virtual machine or container environment) or address. |
+| `subject` | string | The person's email, the group's or device's name, the resource's name, or the address. |
+| `subject_ref` | string | The stored reference: the person's, group's or device's number, the resource ID, or the address. |
+| `documents` | string | block, tokenise or log; empty: the organisation's setting. |
+| `unreadable_files` | string | block or log; empty: the organisation's setting. |
 | `updated_by` | string |  |
 | `updated_at` | time |  |
 

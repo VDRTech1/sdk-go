@@ -43,6 +43,9 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`ListAIClientLabels`](api-aigateway.md#ListAIClientLabels) | `GET /v1/aigateway/client-labels` | Your labels for client addresses. |
 | [`SetAIClientLabel`](api-aigateway.md#SetAIClientLabel) | `PUT /v1/aigateway/client-labels` | Label a client address. Events that arrive later carry the label, unless the address is a Zero Trust Access device or a cloud resource (the platform names those). |
 | [`DeleteAIClientLabel`](api-aigateway.md#DeleteAIClientLabel) | `DELETE /v1/aigateway/client-labels/{address}` | Remove the label of an address. |
+| [`ListAIClientPolicies`](api-aigateway.md#ListAIClientPolicies) | `GET /v1/aigateway/client-policies` | Data protection rules for chosen people, groups, devices, resources and addresses. |
+| [`SetAIClientPolicy`](api-aigateway.md#SetAIClientPolicy) | `PUT /v1/aigateway/client-policies` | Add or change the rule of one subject. It wins over the organisation's settings; the strictest of several matching rules wins. The gateways take it within a minute. |
+| [`DeleteAIClientPolicy`](api-aigateway.md#DeleteAIClientPolicy) | `DELETE /v1/aigateway/client-policies/{id}` | Remove a rule. |
 | [`ListAIModelServers`](api-aigateway.md#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="svc-billing"></a>

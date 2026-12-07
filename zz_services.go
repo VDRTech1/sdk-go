@@ -243,6 +243,29 @@ func (s *AIGatewayService) DeleteAIClientLabel(ctx context.Context, in *AIClient
 	return s.c.call(ctx, "DELETE", "/v1/aigateway/client-labels/{address}", in, nil)
 }
 
+// ListAIClientPolicies: Data protection rules for chosen people, groups, devices, resources and addresses.
+func (s *AIGatewayService) ListAIClientPolicies(ctx context.Context) (*AIClientPolicyList, error) {
+	var out AIClientPolicyList
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/client-policies", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetAIClientPolicy: Add or change the rule of one subject. It wins over the organisation's settings; the strictest of several matching rules wins. The gateways take it within a minute.
+func (s *AIGatewayService) SetAIClientPolicy(ctx context.Context, in *SetAIClientPolicyInput) (*AIClientPolicy, error) {
+	var out AIClientPolicy
+	if err := s.c.call(ctx, "PUT", "/v1/aigateway/client-policies", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteAIClientPolicy: Remove a rule.
+func (s *AIGatewayService) DeleteAIClientPolicy(ctx context.Context, in *AIClientPolicyInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/aigateway/client-policies/{id}", in, nil)
+}
+
 // ListAIModelServers: The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed.
 func (s *AIGatewayService) ListAIModelServers(ctx context.Context) (*AIModelServerList, error) {
 	var out AIModelServerList

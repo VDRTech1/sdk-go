@@ -44,6 +44,30 @@ type AIClientLabelList struct {
 	Items []AIClientLabel `json:"items"`
 }
 
+type AIClientPolicy struct {
+	ID int64 `json:"id"`
+	// person, group, device (Zero Trust Access), resource (a virtual machine or container environment) or address.
+	SubjectKind string `json:"subject_kind"`
+	// The person's email, the group's or device's name, the resource's name, or the address.
+	Subject string `json:"subject"`
+	// The stored reference: the person's, group's or device's number, the resource ID, or the address.
+	SubjectRef string `json:"subject_ref"`
+	// block, tokenise or log; empty: the organisation's setting.
+	Documents string `json:"documents"`
+	// block or log; empty: the organisation's setting.
+	UnreadableFiles string    `json:"unreadable_files"`
+	UpdatedBy       string    `json:"updated_by"`
+	UpdatedAt       time.Time `json:"updated_at"`
+}
+
+type AIClientPolicyInput struct {
+	ID int64 `json:"-" path:"id" req:"1"`
+}
+
+type AIClientPolicyList struct {
+	Items []AIClientPolicy `json:"items"`
+}
+
 type AIEvent struct {
 	// The event's number (GetAIEvent).
 	ID int64     `json:"id"`
@@ -211,11 +235,11 @@ type AISettings struct {
 	Exclusions []AIExclusion `json:"exclusions"`
 	// Personal data that the AI site writes in its answer: default (secrets redacted, the rest logged), log, redact or off.
 	AnswerScan string `json:"answer_scan"`
-	// A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log cannot be rebuilt: block (refuse the request, the default) or log. Text files are replaced like text.
+	// A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log: block (refuse the request, the default), tokenise (Office files: the values are replaced inside the file, which is checked again; a PDF is refused until it can be rebuilt) or log. Text files are replaced like text.
 	Documents string `json:"documents"`
-	// A file that cannot be read (image, scan without text, archive, encrypted or broken document): log (passes, counted; the default) or block.
+	// Content that cannot be read (an image, a scan without text, an archive, an encrypted or broken document, a WebSocket, a request over 32 MB): block (refused, the default) or log (passes, counted). Plain HTTP to an AI site is always refused.
 	UnreadableFiles string `json:"unreadable_files"`
-	// With unreadable_files block: refuse only on these sites (empty: every site).
+	// With unreadable_files block: refuse only on these sites (empty: every site inspected).
 	UnreadableHosts []string `json:"unreadable_hosts"`
 }
 
@@ -1213,6 +1237,17 @@ type SetAIClientLabelInput struct {
 	Label string `json:"label" req:"1"`
 }
 
+type SetAIClientPolicyInput struct {
+	// person, group, device, resource or address.
+	SubjectKind string `json:"subject_kind" req:"1"`
+	// An email or usr- ID (person), a name or grp- ID (group), a device name, a vm- or cth- resource ID, or an IP address.
+	Subject string `json:"subject" req:"1"`
+	// block, tokenise or log; empty: the organisation's setting.
+	Documents string `json:"documents"`
+	// block or log; empty: the organisation's setting.
+	UnreadableFiles string `json:"unreadable_files"`
+}
+
 type SetPublicGateInput struct {
 	ID string `json:"-" path:"id" req:"1"`
 	// Left out: keep.
@@ -1395,7 +1430,7 @@ type UpdateAISettingsInput struct {
 	Exclusions *[]AIExclusion `json:"exclusions"`
 	// default, log, redact or off.
 	AnswerScan *string `json:"answer_scan"`
-	// block or log.
+	// block, tokenise or log.
 	Documents *string `json:"documents"`
 	// log or block.
 	UnreadableFiles *string `json:"unreadable_files"`
