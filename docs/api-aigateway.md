@@ -73,6 +73,7 @@ X-Vdr-Content-Sha256: …
       "address": "10.145.0.10",
       "proxy_file": "example",
       "version": "1.9.1",
+      "ocr": "example",
       "seen_at": "2026-11-27T10:15:00Z",
       "created_at": "2026-11-27T10:15:00Z"
     }
@@ -130,6 +131,7 @@ X-Vdr-Content-Sha256: …
   "address": "10.145.0.10",
   "proxy_file": "example",
   "version": "1.9.1",
+  "ocr": "example",
   "seen_at": "2026-11-27T10:15:00Z",
   "created_at": "2026-11-27T10:15:00Z"
 }
@@ -192,6 +194,7 @@ Content-Type: application/json
   "address": "10.145.0.10",
   "proxy_file": "example",
   "version": "1.9.1",
+  "ocr": "example",
   "seen_at": "2026-11-27T10:15:00Z",
   "created_at": "2026-11-27T10:15:00Z"
 }
@@ -375,7 +378,8 @@ X-Vdr-Content-Sha256: …
   "unreadable_files": "example",
   "unreadable_hosts": [
     "203.0.113.0/24"
-  ]
+  ],
+  "images": "example"
 }
 ```
 
@@ -408,6 +412,7 @@ PATCH https://api.vdrtech.ai/v1/aigateway/settings
 | `documents` | body | string or null | no | block, tokenise or log. |
 | `unreadable_files` | body | string or null | no | log or block. |
 | `unreadable_hosts` | body | array of string or null | no | At most 200. |
+| `images` | body | string or null | no | block, tokenise or log. |
 
 ### Examples
 
@@ -467,7 +472,8 @@ Content-Type: application/json
   "unreadable_files": "example",
   "unreadable_hosts": [
     "203.0.113.0/24"
-  ]
+  ],
+  "images": "example"
 }
 ```
 
@@ -531,7 +537,8 @@ Content-Type: application/json
   "unreadable_files": "example",
   "unreadable_hosts": [
     "203.0.113.0/24"
-  ]
+  ],
+  "images": "example"
 }
 ```
 
@@ -616,6 +623,7 @@ X-Vdr-Content-Sha256: …
           "excluded": null,
           "file": null,
           "unreadable": null,
+          "ocr": null,
           "field": null,
           "start": null,
           "end": null
@@ -710,6 +718,7 @@ X-Vdr-Content-Sha256: …
       "excluded": true,
       "file": "example",
       "unreadable": true,
+      "ocr": true,
       "field": "example",
       "start": 1,
       "end": 1
@@ -732,6 +741,7 @@ X-Vdr-Content-Sha256: …
         "excluded": true,
         "file": "example",
         "unreadable": true,
+        "ocr": true,
         "field": "example",
         "start": 1,
         "end": 1
@@ -933,6 +943,7 @@ X-Vdr-Content-Sha256: …
       "subject_ref": "example",
       "documents": "example",
       "unreadable_files": "example",
+      "images": "example",
       "updated_by": "example",
       "updated_at": "2026-11-27T10:15:00Z"
     }
@@ -960,6 +971,7 @@ PUT https://api.vdrtech.ai/v1/aigateway/client-policies
 | `subject` | body | string | yes | An email or usr- ID (person), a name or grp- ID (group), a device name, a vm- or cth- resource ID, or an IP address. |
 | `documents` | body | string | no | block, tokenise or log; empty: the organisation's setting. |
 | `unreadable_files` | body | string | no | block or log; empty: the organisation's setting. |
+| `images` | body | string | no | block, tokenise or log; empty: the organisation's setting. |
 
 ### Examples
 
@@ -983,7 +995,8 @@ Content-Type: application/json
   "subject_kind": "example",
   "subject": "ana@example.com",
   "documents": "example",
-  "unreadable_files": "example"
+  "unreadable_files": "example",
+  "images": "example"
 }
 ```
 
@@ -999,6 +1012,7 @@ Content-Type: application/json
   "subject_ref": "example",
   "documents": "example",
   "unreadable_files": "example",
+  "images": "example",
   "updated_by": "example",
   "updated_at": "2026-11-27T10:15:00Z"
 }
@@ -1137,6 +1151,7 @@ Errors: see [errors and limits](api-errors.md).
 | `address` | string | Where devices send AI traffic: address:3128, in your network. |
 | `proxy_file` | string | The proxy file (PAC) for Group Policy or MDM. |
 | `version` | string |  |
+| `ocr` | string | ready (images and PDF pages are read), images (images only), missing (images and scans follow unreadable_files), or empty: a gateway older than 1.9.0. |
 | `seen_at` | time or null | The last call of the gateway to the platform. |
 | `created_at` | time |  |
 
@@ -1168,6 +1183,7 @@ Errors: see [errors and limits](api-errors.md).
 | `documents` | string | A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log: block (refuse the request, the default), tokenise (Office files: the values are replaced inside the file, which is checked again; a PDF is refused until it can be rebuilt) or log. Text files are replaced like text. |
 | `unreadable_files` | string | Content that cannot be read (an image, a scan without text, an archive, an encrypted or broken document, a WebSocket, a request over 32 MB): block (refused, the default) or log (passes, counted). Plain HTTP to an AI site is always refused. |
 | `unreadable_hosts` | array of string | With unreadable_files block: refuse only on these sites (empty: every site inspected). |
+| `images` | string | An image (PNG, JPEG, GIF, WebP) whose text, read by OCR on the gateway, holds a value to replace: block (refuse, the default), tokenise (a box with the token over each value; PNG and JPEG) or log. Images without such values pass. |
 
 <a id="obj-AIEventList"></a>
 
@@ -1245,6 +1261,7 @@ Errors: see [errors and limits](api-errors.md).
 | `subject_ref` | string | The stored reference: the person's, group's or device's number, the resource ID, or the address. |
 | `documents` | string | block, tokenise or log; empty: the organisation's setting. |
 | `unreadable_files` | string | block or log; empty: the organisation's setting. |
+| `images` | string | block, tokenise or log; empty: the organisation's setting. |
 | `updated_by` | string |  |
 | `updated_at` | time |  |
 
@@ -1312,6 +1329,7 @@ Errors: see [errors and limits](api-errors.md).
 | `excluded` | boolean | true: an exclusion made the action log. |
 | `file` | string | Kind FILE: the file's type (for example application/pdf). Its name and content are never recorded. |
 | `unreadable` | boolean | Kind FILE: the file could not be read (image, scan, archive, encrypted). |
+| `ocr` | boolean | Found or acted on by OCR (an image or a PDF page). |
 | `field` | string | Where: a JSON path (messages[0].content), form:name, body; '&gt;' enters JSON inside a string. |
 | `start` | integer | Byte offset in the field's text as the gateway received it, before any replacement. Gateway 1.5.0 recorded some offsets after an earlier replacement in the same field (fixed in 1.5.1). |
 | `end` | integer | Byte offset of the end of the value, in the same text as start. |

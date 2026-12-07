@@ -55,9 +55,11 @@ type AIClientPolicy struct {
 	// block, tokenise or log; empty: the organisation's setting.
 	Documents string `json:"documents"`
 	// block or log; empty: the organisation's setting.
-	UnreadableFiles string    `json:"unreadable_files"`
-	UpdatedBy       string    `json:"updated_by"`
-	UpdatedAt       time.Time `json:"updated_at"`
+	UnreadableFiles string `json:"unreadable_files"`
+	// block, tokenise or log; empty: the organisation's setting.
+	Images    string    `json:"images"`
+	UpdatedBy string    `json:"updated_by"`
+	UpdatedAt time.Time `json:"updated_at"`
 }
 
 type AIClientPolicyInput struct {
@@ -140,6 +142,8 @@ type AIGateway struct {
 	// The proxy file (PAC) for Group Policy or MDM.
 	ProxyFile string `json:"proxy_file"`
 	Version   string `json:"version"`
+	// ready (images and PDF pages are read), images (images only), missing (images and scans follow unreadable_files), or empty: a gateway older than 1.9.0.
+	OCR string `json:"ocr"`
 	// The last call of the gateway to the platform.
 	SeenAt    *time.Time `json:"seen_at"`
 	CreatedAt time.Time  `json:"created_at"`
@@ -169,6 +173,8 @@ type AIMatch struct {
 	File string `json:"file,omitempty"`
 	// Kind FILE: the file could not be read (image, scan, archive, encrypted).
 	Unreadable bool `json:"unreadable,omitempty"`
+	// Found or acted on by OCR (an image or a PDF page).
+	OCR bool `json:"ocr,omitempty"`
 	// Where: a JSON path (messages[0].content), form:name, body; '>' enters JSON inside a string.
 	Field string `json:"field"`
 	// Byte offset in the field's text as the gateway received it, before any replacement. Gateway 1.5.0 recorded some offsets after an earlier replacement in the same field (fixed in 1.5.1).
@@ -241,6 +247,8 @@ type AISettings struct {
 	UnreadableFiles string `json:"unreadable_files"`
 	// With unreadable_files block: refuse only on these sites (empty: every site inspected).
 	UnreadableHosts []string `json:"unreadable_hosts"`
+	// An image (PNG, JPEG, GIF, WebP) whose text, read by OCR on the gateway, holds a value to replace: block (refuse, the default), tokenise (a box with the token over each value; PNG and JPEG) or log. Images without such values pass.
+	Images string `json:"images"`
 }
 
 type AIType struct {
@@ -1246,6 +1254,8 @@ type SetAIClientPolicyInput struct {
 	Documents string `json:"documents"`
 	// block or log; empty: the organisation's setting.
 	UnreadableFiles string `json:"unreadable_files"`
+	// block, tokenise or log; empty: the organisation's setting.
+	Images string `json:"images"`
 }
 
 type SetPublicGateInput struct {
@@ -1436,6 +1446,8 @@ type UpdateAISettingsInput struct {
 	UnreadableFiles *string `json:"unreadable_files"`
 	// At most 200.
 	UnreadableHosts *[]string `json:"unreadable_hosts"`
+	// block, tokenise or log.
+	Images *string `json:"images"`
 }
 
 type UpdateAppInput struct {
