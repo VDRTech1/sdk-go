@@ -133,7 +133,7 @@ type AIGatewayList struct {
 type AIMatch struct {
 	// The type, e.g. CARD, EMAIL, CNP; your patterns and word list by their name or TERM.
 	Kind string `json:"kind"`
-	// identity, contact, financial, secrets, health, special, vehicles, custom
+	// identity, contact, financial, secrets, health, special, vehicles, custom, files
 	Category string `json:"category"`
 	// tokenise, redact, block, log
 	Action string `json:"action"`
@@ -141,6 +141,10 @@ type AIMatch struct {
 	Token string `json:"token,omitempty"`
 	// true: an exclusion made the action log.
 	Excluded bool `json:"excluded,omitempty"`
+	// Kind FILE: the file's type (for example application/pdf). Its name and content are never recorded.
+	File string `json:"file,omitempty"`
+	// Kind FILE: the file could not be read (image, scan, archive, encrypted).
+	Unreadable bool `json:"unreadable,omitempty"`
 	// Where: a JSON path (messages[0].content), form:name, body; '>' enters JSON inside a string.
 	Field string `json:"field"`
 	// Byte offset in the field's text as the gateway received it, before any replacement. Gateway 1.5.0 recorded some offsets after an earlier replacement in the same field (fixed in 1.5.1).
@@ -207,6 +211,12 @@ type AISettings struct {
 	Exclusions []AIExclusion `json:"exclusions"`
 	// Personal data that the AI site writes in its answer: default (secrets redacted, the rest logged), log, redact or off.
 	AnswerScan string `json:"answer_scan"`
+	// A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log cannot be rebuilt: block (refuse the request, the default) or log. Text files are replaced like text.
+	Documents string `json:"documents"`
+	// A file that cannot be read (image, scan without text, archive, encrypted or broken document): log (passes, counted; the default) or block.
+	UnreadableFiles string `json:"unreadable_files"`
+	// With unreadable_files block: refuse only on these sites (empty: every site).
+	UnreadableHosts []string `json:"unreadable_hosts"`
 }
 
 type AIType struct {
@@ -1385,6 +1395,12 @@ type UpdateAISettingsInput struct {
 	Exclusions *[]AIExclusion `json:"exclusions"`
 	// default, log, redact or off.
 	AnswerScan *string `json:"answer_scan"`
+	// block or log.
+	Documents *string `json:"documents"`
+	// log or block.
+	UnreadableFiles *string `json:"unreadable_files"`
+	// At most 200.
+	UnreadableHosts *[]string `json:"unreadable_hosts"`
 }
 
 type UpdateAppInput struct {

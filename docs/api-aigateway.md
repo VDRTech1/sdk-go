@@ -367,7 +367,12 @@ X-Vdr-Content-Sha256: …
       "kind": "cloud"
     }
   ],
-  "answer_scan": "example"
+  "answer_scan": "example",
+  "documents": "example",
+  "unreadable_files": "example",
+  "unreadable_hosts": [
+    "203.0.113.0/24"
+  ]
 }
 ```
 
@@ -397,6 +402,9 @@ PATCH https://api.vdrtech.ai/v1/aigateway/settings
 | `exceptions` | body | array of string or null | no | At most 500. |
 | `exclusions` | body | array of AIExclusion or null | no | The whole list; at most 100. |
 | `answer_scan` | body | string or null | no | default, log, redact or off. |
+| `documents` | body | string or null | no | block or log. |
+| `unreadable_files` | body | string or null | no | log or block. |
+| `unreadable_hosts` | body | array of string or null | no | At most 200. |
 
 ### Examples
 
@@ -451,7 +459,12 @@ Content-Type: application/json
       "kind": "cloud"
     }
   ],
-  "answer_scan": "example"
+  "answer_scan": "example",
+  "documents": "example",
+  "unreadable_files": "example",
+  "unreadable_hosts": [
+    "203.0.113.0/24"
+  ]
 }
 ```
 
@@ -510,7 +523,12 @@ Content-Type: application/json
       "kind": "cloud"
     }
   ],
-  "answer_scan": "example"
+  "answer_scan": "example",
+  "documents": "example",
+  "unreadable_files": "example",
+  "unreadable_hosts": [
+    "203.0.113.0/24"
+  ]
 }
 ```
 
@@ -593,6 +611,8 @@ X-Vdr-Content-Sha256: …
           "action": null,
           "token": null,
           "excluded": null,
+          "file": null,
+          "unreadable": null,
           "field": null,
           "start": null,
           "end": null
@@ -685,6 +705,8 @@ X-Vdr-Content-Sha256: …
       "action": "example",
       "token": "example",
       "excluded": true,
+      "file": "example",
+      "unreadable": true,
       "field": "example",
       "start": 1,
       "end": 1
@@ -705,6 +727,8 @@ X-Vdr-Content-Sha256: …
         "action": "example",
         "token": "example",
         "excluded": true,
+        "file": "example",
+        "unreadable": true,
         "field": "example",
         "start": 1,
         "end": 1
@@ -981,6 +1005,9 @@ Errors: see [errors and limits](api-errors.md).
 | `exceptions` | array of string | Values and domains that are never replaced. |
 | `exclusions` | array of [AIExclusion](#obj-AIExclusion) | Narrow exceptions: a type in a field of requests to one AI site is only counted (action log), never replaced. Secrets are never excluded. |
 | `answer_scan` | string | Personal data that the AI site writes in its answer: default (secrets redacted, the rest logged), log, redact or off. |
+| `documents` | string | A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log cannot be rebuilt: block (refuse the request, the default) or log. Text files are replaced like text. |
+| `unreadable_files` | string | A file that cannot be read (image, scan without text, archive, encrypted or broken document): log (passes, counted; the default) or block. |
+| `unreadable_hosts` | array of string | With unreadable_files block: refuse only on these sites (empty: every site). |
 
 <a id="obj-AIEventList"></a>
 
@@ -1096,10 +1123,12 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `kind` | string | The type, e.g. CARD, EMAIL, CNP; your patterns and word list by their name or TERM. |
-| `category` | string | identity, contact, financial, secrets, health, special, vehicles, custom |
+| `category` | string | identity, contact, financial, secrets, health, special, vehicles, custom, files |
 | `action` | string | tokenise, redact, block, log |
 | `token` | string | The token that replaced the value, e.g. [CARD_1] (tokenise only). |
 | `excluded` | boolean | true: an exclusion made the action log. |
+| `file` | string | Kind FILE: the file's type (for example application/pdf). Its name and content are never recorded. |
+| `unreadable` | boolean | Kind FILE: the file could not be read (image, scan, archive, encrypted). |
 | `field` | string | Where: a JSON path (messages[0].content), form:name, body; '&gt;' enters JSON inside a string. |
 | `start` | integer | Byte offset in the field's text as the gateway received it, before any replacement. Gateway 1.5.0 recorded some offsets after an earlier replacement in the same field (fixed in 1.5.1). |
 | `end` | integer | Byte offset of the end of the value, in the same text as start. |
