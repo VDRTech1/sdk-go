@@ -40,6 +40,9 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`UpdateAISettings`](api-aigateway.md#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
 | [`ListAIEvents`](api-aigateway.md#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
 | [`GetAIEvent`](api-aigateway.md#GetAIEvent) | `GET /v1/aigateway/events/{id}` | One event with each value acted on (type, action, token, where) and its timing. Values are never recorded. |
+| [`ListAIClientLabels`](api-aigateway.md#ListAIClientLabels) | `GET /v1/aigateway/client-labels` | Your labels for client addresses. |
+| [`SetAIClientLabel`](api-aigateway.md#SetAIClientLabel) | `PUT /v1/aigateway/client-labels` | Label a client address. Events that arrive later carry the label, unless the address is a Zero Trust Access device or a cloud resource (the platform names those). |
+| [`DeleteAIClientLabel`](api-aigateway.md#DeleteAIClientLabel) | `DELETE /v1/aigateway/client-labels/{address}` | Remove the label of an address. |
 | [`ListAIModelServers`](api-aigateway.md#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="svc-billing"></a>

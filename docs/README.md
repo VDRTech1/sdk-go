@@ -26,7 +26,7 @@ Each service has its own reference page with every operation, its parameters, ex
 | Service | Path | Go SDK | Command line | Operations |
 |---|---|---|---|---|
 | [Zero Trust Access](api-access.md) | `/v1/access/` | `c.Access` | `vdr access` | 12 |
-| [AI gateway](api-aigateway.md) | `/v1/aigateway/` | `c.AIGateway` | `vdr aigateway` | 10 |
+| [AI gateway](api-aigateway.md) | `/v1/aigateway/` | `c.AIGateway` | `vdr aigateway` | 13 |
 | [Billing](api-billing.md) | `/v1/billing/` | `c.Billing` | `vdr billing` | 1 |
 | [Virtual machines](api-compute.md) | `/v1/compute/` | `c.Compute` | `vdr compute` | 10 |
 | [Containers](api-containers.md) | `/v1/containers/` | `c.Containers` | `vdr containers` | 22 |

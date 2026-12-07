@@ -220,6 +220,29 @@ func (s *AIGatewayService) GetAIEvent(ctx context.Context, in *AIEventInput) (*A
 	return &out, nil
 }
 
+// ListAIClientLabels: Your labels for client addresses.
+func (s *AIGatewayService) ListAIClientLabels(ctx context.Context) (*AIClientLabelList, error) {
+	var out AIClientLabelList
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/client-labels", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetAIClientLabel: Label a client address. Events that arrive later carry the label, unless the address is a Zero Trust Access device or a cloud resource (the platform names those).
+func (s *AIGatewayService) SetAIClientLabel(ctx context.Context, in *SetAIClientLabelInput) (*AIClientLabel, error) {
+	var out AIClientLabel
+	if err := s.c.call(ctx, "PUT", "/v1/aigateway/client-labels", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteAIClientLabel: Remove the label of an address.
+func (s *AIGatewayService) DeleteAIClientLabel(ctx context.Context, in *AIClientLabelInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/aigateway/client-labels/{address}", in, nil)
+}
+
 // ListAIModelServers: The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed.
 func (s *AIGatewayService) ListAIModelServers(ctx context.Context) (*AIModelServerList, error) {
 	var out AIModelServerList

@@ -6,12 +6,42 @@ import "time"
 
 var _ = time.Time{}
 
+type AIAnswer struct {
+	// default (secrets redacted, the rest logged), log or redact.
+	Mode string `json:"mode"`
+	// Values found in the answer, by type.
+	Found map[string]int `json:"found"`
+	// Values removed from the answer.
+	Redacted int `json:"redacted"`
+	// GetAIEvent only: each value, without the value. Fields start with answer:.
+	Matches []AIMatch `json:"matches,omitempty"`
+	Cut     bool      `json:"cut,omitempty"`
+}
+
 type AICategory struct {
 	Key         string `json:"key"`
 	Label       string `json:"label"`
 	Description string `json:"description"`
 	// tokenise (replace and restore in the answer), redact (remove), block (refuse the request) or log (only count).
 	Action string `json:"action"`
+}
+
+type AIClientLabel struct {
+	// An IPv4 or IPv6 address.
+	Address string `json:"address"`
+	// 1 to 80 characters.
+	Label     string    `json:"label"`
+	UpdatedBy string    `json:"updated_by"`
+	UpdatedAt time.Time `json:"updated_at"`
+}
+
+type AIClientLabelInput struct {
+	// The labelled address.
+	Address string `json:"-" path:"address" req:"1"`
+}
+
+type AIClientLabelList struct {
+	Items []AIClientLabel `json:"items"`
 }
 
 type AIEvent struct {
@@ -22,9 +52,15 @@ type AIEvent struct {
 	Gateway string `json:"gateway"`
 	// The device's address.
 	Client string `json:"client"`
-	Host   string `json:"host"`
-	Method string `json:"method"`
-	Path   string `json:"path"`
+	// device (Zero Trust Access), resource (a cloud resource), label (your label for the address), or empty: unknown.
+	ClientKind string `json:"client_kind"`
+	// The device's or resource's name, or your label, when the event arrived.
+	ClientName string `json:"client_name"`
+	// The person the device belongs to (devices only).
+	ClientPerson string `json:"client_person"`
+	Host         string `json:"host"`
+	Method       string `json:"method"`
+	Path         string `json:"path"`
 	// tokenised, passed, blocked
 	Decision string `json:"decision"`
 	// Values found, by detector. The text itself is never recorded.
@@ -43,6 +79,10 @@ type AIEvent struct {
 	Matches []AIMatch `json:"matches,omitempty"`
 	// true: more than 200 values; the first 200 are listed.
 	MatchesCut bool `json:"matches_cut,omitempty"`
+	// false: the gateway was older than 1.5.0, so matches and timing were not recorded for this event.
+	DetailRecorded bool `json:"detail_recorded"`
+	// What the gateway found in the AI site's answer. null: the answer was not read (gateway older than 1.6.0, answers off, or not text).
+	Answer *AIAnswer `json:"answer"`
 }
 
 type AIEventInput struct {
@@ -52,6 +92,15 @@ type AIEventInput struct {
 
 type AIEventList struct {
 	Items []AIEvent `json:"items"`
+}
+
+type AIExclusion struct {
+	// An AI site; it also covers its subdomains. Required.
+	Host string `json:"host"`
+	// A field path as events show it; * stands for one key or index, e.g. personalizations[*].to[*].email. Required.
+	Field string `json:"field"`
+	// A type, e.g. EMAIL, or a pattern of yours. Types of the secrets category are refused.
+	Kind string `json:"kind"`
 }
 
 type AIGateway struct {
@@ -90,11 +139,14 @@ type AIMatch struct {
 	Action string `json:"action"`
 	// The token that replaced the value, e.g. [CARD_1] (tokenise only).
 	Token string `json:"token,omitempty"`
+	// true: an exclusion made the action log.
+	Excluded bool `json:"excluded,omitempty"`
 	// Where: a JSON path (messages[0].content), form:name, body; '>' enters JSON inside a string.
 	Field string `json:"field"`
-	// Byte offset in the field's text as the gateway read it.
+	// Byte offset in the field's text as the gateway received it, before any replacement. Gateway 1.5.0 recorded some offsets after an earlier replacement in the same field (fixed in 1.5.1).
 	Start int `json:"start"`
-	End   int `json:"end"`
+	// Byte offset of the end of the value, in the same text as start.
+	End int `json:"end"`
 }
 
 type AIModelServer struct {
@@ -151,6 +203,10 @@ type AISettings struct {
 	Types []AIType `json:"types"`
 	// Values and domains that are never replaced.
 	Exceptions []string `json:"exceptions"`
+	// Narrow exceptions: a type in a field of requests to one AI site is only counted (action log), never replaced. Secrets are never excluded.
+	Exclusions []AIExclusion `json:"exclusions"`
+	// Personal data that the AI site writes in its answer: default (secrets redacted, the rest logged), log, redact or off.
+	AnswerScan string `json:"answer_scan"`
 }
 
 type AIType struct {
@@ -1140,6 +1196,13 @@ type SensorList struct {
 	Items []Sensor `json:"items"`
 }
 
+type SetAIClientLabelInput struct {
+	// An IPv4 or IPv6 address.
+	Address string `json:"address" req:"1"`
+	// 1 to 80 characters.
+	Label string `json:"label" req:"1"`
+}
+
 type SetPublicGateInput struct {
 	ID string `json:"-" path:"id" req:"1"`
 	// Left out: keep.
@@ -1318,6 +1381,10 @@ type UpdateAISettingsInput struct {
 	Actions *map[string]string `json:"actions"`
 	// At most 500.
 	Exceptions *[]string `json:"exceptions"`
+	// The whole list; at most 100.
+	Exclusions *[]AIExclusion `json:"exclusions"`
+	// default, log, redact or off.
+	AnswerScan *string `json:"answer_scan"`
 }
 
 type UpdateAppInput struct {

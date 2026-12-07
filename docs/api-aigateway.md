@@ -19,6 +19,9 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 | [`UpdateAISettings`](#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
 | [`ListAIEvents`](#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
 | [`GetAIEvent`](#GetAIEvent) | `GET /v1/aigateway/events/{id}` | One event with each value acted on (type, action, token, where) and its timing. Values are never recorded. |
+| [`ListAIClientLabels`](#ListAIClientLabels) | `GET /v1/aigateway/client-labels` | Your labels for client addresses. |
+| [`SetAIClientLabel`](#SetAIClientLabel) | `PUT /v1/aigateway/client-labels` | Label a client address. Events that arrive later carry the label, unless the address is a Zero Trust Access device or a cloud resource (the platform names those). |
+| [`DeleteAIClientLabel`](#DeleteAIClientLabel) | `DELETE /v1/aigateway/client-labels/{address}` | Remove the label of an address. |
 | [`ListAIModelServers`](#ListAIModelServers) | `GET /v1/aigateway/model-servers` | The platform's model servers (AI access): address, models and state. Your resources call them directly; no gateway is needed. |
 
 <a id="ListAIGateways"></a>
@@ -356,7 +359,15 @@ X-Vdr-Content-Sha256: …
   ],
   "exceptions": [
     "203.0.113.0/24"
-  ]
+  ],
+  "exclusions": [
+    {
+      "host": "www.example.com",
+      "field": "example",
+      "kind": "cloud"
+    }
+  ],
+  "answer_scan": "example"
 }
 ```
 
@@ -384,6 +395,8 @@ PATCH https://api.vdrtech.ai/v1/aigateway/settings
 | `types_on` | body | object of boolean or null | no | Types to turn on or off, by kind (types left out stay). |
 | `actions` | body | object of string or null | no | The whole action list: category key or kind → action. An empty value is the default. |
 | `exceptions` | body | array of string or null | no | At most 500. |
+| `exclusions` | body | array of AIExclusion or null | no | The whole list; at most 100. |
+| `answer_scan` | body | string or null | no | default, log, redact or off. |
 
 ### Examples
 
@@ -430,7 +443,15 @@ Content-Type: application/json
   },
   "exceptions": [
     "203.0.113.0/24"
-  ]
+  ],
+  "exclusions": [
+    {
+      "host": "www.example.com",
+      "field": "example",
+      "kind": "cloud"
+    }
+  ],
+  "answer_scan": "example"
 }
 ```
 
@@ -481,7 +502,15 @@ Content-Type: application/json
   ],
   "exceptions": [
     "203.0.113.0/24"
-  ]
+  ],
+  "exclusions": [
+    {
+      "host": "www.example.com",
+      "field": "example",
+      "kind": "cloud"
+    }
+  ],
+  "answer_scan": "example"
 }
 ```
 
@@ -541,6 +570,9 @@ X-Vdr-Content-Sha256: …
       "at": "2026-11-27T10:15:00Z",
       "gateway": "example",
       "client": "example",
+      "client_kind": "example",
+      "client_name": "example",
+      "client_person": "example",
       "host": "www.example.com",
       "method": "example",
       "path": "/",
@@ -560,12 +592,25 @@ X-Vdr-Content-Sha256: …
           "category": null,
           "action": null,
           "token": null,
+          "excluded": null,
           "field": null,
           "start": null,
           "end": null
         }
       ],
-      "matches_cut": true
+      "matches_cut": true,
+      "detail_recorded": true,
+      "answer": {
+        "mode": "terminate",
+        "found": {
+          "key": "value"
+        },
+        "redacted": 1,
+        "matches": [
+          null
+        ],
+        "cut": true
+      }
     }
   ]
 }
@@ -617,6 +662,9 @@ X-Vdr-Content-Sha256: …
   "at": "2026-11-27T10:15:00Z",
   "gateway": "example",
   "client": "example",
+  "client_kind": "example",
+  "client_name": "example",
+  "client_person": "example",
   "host": "www.example.com",
   "method": "example",
   "path": "/",
@@ -636,14 +684,181 @@ X-Vdr-Content-Sha256: …
       "category": "example",
       "action": "example",
       "token": "example",
+      "excluded": true,
       "field": "example",
       "start": 1,
       "end": 1
     }
   ],
-  "matches_cut": true
+  "matches_cut": true,
+  "detail_recorded": true,
+  "answer": {
+    "mode": "terminate",
+    "found": {
+      "key": "value"
+    },
+    "redacted": 1,
+    "matches": [
+      {
+        "kind": "cloud",
+        "category": "example",
+        "action": "example",
+        "token": "example",
+        "excluded": true,
+        "field": "example",
+        "start": 1,
+        "end": 1
+      }
+    ],
+    "cut": true
+  }
 }
 ```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ListAIClientLabels"></a>
+
+## ListAIClientLabels
+
+Your labels for client addresses.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/client-labels
+```
+
+### Examples
+
+```
+# Command line
+vdr aigateway list-ai-client-labels
+
+// Go SDK
+out, err := c.AIGateway.ListAIClientLabels(ctx)
+```
+
+```
+GET /v1/aigateway/client-labels HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIClientLabelList](#obj-AIClientLabelList) object:
+
+```
+{
+  "items": [
+    {
+      "address": "10.145.0.10",
+      "label": "Sovereign Micro",
+      "updated_by": "example",
+      "updated_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="SetAIClientLabel"></a>
+
+## SetAIClientLabel
+
+Label a client address. Events that arrive later carry the label, unless the address is a Zero Trust Access device or a cloud resource (the platform names those).
+
+### Request
+
+```
+PUT https://api.vdrtech.ai/v1/aigateway/client-labels
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `address` | body | string | yes | An IPv4 or IPv6 address. |
+| `label` | body | string | yes | 1 to 80 characters. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway set-ai-client-label --address 10.145.0.10 --label Sovereign Micro
+
+// Go SDK
+out, err := c.AIGateway.SetAIClientLabel(ctx, &vdr.SetAIClientLabelInput{Address: "10.145.0.10", Label: "Sovereign Micro"})
+```
+
+```
+PUT /v1/aigateway/client-labels HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "address": "10.145.0.10",
+  "label": "Sovereign Micro"
+}
+```
+
+### Answer
+
+`200 OK`, an [AIClientLabel](#obj-AIClientLabel) object:
+
+```
+{
+  "address": "10.145.0.10",
+  "label": "Sovereign Micro",
+  "updated_by": "example",
+  "updated_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="DeleteAIClientLabel"></a>
+
+## DeleteAIClientLabel
+
+Remove the label of an address.
+
+### Request
+
+```
+DELETE https://api.vdrtech.ai/v1/aigateway/client-labels/{address}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `address` | path | string | yes | The labelled address. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway delete-ai-client-label --address 10.145.0.10
+
+// Go SDK
+err := c.AIGateway.DeleteAIClientLabel(ctx, &vdr.AIClientLabelInput{Address: "10.145.0.10"})
+```
+
+```
+DELETE /v1/aigateway/client-labels/10.145.0.10 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`204 No Content`, no body.
 
 Errors: see [errors and limits](api-errors.md).
 
@@ -764,6 +979,8 @@ Errors: see [errors and limits](api-errors.md).
 | `categories` | array of [AICategory](#obj-AICategory) | Data protection categories with their actions. |
 | `types` | array of [AIType](#obj-AIType) | Every sensitive information type: on or off, and its own action. |
 | `exceptions` | array of string | Values and domains that are never replaced. |
+| `exclusions` | array of [AIExclusion](#obj-AIExclusion) | Narrow exceptions: a type in a field of requests to one AI site is only counted (action log), never replaced. Secrets are never excluded. |
+| `answer_scan` | string | Personal data that the AI site writes in its answer: default (secrets redacted, the rest logged), log, redact or off. |
 
 <a id="obj-AIEventList"></a>
 
@@ -783,6 +1000,9 @@ Errors: see [errors and limits](api-errors.md).
 | `at` | time |  |
 | `gateway` | string | The gateway's resource ID. |
 | `client` | string | The device's address. |
+| `client_kind` | string | device (Zero Trust Access), resource (a cloud resource), label (your label for the address), or empty: unknown. |
+| `client_name` | string | The device's or resource's name, or your label, when the event arrived. |
+| `client_person` | string | The person the device belongs to (devices only). |
 | `host` | string |  |
 | `method` | string |  |
 | `path` | string |  |
@@ -796,6 +1016,27 @@ Errors: see [errors and limits](api-errors.md).
 | `upstream_ms` | integer or null | The AI site, until its answer starts. null: gateway older than 1.5.0. |
 | `matches` | array of [AIMatch](#obj-AIMatch) | GetAIEvent only: each value acted on, without the value. Empty for gateways older than 1.5.0. |
 | `matches_cut` | boolean | true: more than 200 values; the first 200 are listed. |
+| `detail_recorded` | boolean | false: the gateway was older than 1.5.0, so matches and timing were not recorded for this event. |
+| `answer` | [AIAnswer](#obj-AIAnswer) or null | What the gateway found in the AI site's answer. null: the answer was not read (gateway older than 1.6.0, answers off, or not text). |
+
+<a id="obj-AIClientLabelList"></a>
+
+### AIClientLabelList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [AIClientLabel](#obj-AIClientLabel) |  |
+
+<a id="obj-AIClientLabel"></a>
+
+### AIClientLabel
+
+| Field | Type | Description |
+|---|---|---|
+| `address` | string | An IPv4 or IPv6 address. |
+| `label` | string | 1 to 80 characters. |
+| `updated_by` | string |  |
+| `updated_at` | time |  |
 
 <a id="obj-AIModelServerList"></a>
 
@@ -838,6 +1079,16 @@ Errors: see [errors and limits](api-errors.md).
 | `action` | string | Its own action; empty: the category's. |
 | `needs_context` | boolean | Counted only when context words stand near the value. |
 
+<a id="obj-AIExclusion"></a>
+
+### AIExclusion
+
+| Field | Type | Description |
+|---|---|---|
+| `host` | string | An AI site; it also covers its subdomains. Required. |
+| `field` | string | A field path as events show it; * stands for one key or index, e.g. personalizations[*].to[*].email. Required. |
+| `kind` | string | A type, e.g. EMAIL, or a pattern of yours. Types of the secrets category are refused. |
+
 <a id="obj-AIMatch"></a>
 
 ### AIMatch
@@ -848,9 +1099,22 @@ Errors: see [errors and limits](api-errors.md).
 | `category` | string | identity, contact, financial, secrets, health, special, vehicles, custom |
 | `action` | string | tokenise, redact, block, log |
 | `token` | string | The token that replaced the value, e.g. [CARD_1] (tokenise only). |
+| `excluded` | boolean | true: an exclusion made the action log. |
 | `field` | string | Where: a JSON path (messages[0].content), form:name, body; '&gt;' enters JSON inside a string. |
-| `start` | integer | Byte offset in the field's text as the gateway read it. |
-| `end` | integer |  |
+| `start` | integer | Byte offset in the field's text as the gateway received it, before any replacement. Gateway 1.5.0 recorded some offsets after an earlier replacement in the same field (fixed in 1.5.1). |
+| `end` | integer | Byte offset of the end of the value, in the same text as start. |
+
+<a id="obj-AIAnswer"></a>
+
+### AIAnswer
+
+| Field | Type | Description |
+|---|---|---|
+| `mode` | string | default (secrets redacted, the rest logged), log or redact. |
+| `found` | object of integer | Values found in the answer, by type. |
+| `redacted` | integer | Values removed from the answer. |
+| `matches` | array of [AIMatch](#obj-AIMatch) | GetAIEvent only: each value, without the value. Fields start with answer:. |
+| `cut` | boolean |  |
 
 <a id="obj-AIModelServer"></a>
 
