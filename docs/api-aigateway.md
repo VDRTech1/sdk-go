@@ -600,6 +600,7 @@ X-Vdr-Content-Sha256: …
       "embedding_models": [
         "203.0.113.0/24"
       ],
+      "speech_to_text": true,
       "key_needed": true,
       "reachable_from": [
         "203.0.113.0/24"
@@ -742,9 +743,10 @@ Errors: see [errors and limits](api-errors.md).
 | `address` | string | The IPv4 address. It answers only on TCP port 80. |
 | `port` | integer |  |
 | `state` | string | available or not_reachable (read in the last minute). |
-| `api` | array of string | The OpenAI API calls it answers: chat_completions, completions, embeddings, models. |
+| `api` | array of string | The calls it answers: chat_completions, completions, embeddings, models (OpenAI, under /v1); ollama_embed (POST /api/embed, /api/embeddings, GET /api/tags); audio_transcriptions (speech to text: POST /v1/audio/transcriptions or /inference, multipart field file). |
 | `models` | array of string | The models for chat and completions, as the server reports them. Empty when not reachable. |
-| `embedding_models` | array of string | The models for /v1/embeddings. Empty when the server has no embeddings. |
+| `embedding_models` | array of string | The models for /v1/embeddings and /api/embed. Empty when the server has no embeddings. |
+| `speech_to_text` | boolean | true: Whisper answers POST {base_url}/audio/transcriptions (multipart: file, response_format json or text). |
 | `key_needed` | boolean | false: send any API key value. |
 | `reachable_from` | array of string | virtual_machines, container_apps, databases: in every region, from your cloud networks. |
 

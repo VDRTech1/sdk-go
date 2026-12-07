@@ -73,12 +73,14 @@ type AIModelServer struct {
 	Port    int    `json:"port"`
 	// available or not_reachable (read in the last minute).
 	State string `json:"state"`
-	// The OpenAI API calls it answers: chat_completions, completions, embeddings, models.
+	// The calls it answers: chat_completions, completions, embeddings, models (OpenAI, under /v1); ollama_embed (POST /api/embed, /api/embeddings, GET /api/tags); audio_transcriptions (speech to text: POST /v1/audio/transcriptions or /inference, multipart field file).
 	API []string `json:"api"`
 	// The models for chat and completions, as the server reports them. Empty when not reachable.
 	Models []string `json:"models"`
-	// The models for /v1/embeddings. Empty when the server has no embeddings.
+	// The models for /v1/embeddings and /api/embed. Empty when the server has no embeddings.
 	EmbeddingModels []string `json:"embedding_models"`
+	// true: Whisper answers POST {base_url}/audio/transcriptions (multipart: file, response_format json or text).
+	SpeechToText bool `json:"speech_to_text"`
 	// false: send any API key value.
 	KeyNeeded bool `json:"key_needed"`
 	// virtual_machines, container_apps, databases: in every region, from your cloud networks.
@@ -201,13 +203,15 @@ type App struct {
 	CPUm     int `json:"cpu_m"`
 	MemoryMB int `json:"memory_mb"`
 	// The app's public name; empty: private only.
-	PublicName string    `json:"public_name"`
-	DataPath   string    `json:"data_path,omitempty"`
-	DataGB     int       `json:"data_gb,omitempty"`
-	Status     string    `json:"status"`
-	Error      string    `json:"error,omitempty"`
-	CreatedAt  time.Time `json:"created_at"`
-	UpdatedAt  time.Time `json:"updated_at"`
+	PublicName string `json:"public_name"`
+	DataPath   string `json:"data_path,omitempty"`
+	DataGB     int    `json:"data_gb,omitempty"`
+	// The environment variables. GetApp only, and only for a caller with the Write right.
+	Env       map[string]string `json:"env,omitempty"`
+	Status    string            `json:"status"`
+	Error     string            `json:"error,omitempty"`
+	CreatedAt time.Time         `json:"created_at"`
+	UpdatedAt time.Time         `json:"updated_at"`
 }
 
 type AppDomain struct {
@@ -1280,8 +1284,12 @@ type UpdateAppInput struct {
 	MemoryMB int `json:"memory_mb"`
 	// null: keep.
 	Public *bool `json:"public"`
-	// null: keep; else all the variables.
+	// null: keep; else all the variables (the whole set is replaced).
 	Env map[string]string `json:"env"`
+	// Add or change these variables; the others stay. Not with env.
+	EnvSet map[string]string `json:"env_set"`
+	// Remove these variables; the others stay. Not with env.
+	EnvUnset []string `json:"env_unset"`
 }
 
 type UpdateDNSRecordInput struct {

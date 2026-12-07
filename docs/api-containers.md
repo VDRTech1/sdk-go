@@ -370,6 +370,10 @@ X-Vdr-Content-Sha256: …
       "public_name": "shop-c42.vdrtech.ai",
       "data_path": "/var/lib/app",
       "data_gb": 10,
+      "env": {
+        "env": "prod",
+        "team": "web"
+      },
       "status": "running",
       "error": "",
       "created_at": "2026-11-27T10:15:00Z",
@@ -432,6 +436,10 @@ X-Vdr-Content-Sha256: …
   "public_name": "shop-c42.vdrtech.ai",
   "data_path": "/var/lib/app",
   "data_gb": 10,
+  "env": {
+    "env": "prod",
+    "team": "web"
+  },
   "status": "running",
   "error": "",
   "created_at": "2026-11-27T10:15:00Z",
@@ -520,6 +528,10 @@ Content-Type: application/json
   "public_name": "shop-c42.vdrtech.ai",
   "data_path": "/var/lib/app",
   "data_gb": 10,
+  "env": {
+    "env": "prod",
+    "team": "web"
+  },
   "status": "running",
   "error": "",
   "created_at": "2026-11-27T10:15:00Z",
@@ -550,7 +562,9 @@ PATCH https://api.vdrtech.ai/v1/containers/apps/{id}
 | `cpu_m` | body | integer | no | 0: keep. |
 | `memory_mb` | body | integer | no | 0: keep. |
 | `public` | body | boolean or null | no | null: keep. |
-| `env` | body | object of string | no | null: keep; else all the variables. |
+| `env` | body | object of string | no | null: keep; else all the variables (the whole set is replaced). |
+| `env_set` | body | object of string | no | Add or change these variables; the others stay. Not with env. |
+| `env_unset` | body | array of string | no | Remove these variables; the others stay. Not with env. |
 
 ### Examples
 
@@ -580,7 +594,13 @@ Content-Type: application/json
   "env": {
     "env": "prod",
     "team": "web"
-  }
+  },
+  "env_set": {
+    "key": "value"
+  },
+  "env_unset": [
+    "203.0.113.0/24"
+  ]
 }
 ```
 
@@ -601,6 +621,10 @@ Content-Type: application/json
   "public_name": "shop-c42.vdrtech.ai",
   "data_path": "/var/lib/app",
   "data_gb": 10,
+  "env": {
+    "env": "prod",
+    "team": "web"
+  },
   "status": "running",
   "error": "",
   "created_at": "2026-11-27T10:15:00Z",
@@ -661,6 +685,10 @@ X-Vdr-Content-Sha256: …
   "public_name": "shop-c42.vdrtech.ai",
   "data_path": "/var/lib/app",
   "data_gb": 10,
+  "env": {
+    "env": "prod",
+    "team": "web"
+  },
   "status": "running",
   "error": "",
   "created_at": "2026-11-27T10:15:00Z",
@@ -721,6 +749,10 @@ X-Vdr-Content-Sha256: …
   "public_name": "shop-c42.vdrtech.ai",
   "data_path": "/var/lib/app",
   "data_gb": 10,
+  "env": {
+    "env": "prod",
+    "team": "web"
+  },
   "status": "running",
   "error": "",
   "created_at": "2026-11-27T10:15:00Z",
@@ -781,6 +813,10 @@ X-Vdr-Content-Sha256: …
   "public_name": "shop-c42.vdrtech.ai",
   "data_path": "/var/lib/app",
   "data_gb": 10,
+  "env": {
+    "env": "prod",
+    "team": "web"
+  },
   "status": "running",
   "error": "",
   "created_at": "2026-11-27T10:15:00Z",
@@ -1346,6 +1382,7 @@ Errors: see [errors and limits](api-errors.md).
 | `public_name` | string | The app's public name; empty: private only. |
 | `data_path` | string |  |
 | `data_gb` | integer |  |
+| `env` | object of string | The environment variables. GetApp only, and only for a caller with the Write right. |
 | `status` | string |  |
 | `error` | string |  |
 | `created_at` | time |  |
