@@ -33,6 +33,7 @@ Every operation of the API, made from the same model as the API itself. Read the
 |---|---|---|
 | [`ListAIGateways`](api-aigateway.md#ListAIGateways) | `GET /v1/aigateway/gateways` | The gateways. |
 | [`GetAIGateway`](api-aigateway.md#GetAIGateway) | `GET /v1/aigateway/gateways/{id}` | One gateway. |
+| [`ListAIGatewayClients`](api-aigateway.md#ListAIGatewayClients) | `GET /v1/aigateway/gateways/{id}/clients` | What the gateway saw from each client since it started: connections inspected, tunnelled and refused, requests seen and recorded, events dropped. Gateway 1.11.0 and later. |
 | [`CreateAIGateway`](api-aigateway.md#CreateAIGateway) | `POST /v1/aigateway/gateways` | Add a gateway. Its server is made in your network; it is ready in about 5 minutes. |
 | [`DeleteAIGateway`](api-aigateway.md#DeleteAIGateway) | `DELETE /v1/aigateway/gateways/{id}` | Delete a gateway and its server. |
 | [`GetAIGatewayCA`](api-aigateway.md#GetAIGatewayCA) | `GET /v1/aigateway/gateways/{id}/ca` | The gateway's CA certificate. |

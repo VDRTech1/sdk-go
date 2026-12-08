@@ -160,6 +160,15 @@ func (s *AIGatewayService) GetAIGateway(ctx context.Context, in *IDInput) (*AIGa
 	return &out, nil
 }
 
+// ListAIGatewayClients: What the gateway saw from each client since it started: connections inspected, tunnelled and refused, requests seen and recorded, events dropped. Gateway 1.11.0 and later.
+func (s *AIGatewayService) ListAIGatewayClients(ctx context.Context, in *IDInput) (*AIGatewayClientList, error) {
+	var out AIGatewayClientList
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/gateways/{id}/clients", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // CreateAIGateway: Add a gateway. Its server is made in your network; it is ready in about 5 minutes.
 // The work goes on after the answer.
 func (s *AIGatewayService) CreateAIGateway(ctx context.Context, in *CreateAIGatewayInput) (*AIGateway, error) {

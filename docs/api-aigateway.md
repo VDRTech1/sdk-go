@@ -12,6 +12,7 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 |---|---|---|
 | [`ListAIGateways`](#ListAIGateways) | `GET /v1/aigateway/gateways` | The gateways. |
 | [`GetAIGateway`](#GetAIGateway) | `GET /v1/aigateway/gateways/{id}` | One gateway. |
+| [`ListAIGatewayClients`](#ListAIGatewayClients) | `GET /v1/aigateway/gateways/{id}/clients` | What the gateway saw from each client since it started: connections inspected, tunnelled and refused, requests seen and recorded, events dropped. Gateway 1.11.0 and later. |
 | [`CreateAIGateway`](#CreateAIGateway) | `POST /v1/aigateway/gateways` | Add a gateway. Its server is made in your network; it is ready in about 5 minutes. |
 | [`DeleteAIGateway`](#DeleteAIGateway) | `DELETE /v1/aigateway/gateways/{id}` | Delete a gateway and its server. |
 | [`GetAIGatewayCA`](#GetAIGatewayCA) | `GET /v1/aigateway/gateways/{id}/ca` | The gateway's CA certificate. |
@@ -142,6 +143,66 @@ X-Vdr-Content-Sha256: …
   "ocr": "example",
   "seen_at": "2026-11-27T10:15:00Z",
   "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ListAIGatewayClients"></a>
+
+## ListAIGatewayClients
+
+What the gateway saw from each client since it started: connections inspected, tunnelled and refused, requests seen and recorded, events dropped. Gateway 1.11.0 and later.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/gateways/{id}/clients
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway list-ai-gateway-clients --id aig-3f9a2c7d1e04
+
+// Go SDK
+out, err := c.AIGateway.ListAIGatewayClients(ctx, &vdr.IDInput{ID: "aig-3f9a2c7d1e04"})
+```
+
+```
+GET /v1/aigateway/gateways/aig-3f9a2c7d1e04/clients HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIGatewayClientList](#obj-AIGatewayClientList) object:
+
+```
+{
+  "items": [
+    {
+      "client": "example",
+      "started_at": "2026-11-27T10:15:00Z",
+      "connects_inspected": 1,
+      "connects_tunnelled": 1,
+      "connects_refused": 1,
+      "plain_http": 1,
+      "requests_seen": 1,
+      "requests_recorded": 1,
+      "events_dropped": 1,
+      "last_seen": "2026-11-27T10:15:00Z",
+      "reported_at": "2026-11-27T10:15:00Z"
+    }
+  ]
 }
 ```
 
@@ -654,7 +715,10 @@ X-Vdr-Content-Sha256: …
           null
         ],
         "cut": true
-      }
+      },
+      "req_type": "example",
+      "req_encoding": "example",
+      "answer_type": "example"
     }
   ]
 }
@@ -763,7 +827,10 @@ X-Vdr-Content-Sha256: …
       }
     ],
     "cut": true
-  }
+  },
+  "req_type": "example",
+  "req_encoding": "example",
+  "answer_type": "example"
 }
 ```
 
@@ -1122,6 +1189,8 @@ X-Vdr-Content-Sha256: …
 ```
 {
   "catalog_version": "example",
+  "catalog_refreshed_at": "2026-11-27T10:15:00Z",
+  "catalog_rule": "example",
   "enforcement": "example",
   "items": [
     {
@@ -1202,6 +1271,8 @@ Content-Type: application/json
 ```
 {
   "catalog_version": "example",
+  "catalog_refreshed_at": "2026-11-27T10:15:00Z",
+  "catalog_rule": "example",
   "enforcement": "example",
   "items": [
     {
@@ -1747,6 +1818,14 @@ Errors: see [errors and limits](api-errors.md).
 | `seen_at` | time or null | The last call of the gateway to the platform. |
 | `created_at` | time |  |
 
+<a id="obj-AIGatewayClientList"></a>
+
+### AIGatewayClientList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [AIGatewayClient](#obj-AIGatewayClient) |  |
+
 <a id="obj-AIGatewayCA"></a>
 
 ### AIGatewayCA
@@ -1813,7 +1892,10 @@ Errors: see [errors and limits](api-errors.md).
 | `matches` | array of [AIMatch](#obj-AIMatch) | GetAIEvent only: each value acted on, without the value. Empty for gateways older than 1.5.0. |
 | `matches_cut` | boolean | true: more than 200 values; the first 200 are listed. |
 | `detail_recorded` | boolean | false: the gateway was older than 1.5.0, so matches and timing were not recorded for this event. |
-| `answer` | [AIAnswer](#obj-AIAnswer) or null | What the gateway found in the AI site's answer. null: the answer was not read (gateway older than 1.6.0, answers off, or not text). |
+| `answer` | [AIAnswer](#obj-AIAnswer) or null | What the gateway found in the AI site's answer. null: the answer was not read (gateway older than 1.6.0, answers off, a telemetry path, or a type the gateway does not read). |
+| `req_type` | string | The request's media type, e.g. application/json, application/connect+proto. Empty: no type, or a gateway older than 1.11.0. |
+| `req_encoding` | string | The request's Content-Encoding (gzip, deflate, br, zstd), decoded before it was read. Empty: not encoded. |
+| `answer_type` | string | The answer's media type. Empty: no answer type, or a gateway older than 1.11.0. |
 
 <a id="obj-AIClientLabelList"></a>
 
@@ -1865,7 +1947,9 @@ Errors: see [errors and limits](api-errors.md).
 
 | Field | Type | Description |
 |---|---|---|
-| `catalog_version` | string | The catalogue changes with platform releases. |
+| `catalog_version` | string | The catalogue's version: the date of its last change (a second change the same day adds .2). The platform refreshes the catalogue each day at 03:00 UTC. |
+| `catalog_refreshed_at` | time or null | The time of the last daily refresh. null: not refreshed yet. |
+| `catalog_rule` | string | When a provider enters your inspected list. |
 | `enforcement` | string |  |
 | `items` | array of [AIDestination](#obj-AIDestination) |  |
 | `custom` | array of string | Your inspected host names that are not in the catalogue. |
@@ -1935,6 +2019,24 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `items` | array of [AIModelServer](#obj-AIModelServer) |  |
+
+<a id="obj-AIGatewayClient"></a>
+
+### AIGatewayClient
+
+| Field | Type | Description |
+|---|---|---|
+| `client` | string | The client's address. |
+| `started_at` | time | The gateway program's start: the counts are since then. |
+| `connects_inspected` | integer | Connections to AI sites, opened and read. |
+| `connects_tunnelled` | integer | Connections to other sites, passed unread. |
+| `connects_refused` | integer | Connections refused by the AI policy. |
+| `plain_http` | integer | Requests without CONNECT (plain HTTP). |
+| `requests_seen` | integer | HTTP requests read in inspected connections (every method). |
+| `requests_recorded` | integer | Events made: POST, PUT and PATCH, refusals and WebSockets. GET, HEAD and OPTIONS make no event. |
+| `events_dropped` | integer | Events lost because the gateway's queue was full. |
+| `last_seen` | time or null | The client's last connection or request. |
+| `reported_at` | time | The gateway's last report (every minute). |
 
 <a id="obj-AIPattern"></a>
 

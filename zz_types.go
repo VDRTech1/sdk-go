@@ -124,10 +124,14 @@ type AIDestination struct {
 }
 
 type AIDestinations struct {
-	// The catalogue changes with platform releases.
-	CatalogVersion string          `json:"catalog_version"`
-	Enforcement    string          `json:"enforcement"`
-	Items          []AIDestination `json:"items"`
+	// The catalogue's version: the date of its last change (a second change the same day adds .2). The platform refreshes the catalogue each day at 03:00 UTC.
+	CatalogVersion string `json:"catalog_version"`
+	// The time of the last daily refresh. null: not refreshed yet.
+	CatalogRefreshedAt *time.Time `json:"catalog_refreshed_at"`
+	// When a provider enters your inspected list.
+	CatalogRule string          `json:"catalog_rule"`
+	Enforcement string          `json:"enforcement"`
+	Items       []AIDestination `json:"items"`
 	// Your inspected host names that are not in the catalogue.
 	Custom []string `json:"custom"`
 	// Providers seen in the last 30 days (through a gateway or as a bypass) that you neither inspect nor block.
@@ -171,8 +175,14 @@ type AIEvent struct {
 	MatchesCut bool `json:"matches_cut,omitempty"`
 	// false: the gateway was older than 1.5.0, so matches and timing were not recorded for this event.
 	DetailRecorded bool `json:"detail_recorded"`
-	// What the gateway found in the AI site's answer. null: the answer was not read (gateway older than 1.6.0, answers off, or not text).
+	// What the gateway found in the AI site's answer. null: the answer was not read (gateway older than 1.6.0, answers off, a telemetry path, or a type the gateway does not read).
 	Answer *AIAnswer `json:"answer"`
+	// The request's media type, e.g. application/json, application/connect+proto. Empty: no type, or a gateway older than 1.11.0.
+	ReqType string `json:"req_type"`
+	// The request's Content-Encoding (gzip, deflate, br, zstd), decoded before it was read. Empty: not encoded.
+	ReqEncoding string `json:"req_encoding"`
+	// The answer's media type. Empty: no answer type, or a gateway older than 1.11.0.
+	AnswerType string `json:"answer_type"`
 }
 
 type AIEventInput struct {
@@ -293,6 +303,35 @@ type AIGateway struct {
 type AIGatewayCA struct {
 	// The organisation's CA certificate. Put it in the devices' trusted root store.
 	PEM string `json:"pem"`
+}
+
+type AIGatewayClient struct {
+	// The client's address.
+	Client string `json:"client"`
+	// The gateway program's start: the counts are since then.
+	StartedAt time.Time `json:"started_at"`
+	// Connections to AI sites, opened and read.
+	ConnectsInspected int64 `json:"connects_inspected"`
+	// Connections to other sites, passed unread.
+	ConnectsTunnelled int64 `json:"connects_tunnelled"`
+	// Connections refused by the AI policy.
+	ConnectsRefused int64 `json:"connects_refused"`
+	// Requests without CONNECT (plain HTTP).
+	PlainHTTP int64 `json:"plain_http"`
+	// HTTP requests read in inspected connections (every method).
+	RequestsSeen int64 `json:"requests_seen"`
+	// Events made: POST, PUT and PATCH, refusals and WebSockets. GET, HEAD and OPTIONS make no event.
+	RequestsRecorded int64 `json:"requests_recorded"`
+	// Events lost because the gateway's queue was full.
+	EventsDropped int64 `json:"events_dropped"`
+	// The client's last connection or request.
+	LastSeen *time.Time `json:"last_seen"`
+	// The gateway's last report (every minute).
+	ReportedAt time.Time `json:"reported_at"`
+}
+
+type AIGatewayClientList struct {
+	Items []AIGatewayClient `json:"items"`
 }
 
 type AIGatewayList struct {
