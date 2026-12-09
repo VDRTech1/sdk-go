@@ -20,7 +20,7 @@ Keep `DIR` private (mode 700). Delete the access key after the run.
 
 | check | how to run | what it proves |
 |---|---|---|
-| End to end | `OPENSSL=... VDR_CLI=... ./e2e.sh DIR` | CA (dual/v1), ML-DSA and ECDSA issue, scope refusal, OpenSSL chain checks, OCSP over HTTP, AIA, renewal, revocation, CRL checks, scope change, disable, audit chain (offline check in Python). |
+| End to end | `OPENSSL=... VDR_CLI=... E2E_DOMAIN=test.<your registered domain> E2E_OTHER=<another registered domain> ./e2e.sh DIR` | CA (dual/v1), ML-DSA and ECDSA issue, scope refusal, OpenSSL chain checks, OCSP over HTTP, AIA, renewal, revocation, CRL checks, scope change, disable, audit chain (offline check in Python). |
 | EST | `./est.sh DIR <ca>` with `DIR/curl.cfg` (`user = "<username>:<password>"`) and `DIR/bad.cfg` (a wrong password) | cacerts, simpleenroll (ECDSA and ML-DSA), simplereenroll, refusals, EST over plain HTTP refused. Make the credential with `vdr pki create-est-enrollment-credential --id <ca> --purpose client`. |
 | ACME | `EAB_KEY=<hmac_key> go run ./acmetest <directory> <kid> <name> <txt hook>` | Account with a binding key, http-01 refusal, scope refusal, dns-01 checked by your CA server, ML-DSA certificate, ARI window, revocation. The TXT hook is a program: `hook set NAME VALUE` and `hook delete NAME`, in a DNS zone that your CA server resolves. Make the key with `vdr pki create-acme-binding-key --id <ca>`. |
 | SCEP | `SCEP_CHALLENGE=<challenge> go run ./sceptest <scep url>` | GetCACaps, GetCACert, PKCSReq with an RSA key, wrong challenge refused, RenewalReq, a stranger's renewal refused. The CA needs the profile dual/v2 or classical/v2 and the purpose client. |

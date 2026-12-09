@@ -139,6 +139,12 @@ X-Vdr-Content-Sha256: …
 ```
 {
   "status": "running",
+  "registered_domains": [
+    "203.0.113.0/24"
+  ],
+  "address_ranges": [
+    "203.0.113.0/24"
+  ],
   "region": "fr1",
   "version": "1.9.1",
   "error": "",
@@ -257,7 +263,7 @@ POST https://api.vdrtech.ai/v1/pki/cas
 | `name` | body | string | yes | 2 to 60 characters, unique in the organisation. |
 | `profile` | body | string | yes | dual/v1, pq/v1 or classical/v1. |
 | `purposes` | body | array of string | yes | One or more of server, client, smime, codesign: one intermediate for each, under each root. |
-| `scope` | body | PKIScope | no | What the CA may issue to. Empty: nothing with a name. |
+| `scope` | body | PKIScope | no | What the CA may issue to. Domains and mail domains must be under your registered domains (GetPKIServer). With no domains and no mail domains, the CA gets every registered domain. |
 
 ### Examples
 
@@ -2067,6 +2073,8 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `status` | string | none (no CA server), new, building, kms, ready, failed. |
+| `registered_domains` | array of string | Your organisation's registered domains (verified Office domains, verified sign-in domains, active public DNS zones). A CA's domains and mail domains must be these or names under them; a CA made with none gets them all. |
+| `address_ranges` | array of string | Your organisation's subnets, to use as IP scope. |
 | `region` | string |  |
 | `version` | string |  |
 | `error` | string |  |

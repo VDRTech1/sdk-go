@@ -899,7 +899,7 @@ type CreatePKICAInput struct {
 	Profile string `json:"profile" req:"1"`
 	// One or more of server, client, smime, codesign: one intermediate for each, under each root.
 	Purposes []string `json:"purposes" req:"1"`
-	// What the CA may issue to. Empty: nothing with a name.
+	// What the CA may issue to. Domains and mail domains must be under your registered domains (GetPKIServer). With no domains and no mail domains, the CA gets every registered domain.
 	Scope PKIScope `json:"scope"`
 }
 
@@ -1748,10 +1748,14 @@ type PKIScope struct {
 
 type PKIServer struct {
 	// none (no CA server), new, building, kms, ready, failed.
-	Status  string `json:"status"`
-	Region  string `json:"region"`
-	Version string `json:"version"`
-	Error   string `json:"error,omitempty"`
+	Status string `json:"status"`
+	// Your organisation's registered domains (verified Office domains, verified sign-in domains, active public DNS zones). A CA's domains and mail domains must be these or names under them; a CA made with none gets them all.
+	RegisteredDomains []string `json:"registered_domains"`
+	// Your organisation's subnets, to use as IP scope.
+	AddressRanges []string `json:"address_ranges"`
+	Region        string   `json:"region"`
+	Version       string   `json:"version"`
+	Error         string   `json:"error,omitempty"`
 	// The last good check of the CA server.
 	SeenAt *time.Time `json:"seen_at"`
 }
