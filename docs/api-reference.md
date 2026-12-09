@@ -39,7 +39,10 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`GetAIGatewayCA`](api-aigateway.md#GetAIGatewayCA) | `GET /v1/aigateway/gateways/{id}/ca` | The gateway's CA certificate. |
 | [`GetAISettings`](api-aigateway.md#GetAISettings) | `GET /v1/aigateway/settings` | The organisation's gateway settings. |
 | [`UpdateAISettings`](api-aigateway.md#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
-| [`ListAIEvents`](api-aigateway.md#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
+| [`ListAIEvents`](api-aigateway.md#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. All the filters given apply together; next_cursor gets the next page. |
+| [`GetAIEventFacets`](api-aigateway.md#GetAIEventFacets) | `GET /v1/aigateway/event-facets` | The values of each filter dimension, with how many events have each one, for the events the same filters let through (commas and exclude_ filters as in ListAIEvents; limit and cursor do not apply). |
+| [`GetAIEventHistogram`](api-aigateway.md#GetAIEventHistogram) | `GET /v1/aigateway/event-histogram` | The events the filters let through, counted by decision in equal time slots over the filter's window (the same filters as ListAIEvents; limit and cursor do not apply). |
+| [`GetAIEventGroups`](api-aigateway.md#GetAIEventGroups) | `GET /v1/aigateway/event-groups` | The events the filters let through, counted by decision for each value of one dimension (by), the largest first (the same filters as ListAIEvents). |
 | [`GetAIEvent`](api-aigateway.md#GetAIEvent) | `GET /v1/aigateway/events/{id}` | One event with each value acted on (type, action, token, where) and its timing. Values are never recorded. |
 | [`ListAIClientLabels`](api-aigateway.md#ListAIClientLabels) | `GET /v1/aigateway/client-labels` | Your labels for client addresses. |
 | [`SetAIClientLabel`](api-aigateway.md#SetAIClientLabel) | `PUT /v1/aigateway/client-labels` | Label a client address. Events that arrive later carry the label, unless the address is a Zero Trust Access device or a cloud resource (the platform names those). |
@@ -200,6 +203,44 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`DeletePersonRule`](api-iam.md#DeletePersonRule) | `DELETE /v1/iam/person-rules/{id}` | Delete a sign-in rule for people. |
 | [`CreateAccessKey`](api-iam.md#CreateAccessKey) | `POST /v1/iam/tokens/{id}/access-keys` | Add an access key to a token (at most two). |
 | [`DeleteAccessKey`](api-iam.md#DeleteAccessKey) | `DELETE /v1/iam/tokens/{id}/access-keys/{key}` | Delete an access key. |
+
+<a id="svc-pki"></a>
+
+## PKI
+
+[PKI API](api-pki.md)
+
+| Operation | Request | Description |
+|---|---|---|
+| [`ListPKIProfiles`](api-pki.md#ListPKIProfiles) | `GET /v1/pki/profiles` | The CA profiles: algorithms, maximum lifetimes and renewal windows. |
+| [`GetPKIServer`](api-pki.md#GetPKIServer) | `GET /v1/pki/server` | The state of the organisation's CA server. |
+| [`ListCertificateAuthorities`](api-pki.md#ListCertificateAuthorities) | `GET /v1/pki/cas` | The CAs. |
+| [`CreateCertificateAuthority`](api-pki.md#CreateCertificateAuthority) | `POST /v1/pki/cas` | Make a CA: a root for each chain of the profile and an intermediate for each purpose. The keys are made on the CA server and never leave it in plain form. pki.admin. |
+| [`GetCertificateAuthority`](api-pki.md#GetCertificateAuthority) | `GET /v1/pki/cas/{id}` | One CA with its root and intermediate certificates. |
+| [`UpdateCertificateAuthorityScope`](api-pki.md#UpdateCertificateAuthorityScope) | `PUT /v1/pki/cas/{id}/scope` | Replace what the CA may issue to. It takes effect at once. pki.admin. |
+| [`DisableCertificateAuthority`](api-pki.md#DisableCertificateAuthority) | `POST /v1/pki/cas/{id}/disable` | Stop issuing from the CA. Its certificates stay valid and its CRLs stay published. pki.admin. |
+| [`EnableCertificateAuthority`](api-pki.md#EnableCertificateAuthority) | `POST /v1/pki/cas/{id}/enable` | Issue from the CA again. pki.admin. |
+| [`IssuePKICertificate`](api-pki.md#IssuePKICertificate) | `POST /v1/pki/cas/{id}/certificates` | Issue a certificate from a CSR. Its names must be in the CA's scope. pki.issuer. |
+| [`GetPKIRevocationList`](api-pki.md#GetPKIRevocationList) | `GET /v1/pki/cas/{id}/crl` | The current CRL of one intermediate (made again when older than an hour or after a revocation). |
+| [`ListPKICertificates`](api-pki.md#ListPKICertificates) | `GET /v1/pki/certificates` | The certificates, the newest first. Filters apply together. |
+| [`GetPKICertificate`](api-pki.md#GetPKICertificate) | `GET /v1/pki/certificates/{id}` | One certificate with its PEM and chain. |
+| [`RenewPKICertificate`](api-pki.md#RenewPKICertificate) | `POST /v1/pki/certificates/{id}/renew` | Issue the successor of a certificate from a new CSR with the same names, on the same chain and purpose. pki.issuer. |
+| [`RevokePKICertificate`](api-pki.md#RevokePKICertificate) | `POST /v1/pki/certificates/{id}/revoke` | Revoke a certificate. Its CRL is made again at once. pki.issuer. |
+| [`ListACMEBindingKeys`](api-pki.md#ListACMEBindingKeys) | `GET /v1/pki/cas/{id}/acme-keys` | The ACME binding keys of a CA. |
+| [`CreateACMEBindingKey`](api-pki.md#CreateACMEBindingKey) | `POST /v1/pki/cas/{id}/acme-keys` | Make an ACME external account binding key for a CA. An ACME client registers with it and then gets server certificates for names in the CA's scope, after a challenge that the CA server checks inside your network. pki.issuer. |
+| [`DeleteACMEBindingKey`](api-pki.md#DeleteACMEBindingKey) | `DELETE /v1/pki/acme-keys/{kid}` | Delete a binding key. The ACME accounts made with it stop at once. pki.issuer. |
+| [`ListESTEnrollmentCredentials`](api-pki.md#ListESTEnrollmentCredentials) | `GET /v1/pki/cas/{id}/est-credentials` | The EST enrollment credentials of a CA. |
+| [`CreateESTEnrollmentCredential`](api-pki.md#CreateESTEnrollmentCredential) | `POST /v1/pki/cas/{id}/est-credentials` | Make an EST (RFC 7030) enrollment credential for devices: HTTP Basic on https://pki.vdrtech.ai/.well-known/est/&lt;ca&gt;/simpleenroll. Names in the CSR must be in the CA's scope; a re-enroll must name exactly the names of a valid certificate. pki.issuer. |
+| [`DeleteESTEnrollmentCredential`](api-pki.md#DeleteESTEnrollmentCredential) | `DELETE /v1/pki/est-credentials/{username}` | Delete an enrollment credential. It stops at once. pki.issuer. |
+| [`ListSCEPChallenges`](api-pki.md#ListSCEPChallenges) | `GET /v1/pki/cas/{id}/scep-challenges` | The SCEP challenge passwords of a CA. |
+| [`CreateSCEPChallenge`](api-pki.md#CreateSCEPChallenge) | `POST /v1/pki/cas/{id}/scep-challenges` | Make a static SCEP (RFC 8894) challenge for an MDM profile. The first one turns SCEP on: the CA server makes an RSA key for SCEP only (the RA). SCEP issues client certificates on the classical chain to RSA device keys (SCEP encrypts the reply to the device key). pki.issuer. |
+| [`DeleteSCEPChallenge`](api-pki.md#DeleteSCEPChallenge) | `DELETE /v1/pki/scep-challenges/{challenge_id}` | Delete a challenge. It stops at once; renewals signed by a valid certificate go on. pki.issuer. |
+| [`ListPKIBindServices`](api-pki.md#ListPKIBindServices) | `GET /v1/pki/bind-services` | The services that can take certificates from your PKI through a binding, and which are available now. |
+| [`ListPKIBindings`](api-pki.md#ListPKIBindings) | `GET /v1/pki/bindings` | The service bindings. |
+| [`GetPKIBinding`](api-pki.md#GetPKIBinding) | `GET /v1/pki/bindings/{id}` | One binding with its newest certificates and when they are due. |
+| [`CreatePKIBinding`](api-pki.md#CreatePKIBinding) | `POST /v1/pki/bindings` | Bind a service to a CA: its names, purpose and chains. The service gets its certificates with the binding token (no challenge), renews them before they are due and reloads them without a restart (vdr-pki-bind). pki.admin. |
+| [`DeletePKIBinding`](api-pki.md#DeletePKIBinding) | `DELETE /v1/pki/bindings/{id}` | Delete a binding: its token stops at once. With revoke, its valid certificates are revoked too. pki.admin. |
+| [`ListPKIAudit`](api-pki.md#ListPKIAudit) | `GET /v1/pki/audit` | The hash-chained audit log: every CA, scope, issue, renewal and revocation, with the actor and the role. The oldest first. |
 
 <a id="svc-public"></a>
 

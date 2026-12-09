@@ -18,7 +18,10 @@ Gateways that replace personal data in prompts to AI sites, their settings and e
 | [`GetAIGatewayCA`](#GetAIGatewayCA) | `GET /v1/aigateway/gateways/{id}/ca` | The gateway's CA certificate. |
 | [`GetAISettings`](#GetAISettings) | `GET /v1/aigateway/settings` | The organisation's gateway settings. |
 | [`UpdateAISettings`](#UpdateAISettings) | `PATCH /v1/aigateway/settings` | Change the settings (fields left out stay). The gateways take the change within a minute. |
-| [`ListAIEvents`](#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. |
+| [`ListAIEvents`](#ListAIEvents) | `GET /v1/aigateway/events` | The newest events of the gateways. All the filters given apply together; next_cursor gets the next page. |
+| [`GetAIEventFacets`](#GetAIEventFacets) | `GET /v1/aigateway/event-facets` | The values of each filter dimension, with how many events have each one, for the events the same filters let through (commas and exclude_ filters as in ListAIEvents; limit and cursor do not apply). |
+| [`GetAIEventHistogram`](#GetAIEventHistogram) | `GET /v1/aigateway/event-histogram` | The events the filters let through, counted by decision in equal time slots over the filter's window (the same filters as ListAIEvents; limit and cursor do not apply). |
+| [`GetAIEventGroups`](#GetAIEventGroups) | `GET /v1/aigateway/event-groups` | The events the filters let through, counted by decision for each value of one dimension (by), the largest first (the same filters as ListAIEvents). |
 | [`GetAIEvent`](#GetAIEvent) | `GET /v1/aigateway/events/{id}` | One event with each value acted on (type, action, token, where) and its timing. Values are never recorded. |
 | [`ListAIClientLabels`](#ListAIClientLabels) | `GET /v1/aigateway/client-labels` | Your labels for client addresses. |
 | [`SetAIClientLabel`](#SetAIClientLabel) | `PUT /v1/aigateway/client-labels` | Label a client address. Events that arrive later carry the label, unless the address is a Zero Trust Access device or a cloud resource (the platform names those). |
@@ -621,7 +624,7 @@ Errors: see [errors and limits](api-errors.md).
 
 ## ListAIEvents
 
-The newest events of the gateways.
+The newest events of the gateways. All the filters given apply together; next_cursor gets the next page.
 
 ### Request
 
@@ -632,14 +635,38 @@ GET https://api.vdrtech.ai/v1/aigateway/events
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `limit` | query | integer | no | 1 to 1,000; default 200. The newest first. |
-| `host` | query | string | no | Only this AI site. |
-| `kind` | query | string | no | Only events that found this type (CARD, EMAIL…). |
-| `category` | query | string | no | Only events that found a type of this category. |
+| `cursor` | query | string | no | next_cursor of the previous page: the events older than that page. |
+| `q` | query | string | no | The filter as text, as the console's query bar writes it: name:value for each filter, a minus to exclude, commas for several values, double quotes around a value with spaces. For example: site:api.openai.com decision:refused -type:EMAIL time:24h. It adds to the other parameters. |
+| `sort` | query | string | no | The column to sort on: time (default), host, client, device, person, decision, tokenised, status, req_type or path. Sorts other than time page with next_cursor too, up to 10,000 events. |
+| `order` | query | string | no | asc or desc. Default: desc for time and tokenised, asc for the others. |
+| `by` | query | string | no | GetAIEventGroups only: the dimension to group on: host, client, person, device, decision, kind, category, req_type, req_encoding, answer_type or path. |
+| `host` | query | string | no | Only these AI sites: one name, or several separated by commas. |
+| `exclude_host` | query | string | no | Not these AI sites (commas). |
+| `client` | query | string | no | Only these device addresses (commas). |
+| `exclude_client` | query | string | no | Not these device addresses (commas). |
+| `person` | query | string | no | Only clients whose person contains one of these texts (commas, any case). |
+| `exclude_person` | query | string | no | Not clients whose person contains one of these texts (commas, any case). |
+| `device` | query | string | no | Only clients whose name contains one of these texts (commas, any case). |
+| `exclude_device` | query | string | no | Not clients whose name contains one of these texts (commas, any case). |
+| `kind` | query | string | no | Only events that found one of these types (commas): CARD, EMAIL… |
+| `exclude_kind` | query | string | no | Not events that found one of these types (commas). |
+| `category` | query | string | no | Only events that found a type of one of these categories (commas). |
+| `exclude_category` | query | string | no | Not events that found a type of one of these categories (commas). |
+| `decision` | query | string | no | Only these decisions (commas): tokenised, passed, blocked. |
+| `exclude_decision` | query | string | no | Not these decisions (commas). |
+| `path` | query | string | no | Only requests whose path starts with this text (for example /v1/chat). |
 | `day` | query | string | no | Only this day, YYYY-MM-DD (UTC). |
-| `since` | query | string | no | Only the last 1d, 7d or 14d. |
-| `decision` | query | string | no | tokenised, passed or blocked. |
-| `client` | query | string | no | Only this device's address. |
+| `since` | query | string | no | Only the last 1h, 24h, 1d, 7d, 14d or 30d. |
+| `from` | query | string | no | Only events at or after this time: RFC 3339, YYYY-MM-DDTHH:MM (UTC) or YYYY-MM-DD. |
+| `to` | query | string | no | Only events before this time, in the same forms as from. |
+| `found` | query | string | no | found: the request or the answer had a value of a detected type; clean: neither had one. |
 | `with_data` | query | boolean | no | true: only events that replaced values. |
+| `req_type` | query | string | no | Only these request body types (commas), for example application/json. Gateway 1.11.0 and later. |
+| `exclude_req_type` | query | string | no | Not these request body types (commas). Gateway 1.11.0 and later. |
+| `req_encoding` | query | string | no | Only these request content encodings (commas), for example gzip. Gateway 1.11.0 and later. |
+| `exclude_req_encoding` | query | string | no | Not these request content encodings (commas). Gateway 1.11.0 and later. |
+| `answer_type` | query | string | no | Only these answer body types (commas), for example text/event-stream. Gateway 1.11.0 and later. |
+| `exclude_answer_type` | query | string | no | Not these answer body types (commas). Gateway 1.11.0 and later. |
 
 ### Examples
 
@@ -719,6 +746,321 @@ X-Vdr-Content-Sha256: …
       "req_type": "example",
       "req_encoding": "example",
       "answer_type": "example"
+    }
+  ],
+  "next_cursor": "example"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAIEventFacets"></a>
+
+## GetAIEventFacets
+
+The values of each filter dimension, with how many events have each one, for the events the same filters let through (commas and exclude_ filters as in ListAIEvents; limit and cursor do not apply).
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/event-facets
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `limit` | query | integer | no | 1 to 1,000; default 200. The newest first. |
+| `cursor` | query | string | no | next_cursor of the previous page: the events older than that page. |
+| `q` | query | string | no | The filter as text, as the console's query bar writes it: name:value for each filter, a minus to exclude, commas for several values, double quotes around a value with spaces. For example: site:api.openai.com decision:refused -type:EMAIL time:24h. It adds to the other parameters. |
+| `sort` | query | string | no | The column to sort on: time (default), host, client, device, person, decision, tokenised, status, req_type or path. Sorts other than time page with next_cursor too, up to 10,000 events. |
+| `order` | query | string | no | asc or desc. Default: desc for time and tokenised, asc for the others. |
+| `by` | query | string | no | GetAIEventGroups only: the dimension to group on: host, client, person, device, decision, kind, category, req_type, req_encoding, answer_type or path. |
+| `host` | query | string | no | Only these AI sites: one name, or several separated by commas. |
+| `exclude_host` | query | string | no | Not these AI sites (commas). |
+| `client` | query | string | no | Only these device addresses (commas). |
+| `exclude_client` | query | string | no | Not these device addresses (commas). |
+| `person` | query | string | no | Only clients whose person contains one of these texts (commas, any case). |
+| `exclude_person` | query | string | no | Not clients whose person contains one of these texts (commas, any case). |
+| `device` | query | string | no | Only clients whose name contains one of these texts (commas, any case). |
+| `exclude_device` | query | string | no | Not clients whose name contains one of these texts (commas, any case). |
+| `kind` | query | string | no | Only events that found one of these types (commas): CARD, EMAIL… |
+| `exclude_kind` | query | string | no | Not events that found one of these types (commas). |
+| `category` | query | string | no | Only events that found a type of one of these categories (commas). |
+| `exclude_category` | query | string | no | Not events that found a type of one of these categories (commas). |
+| `decision` | query | string | no | Only these decisions (commas): tokenised, passed, blocked. |
+| `exclude_decision` | query | string | no | Not these decisions (commas). |
+| `path` | query | string | no | Only requests whose path starts with this text (for example /v1/chat). |
+| `day` | query | string | no | Only this day, YYYY-MM-DD (UTC). |
+| `since` | query | string | no | Only the last 1h, 24h, 1d, 7d, 14d or 30d. |
+| `from` | query | string | no | Only events at or after this time: RFC 3339, YYYY-MM-DDTHH:MM (UTC) or YYYY-MM-DD. |
+| `to` | query | string | no | Only events before this time, in the same forms as from. |
+| `found` | query | string | no | found: the request or the answer had a value of a detected type; clean: neither had one. |
+| `with_data` | query | boolean | no | true: only events that replaced values. |
+| `req_type` | query | string | no | Only these request body types (commas), for example application/json. Gateway 1.11.0 and later. |
+| `exclude_req_type` | query | string | no | Not these request body types (commas). Gateway 1.11.0 and later. |
+| `req_encoding` | query | string | no | Only these request content encodings (commas), for example gzip. Gateway 1.11.0 and later. |
+| `exclude_req_encoding` | query | string | no | Not these request content encodings (commas). Gateway 1.11.0 and later. |
+| `answer_type` | query | string | no | Only these answer body types (commas), for example text/event-stream. Gateway 1.11.0 and later. |
+| `exclude_answer_type` | query | string | no | Not these answer body types (commas). Gateway 1.11.0 and later. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-event-facets
+
+// Go SDK
+out, err := c.AIGateway.GetAIEventFacets(ctx, &vdr.ListAIEventsInput{})
+```
+
+```
+GET /v1/aigateway/event-facets HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIEventFacets](#obj-AIEventFacets) object:
+
+```
+{
+  "host": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "client": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "person": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "device": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "kind": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "category": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "decision": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "req_type": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "req_encoding": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ],
+  "answer_type": [
+    {
+      "value": "example",
+      "count": 1
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAIEventHistogram"></a>
+
+## GetAIEventHistogram
+
+The events the filters let through, counted by decision in equal time slots over the filter's window (the same filters as ListAIEvents; limit and cursor do not apply).
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/event-histogram
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `limit` | query | integer | no | 1 to 1,000; default 200. The newest first. |
+| `cursor` | query | string | no | next_cursor of the previous page: the events older than that page. |
+| `q` | query | string | no | The filter as text, as the console's query bar writes it: name:value for each filter, a minus to exclude, commas for several values, double quotes around a value with spaces. For example: site:api.openai.com decision:refused -type:EMAIL time:24h. It adds to the other parameters. |
+| `sort` | query | string | no | The column to sort on: time (default), host, client, device, person, decision, tokenised, status, req_type or path. Sorts other than time page with next_cursor too, up to 10,000 events. |
+| `order` | query | string | no | asc or desc. Default: desc for time and tokenised, asc for the others. |
+| `by` | query | string | no | GetAIEventGroups only: the dimension to group on: host, client, person, device, decision, kind, category, req_type, req_encoding, answer_type or path. |
+| `host` | query | string | no | Only these AI sites: one name, or several separated by commas. |
+| `exclude_host` | query | string | no | Not these AI sites (commas). |
+| `client` | query | string | no | Only these device addresses (commas). |
+| `exclude_client` | query | string | no | Not these device addresses (commas). |
+| `person` | query | string | no | Only clients whose person contains one of these texts (commas, any case). |
+| `exclude_person` | query | string | no | Not clients whose person contains one of these texts (commas, any case). |
+| `device` | query | string | no | Only clients whose name contains one of these texts (commas, any case). |
+| `exclude_device` | query | string | no | Not clients whose name contains one of these texts (commas, any case). |
+| `kind` | query | string | no | Only events that found one of these types (commas): CARD, EMAIL… |
+| `exclude_kind` | query | string | no | Not events that found one of these types (commas). |
+| `category` | query | string | no | Only events that found a type of one of these categories (commas). |
+| `exclude_category` | query | string | no | Not events that found a type of one of these categories (commas). |
+| `decision` | query | string | no | Only these decisions (commas): tokenised, passed, blocked. |
+| `exclude_decision` | query | string | no | Not these decisions (commas). |
+| `path` | query | string | no | Only requests whose path starts with this text (for example /v1/chat). |
+| `day` | query | string | no | Only this day, YYYY-MM-DD (UTC). |
+| `since` | query | string | no | Only the last 1h, 24h, 1d, 7d, 14d or 30d. |
+| `from` | query | string | no | Only events at or after this time: RFC 3339, YYYY-MM-DDTHH:MM (UTC) or YYYY-MM-DD. |
+| `to` | query | string | no | Only events before this time, in the same forms as from. |
+| `found` | query | string | no | found: the request or the answer had a value of a detected type; clean: neither had one. |
+| `with_data` | query | boolean | no | true: only events that replaced values. |
+| `req_type` | query | string | no | Only these request body types (commas), for example application/json. Gateway 1.11.0 and later. |
+| `exclude_req_type` | query | string | no | Not these request body types (commas). Gateway 1.11.0 and later. |
+| `req_encoding` | query | string | no | Only these request content encodings (commas), for example gzip. Gateway 1.11.0 and later. |
+| `exclude_req_encoding` | query | string | no | Not these request content encodings (commas). Gateway 1.11.0 and later. |
+| `answer_type` | query | string | no | Only these answer body types (commas), for example text/event-stream. Gateway 1.11.0 and later. |
+| `exclude_answer_type` | query | string | no | Not these answer body types (commas). Gateway 1.11.0 and later. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-event-histogram
+
+// Go SDK
+out, err := c.AIGateway.GetAIEventHistogram(ctx, &vdr.ListAIEventsInput{})
+```
+
+```
+GET /v1/aigateway/event-histogram HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIEventHistogram](#obj-AIEventHistogram) object:
+
+```
+{
+  "from": "2026-11-27T10:15:00Z",
+  "to": "2026-11-27T10:15:00Z",
+  "bucket_seconds": 1,
+  "buckets": [
+    {
+      "start": "2026-11-27T10:15:00Z",
+      "passed": 1,
+      "tokenised": 1,
+      "blocked": 12,
+      "other": 1
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetAIEventGroups"></a>
+
+## GetAIEventGroups
+
+The events the filters let through, counted by decision for each value of one dimension (by), the largest first (the same filters as ListAIEvents).
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/aigateway/event-groups
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `limit` | query | integer | no | 1 to 1,000; default 200. The newest first. |
+| `cursor` | query | string | no | next_cursor of the previous page: the events older than that page. |
+| `q` | query | string | no | The filter as text, as the console's query bar writes it: name:value for each filter, a minus to exclude, commas for several values, double quotes around a value with spaces. For example: site:api.openai.com decision:refused -type:EMAIL time:24h. It adds to the other parameters. |
+| `sort` | query | string | no | The column to sort on: time (default), host, client, device, person, decision, tokenised, status, req_type or path. Sorts other than time page with next_cursor too, up to 10,000 events. |
+| `order` | query | string | no | asc or desc. Default: desc for time and tokenised, asc for the others. |
+| `by` | query | string | no | GetAIEventGroups only: the dimension to group on: host, client, person, device, decision, kind, category, req_type, req_encoding, answer_type or path. |
+| `host` | query | string | no | Only these AI sites: one name, or several separated by commas. |
+| `exclude_host` | query | string | no | Not these AI sites (commas). |
+| `client` | query | string | no | Only these device addresses (commas). |
+| `exclude_client` | query | string | no | Not these device addresses (commas). |
+| `person` | query | string | no | Only clients whose person contains one of these texts (commas, any case). |
+| `exclude_person` | query | string | no | Not clients whose person contains one of these texts (commas, any case). |
+| `device` | query | string | no | Only clients whose name contains one of these texts (commas, any case). |
+| `exclude_device` | query | string | no | Not clients whose name contains one of these texts (commas, any case). |
+| `kind` | query | string | no | Only events that found one of these types (commas): CARD, EMAIL… |
+| `exclude_kind` | query | string | no | Not events that found one of these types (commas). |
+| `category` | query | string | no | Only events that found a type of one of these categories (commas). |
+| `exclude_category` | query | string | no | Not events that found a type of one of these categories (commas). |
+| `decision` | query | string | no | Only these decisions (commas): tokenised, passed, blocked. |
+| `exclude_decision` | query | string | no | Not these decisions (commas). |
+| `path` | query | string | no | Only requests whose path starts with this text (for example /v1/chat). |
+| `day` | query | string | no | Only this day, YYYY-MM-DD (UTC). |
+| `since` | query | string | no | Only the last 1h, 24h, 1d, 7d, 14d or 30d. |
+| `from` | query | string | no | Only events at or after this time: RFC 3339, YYYY-MM-DDTHH:MM (UTC) or YYYY-MM-DD. |
+| `to` | query | string | no | Only events before this time, in the same forms as from. |
+| `found` | query | string | no | found: the request or the answer had a value of a detected type; clean: neither had one. |
+| `with_data` | query | boolean | no | true: only events that replaced values. |
+| `req_type` | query | string | no | Only these request body types (commas), for example application/json. Gateway 1.11.0 and later. |
+| `exclude_req_type` | query | string | no | Not these request body types (commas). Gateway 1.11.0 and later. |
+| `req_encoding` | query | string | no | Only these request content encodings (commas), for example gzip. Gateway 1.11.0 and later. |
+| `exclude_req_encoding` | query | string | no | Not these request content encodings (commas). Gateway 1.11.0 and later. |
+| `answer_type` | query | string | no | Only these answer body types (commas), for example text/event-stream. Gateway 1.11.0 and later. |
+| `exclude_answer_type` | query | string | no | Not these answer body types (commas). Gateway 1.11.0 and later. |
+
+### Examples
+
+```
+# Command line
+vdr aigateway get-ai-event-groups
+
+// Go SDK
+out, err := c.AIGateway.GetAIEventGroups(ctx, &vdr.ListAIEventsInput{})
+```
+
+```
+GET /v1/aigateway/event-groups HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, an [AIEventGroups](#obj-AIEventGroups) object:
+
+```
+{
+  "by": "example",
+  "items": [
+    {
+      "value": "example",
+      "total": 1,
+      "passed": 1,
+      "tokenised": 1,
+      "blocked": 12,
+      "other": 1
     }
   ]
 }
@@ -1864,6 +2206,44 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `items` | array of [AIEvent](#obj-AIEvent) |  |
+| `next_cursor` | string | Present when there may be older events: send it as cursor for the next page. |
+
+<a id="obj-AIEventFacets"></a>
+
+### AIEventFacets
+
+| Field | Type | Description |
+|---|---|---|
+| `host` | array of [AIFacet](#obj-AIFacet) |  |
+| `client` | array of [AIFacet](#obj-AIFacet) |  |
+| `person` | array of [AIFacet](#obj-AIFacet) |  |
+| `device` | array of [AIFacet](#obj-AIFacet) |  |
+| `kind` | array of [AIFacet](#obj-AIFacet) |  |
+| `category` | array of [AIFacet](#obj-AIFacet) |  |
+| `decision` | array of [AIFacet](#obj-AIFacet) |  |
+| `req_type` | array of [AIFacet](#obj-AIFacet) |  |
+| `req_encoding` | array of [AIFacet](#obj-AIFacet) |  |
+| `answer_type` | array of [AIFacet](#obj-AIFacet) |  |
+
+<a id="obj-AIEventHistogram"></a>
+
+### AIEventHistogram
+
+| Field | Type | Description |
+|---|---|---|
+| `from` | time | Start of the first slot. |
+| `to` | time | End of the window. |
+| `bucket_seconds` | integer | The length of a slot: 1 minute to 7 days, at most 90 slots. |
+| `buckets` | array of [AIHistBucket](#obj-AIHistBucket) | Every slot of the window, the empty ones too. None when no event matches and the filter has no time. |
+
+<a id="obj-AIEventGroups"></a>
+
+### AIEventGroups
+
+| Field | Type | Description |
+|---|---|---|
+| `by` | string |  |
+| `items` | array of [AIEventGroup](#obj-AIEventGroup) |  |
 
 <a id="obj-AIEvent"></a>
 
@@ -2080,6 +2460,40 @@ Errors: see [errors and limits](api-errors.md).
 | `host` | string | An AI site; it also covers its subdomains. Required. |
 | `field` | string | A field path as events show it; * stands for one key or index, e.g. personalizations[*].to[*].email. Required. |
 | `kind` | string | A type, e.g. EMAIL, or a pattern of yours. Types of the secrets category are refused. |
+
+<a id="obj-AIFacet"></a>
+
+### AIFacet
+
+| Field | Type | Description |
+|---|---|---|
+| `value` | string |  |
+| `count` | integer |  |
+
+<a id="obj-AIHistBucket"></a>
+
+### AIHistBucket
+
+| Field | Type | Description |
+|---|---|---|
+| `start` | time |  |
+| `passed` | integer |  |
+| `tokenised` | integer |  |
+| `blocked` | integer |  |
+| `other` | integer | Other decisions, for example bypass (AI use outside the gateway). |
+
+<a id="obj-AIEventGroup"></a>
+
+### AIEventGroup
+
+| Field | Type | Description |
+|---|---|---|
+| `value` | string | Empty: events with no value in this dimension. |
+| `total` | integer |  |
+| `passed` | integer |  |
+| `tokenised` | integer |  |
+| `blocked` | integer |  |
+| `other` | integer |  |
 
 <a id="obj-AIMatch"></a>
 

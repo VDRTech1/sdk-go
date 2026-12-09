@@ -6,6 +6,36 @@ import "time"
 
 var _ = time.Time{}
 
+type ACMEBindingKey struct {
+	KID  string `json:"kid"`
+	CAID string `json:"ca_id"`
+	Note string `json:"note"`
+	// The ACME directory of the CA.
+	Directory string `json:"directory"`
+	// ACME accounts made with this key.
+	Accounts  int        `json:"accounts"`
+	CreatedBy string     `json:"created_by"`
+	CreatedAt time.Time  `json:"created_at"`
+	LastUsed  *time.Time `json:"last_used"`
+}
+
+type ACMEBindingKeyInput struct {
+	KID string `json:"-" path:"kid" req:"1"`
+}
+
+type ACMEBindingKeyList struct {
+	Items []ACMEBindingKey `json:"items"`
+}
+
+type ACMEBindingKeySecret struct {
+	// The key identifier for the ACME client (certbot --eab-kid).
+	KID string `json:"kid"`
+	// base64url. Shown only now: keep it in your secret store (certbot --eab-hmac-key).
+	HMACKey string `json:"hmac_key"`
+	// The ACME directory (certbot --server).
+	Directory string `json:"directory"`
+}
+
 type AIAnswer struct {
 	// default (secrets redacted, the rest logged), log or redact.
 	Mode string `json:"mode"`
@@ -185,6 +215,45 @@ type AIEvent struct {
 	AnswerType string `json:"answer_type"`
 }
 
+type AIEventFacets struct {
+	Host        []AIFacet `json:"host"`
+	Client      []AIFacet `json:"client"`
+	Person      []AIFacet `json:"person"`
+	Device      []AIFacet `json:"device"`
+	Kind        []AIFacet `json:"kind"`
+	Category    []AIFacet `json:"category"`
+	Decision    []AIFacet `json:"decision"`
+	ReqType     []AIFacet `json:"req_type"`
+	ReqEncoding []AIFacet `json:"req_encoding"`
+	AnswerType  []AIFacet `json:"answer_type"`
+}
+
+type AIEventGroup struct {
+	// Empty: events with no value in this dimension.
+	Value     string `json:"value"`
+	Total     int    `json:"total"`
+	Passed    int    `json:"passed"`
+	Tokenised int    `json:"tokenised"`
+	Blocked   int    `json:"blocked"`
+	Other     int    `json:"other"`
+}
+
+type AIEventGroups struct {
+	By    string         `json:"by"`
+	Items []AIEventGroup `json:"items"`
+}
+
+type AIEventHistogram struct {
+	// Start of the first slot.
+	From time.Time `json:"from"`
+	// End of the window.
+	To time.Time `json:"to"`
+	// The length of a slot: 1 minute to 7 days, at most 90 slots.
+	BucketSeconds int `json:"bucket_seconds"`
+	// Every slot of the window, the empty ones too. None when no event matches and the filter has no time.
+	Buckets []AIHistBucket `json:"buckets"`
+}
+
 type AIEventInput struct {
 	// The event's number.
 	ID int64 `json:"-" path:"id" req:"1"`
@@ -192,6 +261,8 @@ type AIEventInput struct {
 
 type AIEventList struct {
 	Items []AIEvent `json:"items"`
+	// Present when there may be older events: send it as cursor for the next page.
+	NextCursor string `json:"next_cursor,omitempty"`
 }
 
 type AIEventStats struct {
@@ -246,6 +317,11 @@ type AIExclusion struct {
 	Field string `json:"field"`
 	// A type, e.g. EMAIL, or a pattern of yours. Types of the secrets category are refused.
 	Kind string `json:"kind"`
+}
+
+type AIFacet struct {
+	Value string `json:"value"`
+	Count int    `json:"count"`
 }
 
 type AIFramework struct {
@@ -336,6 +412,15 @@ type AIGatewayClientList struct {
 
 type AIGatewayList struct {
 	Items []AIGateway `json:"items"`
+}
+
+type AIHistBucket struct {
+	Start     time.Time `json:"start"`
+	Passed    int       `json:"passed"`
+	Tokenised int       `json:"tokenised"`
+	Blocked   int       `json:"blocked"`
+	// Other decisions, for example bypass (AI use outside the gateway).
+	Other int `json:"other"`
 }
 
 type AIInventory struct {
@@ -654,6 +739,13 @@ type ContainerPlanList struct {
 	Items []ContainerPlan `json:"items"`
 }
 
+type CreateACMEBindingKeyInput struct {
+	// The CA ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// What the key is for, up to 200 characters.
+	Note string `json:"note"`
+}
+
 type CreateAIGatewayInput struct {
 	// 2 to 60 characters, unique in the organisation.
 	Name string `json:"name" req:"1"`
@@ -729,6 +821,15 @@ type CreateDeviceInput struct {
 	PublicKey string `json:"public_key"`
 }
 
+type CreateESTEnrollmentCredentialInput struct {
+	// The CA ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// server or client. The CA must have this purpose.
+	Purpose string `json:"purpose" req:"1"`
+	// What the credential is for, up to 200 characters.
+	Note string `json:"note"`
+}
+
 type CreateEnvironmentInput struct {
 	Name string `json:"name" req:"1"`
 	// A plan's key from ListContainerPlans.
@@ -774,6 +875,34 @@ type CreateInstanceInput struct {
 	DiskGB int `json:"disk_gb"`
 }
 
+type CreatePKIBindingInput struct {
+	// custom:<name> (your own service), or a key of ListPKIBindServices. One binding for each service.
+	Service string `json:"service" req:"1"`
+	CAID    string `json:"ca_id" req:"1"`
+	// server or client.
+	Purpose string `json:"purpose" req:"1"`
+	CN      string `json:"cn"`
+	// In the CA's scope.
+	DNS []string `json:"dns"`
+	// In the CA's scope.
+	IPs []string `json:"ips"`
+	// In the CA's scope.
+	URIs []string `json:"uris"`
+	// pq, classical; empty: every chain of the CA's profile.
+	Chains []string `json:"chains"`
+}
+
+type CreatePKICAInput struct {
+	// 2 to 60 characters, unique in the organisation.
+	Name string `json:"name" req:"1"`
+	// dual/v1, pq/v1 or classical/v1.
+	Profile string `json:"profile" req:"1"`
+	// One or more of server, client, smime, codesign: one intermediate for each, under each root.
+	Purposes []string `json:"purposes" req:"1"`
+	// What the CA may issue to. Empty: nothing with a name.
+	Scope PKIScope `json:"scope"`
+}
+
 type CreatePersonRuleInput struct {
 	// 2 to 60 characters, unique in the organisation.
 	Name string `json:"name" req:"1"`
@@ -812,6 +941,13 @@ type CreateRegistryLoginInput struct {
 	Name string `json:"name" req:"1"`
 	// true: may push; false: pull only.
 	Push bool `json:"push"`
+}
+
+type CreateSCEPChallengeInput struct {
+	// The CA ID. It needs the profile dual/v2 or classical/v2 and the purpose client.
+	ID string `json:"-" path:"id" req:"1"`
+	// What the challenge is for, up to 200 characters.
+	Note string `json:"note"`
 }
 
 type CreateSubscriptionInput struct {
@@ -1015,6 +1151,12 @@ type DeleteImageTagInput struct {
 	Tag        string `json:"tag" req:"1"`
 }
 
+type DeletePKIBindingInput struct {
+	ID string `json:"-" path:"id" req:"1"`
+	// Also revoke the binding's valid certificates (cessationOfOperation).
+	Revoke bool `json:"-" query:"revoke"`
+}
+
 type Device struct {
 	ID     int64  `json:"id"`
 	UserID int64  `json:"user_id"`
@@ -1039,6 +1181,35 @@ type DeviceWithConfig struct {
 	Config string `json:"config"`
 }
 
+type ESTEnrollmentCredential struct {
+	Username string `json:"username"`
+	CAID     string `json:"ca_id"`
+	// server or client: what this credential enrols.
+	Purpose string `json:"purpose"`
+	// The EST base: <url>/cacerts, /simpleenroll, /simplereenroll.
+	URL       string     `json:"url"`
+	Note      string     `json:"note"`
+	CreatedBy string     `json:"created_by"`
+	CreatedAt time.Time  `json:"created_at"`
+	LastUsed  *time.Time `json:"last_used"`
+}
+
+type ESTEnrollmentCredentialInput struct {
+	Username string `json:"-" path:"username" req:"1"`
+}
+
+type ESTEnrollmentCredentialList struct {
+	Items []ESTEnrollmentCredential `json:"items"`
+}
+
+type ESTEnrollmentCredentialSecret struct {
+	Username string `json:"username"`
+	// Shown only now: keep it in your secret store. HTTP Basic on the EST requests.
+	Password string `json:"password"`
+	URL      string `json:"url"`
+	Purpose  string `json:"purpose"`
+}
+
 type Environment struct {
 	// cth-…
 	ID             string `json:"id"`
@@ -1060,6 +1231,15 @@ type Environment struct {
 
 type EnvironmentList struct {
 	Items []Environment `json:"items"`
+}
+
+type GetPKICRLInput struct {
+	// The CA ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// pq or classical.
+	Chain string `json:"-" query:"chain" req:"1"`
+	// server, client, smime or codesign.
+	Purpose string `json:"-" query:"purpose" req:"1"`
 }
 
 type GetUsageInput struct {
@@ -1192,25 +1372,86 @@ type InviteUserInput struct {
 	Role string `json:"role"`
 }
 
+type IssuePKICertificateInput struct {
+	// The CA ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// A PEM certificate request. Its key must be the leaf algorithm of a chain of the CA's profile (ML-DSA-65 or ECDSA P-256).
+	CSR string `json:"csr" req:"1"`
+	// server, client, smime or codesign.
+	Purpose string `json:"purpose" req:"1"`
+	// pq or classical; empty: the chain that matches the CSR's key.
+	Chain string `json:"chain"`
+	// The lifetime; 0 is the longest the purpose allows.
+	Days int `json:"days"`
+}
+
 type ListAIEventsInput struct {
 	// 1 to 1,000; default 200. The newest first.
 	Limit int `json:"-" query:"limit"`
-	// Only this AI site.
+	// next_cursor of the previous page: the events older than that page.
+	Cursor string `json:"-" query:"cursor"`
+	// The filter as text, as the console's query bar writes it: name:value for each filter, a minus to exclude, commas for several values, double quotes around a value with spaces. For example: site:api.openai.com decision:refused -type:EMAIL time:24h. It adds to the other parameters.
+	Q string `json:"-" query:"q"`
+	// The column to sort on: time (default), host, client, device, person, decision, tokenised, status, req_type or path. Sorts other than time page with next_cursor too, up to 10,000 events.
+	Sort string `json:"-" query:"sort"`
+	// asc or desc. Default: desc for time and tokenised, asc for the others.
+	Order string `json:"-" query:"order"`
+	// GetAIEventGroups only: the dimension to group on: host, client, person, device, decision, kind, category, req_type, req_encoding, answer_type or path.
+	By string `json:"-" query:"by"`
+	// Only these AI sites: one name, or several separated by commas.
 	Host string `json:"-" query:"host"`
-	// Only events that found this type (CARD, EMAIL…).
+	// Not these AI sites (commas).
+	ExcludeHost string `json:"-" query:"exclude_host"`
+	// Only these device addresses (commas).
+	Client string `json:"-" query:"client"`
+	// Not these device addresses (commas).
+	ExcludeClient string `json:"-" query:"exclude_client"`
+	// Only clients whose person contains one of these texts (commas, any case).
+	Person string `json:"-" query:"person"`
+	// Not clients whose person contains one of these texts (commas, any case).
+	ExcludePerson string `json:"-" query:"exclude_person"`
+	// Only clients whose name contains one of these texts (commas, any case).
+	Device string `json:"-" query:"device"`
+	// Not clients whose name contains one of these texts (commas, any case).
+	ExcludeDevice string `json:"-" query:"exclude_device"`
+	// Only events that found one of these types (commas): CARD, EMAIL…
 	Kind string `json:"-" query:"kind"`
-	// Only events that found a type of this category.
+	// Not events that found one of these types (commas).
+	ExcludeKind string `json:"-" query:"exclude_kind"`
+	// Only events that found a type of one of these categories (commas).
 	Category string `json:"-" query:"category"`
+	// Not events that found a type of one of these categories (commas).
+	ExcludeCategory string `json:"-" query:"exclude_category"`
+	// Only these decisions (commas): tokenised, passed, blocked.
+	Decision string `json:"-" query:"decision"`
+	// Not these decisions (commas).
+	ExcludeDecision string `json:"-" query:"exclude_decision"`
+	// Only requests whose path starts with this text (for example /v1/chat).
+	Path string `json:"-" query:"path"`
 	// Only this day, YYYY-MM-DD (UTC).
 	Day string `json:"-" query:"day"`
-	// Only the last 1d, 7d or 14d.
+	// Only the last 1h, 24h, 1d, 7d, 14d or 30d.
 	Since string `json:"-" query:"since"`
-	// tokenised, passed or blocked.
-	Decision string `json:"-" query:"decision"`
-	// Only this device's address.
-	Client string `json:"-" query:"client"`
+	// Only events at or after this time: RFC 3339, YYYY-MM-DDTHH:MM (UTC) or YYYY-MM-DD.
+	From string `json:"-" query:"from"`
+	// Only events before this time, in the same forms as from.
+	To string `json:"-" query:"to"`
+	// found: the request or the answer had a value of a detected type; clean: neither had one.
+	Found string `json:"-" query:"found"`
 	// true: only events that replaced values.
 	WithData bool `json:"-" query:"with_data"`
+	// Only these request body types (commas), for example application/json. Gateway 1.11.0 and later.
+	ReqType string `json:"-" query:"req_type"`
+	// Not these request body types (commas). Gateway 1.11.0 and later.
+	ExcludeReqType string `json:"-" query:"exclude_req_type"`
+	// Only these request content encodings (commas), for example gzip. Gateway 1.11.0 and later.
+	ReqEncoding string `json:"-" query:"req_encoding"`
+	// Not these request content encodings (commas). Gateway 1.11.0 and later.
+	ExcludeReqEncoding string `json:"-" query:"exclude_req_encoding"`
+	// Only these answer body types (commas), for example text/event-stream. Gateway 1.11.0 and later.
+	AnswerType string `json:"-" query:"answer_type"`
+	// Not these answer body types (commas). Gateway 1.11.0 and later.
+	ExcludeAnswerType string `json:"-" query:"exclude_answer_type"`
 }
 
 type ListAppsInput struct {
@@ -1235,6 +1476,28 @@ type ListImagesInput struct {
 type ListInstancesInput struct {
 	// 0: every subscription the caller can see.
 	Subscription int64 `json:"-" query:"subscription"`
+}
+
+type ListPKIAuditInput struct {
+	// Only records after this sequence number.
+	AfterSeq int64 `json:"-" query:"after_seq"`
+	// 1 to 5,000; default 1,000. The oldest first.
+	Limit int `json:"-" query:"limit"`
+}
+
+type ListPKICertificatesInput struct {
+	// Only this CA.
+	CAID string `json:"-" query:"ca_id"`
+	// valid, revoked or expired.
+	Status string `json:"-" query:"status"`
+	// Only valid certificates that expire within this many days.
+	ExpiringDays int `json:"-" query:"expiring_days"`
+	// Only valid certificates past their renew_after time.
+	Due bool `json:"-" query:"due"`
+	// 1 to 1,000; default 200. The newest first.
+	Limit int `json:"-" query:"limit"`
+	// next_after of the previous page.
+	After string `json:"-" query:"after"`
 }
 
 type ListResourcesInput struct {
@@ -1278,6 +1541,219 @@ type NewToken struct {
 
 type NumIDInput struct {
 	ID int64 `json:"-" path:"id" req:"1"`
+}
+
+type PKIAudit struct {
+	Items []PKIAuditRecord `json:"items"`
+	// The hash before the first item (64 zeros at the start of the log).
+	Prev string `json:"prev"`
+	// The platform checked the hashes of these items.
+	ChainOK bool `json:"chain_ok"`
+}
+
+type PKIAuditRecord struct {
+	Seq    int64     `json:"seq"`
+	Time   time.Time `json:"time"`
+	Actor  string    `json:"actor"`
+	Role   string    `json:"role"`
+	Action string    `json:"action"`
+	Object string    `json:"object"`
+	Hash   string    `json:"hash"`
+	// The exact record as hashed: hash = SHA-256(previous hash bytes || this line with "hash":""). Save the lines as JSON Lines to check them offline.
+	Line string `json:"line"`
+}
+
+type PKIBindNames struct {
+	CN   string   `json:"cn"`
+	DNS  []string `json:"dns"`
+	IPs  []string `json:"ips"`
+	URIs []string `json:"uris"`
+}
+
+type PKIBindService struct {
+	// The service in CreatePKIBinding.
+	Key  string `json:"key"`
+	Name string `json:"name"`
+	// false: the VDR service takes bindings after its own change, when the owner chooses it.
+	Available bool `json:"available"`
+}
+
+type PKIBindServiceList struct {
+	Items []PKIBindService `json:"items"`
+}
+
+type PKIBinding struct {
+	// bnd-…
+	ID      string `json:"id"`
+	Service string `json:"service"`
+	CAID    string `json:"ca_id"`
+	Purpose string `json:"purpose"`
+	// The service's certificates name exactly these.
+	Names PKIBindNames `json:"names"`
+	// One certificate for each: pq (ML-DSA), classical (ECDSA). Serve both; the client's handshake picks one.
+	Chains []string `json:"chains"`
+	// Where the bound service calls with its token: /state, /bundle, /issue.
+	Endpoint string `json:"endpoint"`
+	// The newest valid certificate of each chain.
+	Certificates []PKIBindingCert `json:"certificates"`
+	CreatedBy    string           `json:"created_by"`
+	CreatedAt    time.Time        `json:"created_at"`
+	// The last call of the bound service.
+	SeenAt   *time.Time `json:"seen_at"`
+	SeenFrom string     `json:"seen_from"`
+}
+
+type PKIBindingCert struct {
+	ID         string    `json:"id"`
+	Chain      string    `json:"chain"`
+	Serial     string    `json:"serial"`
+	NotAfter   time.Time `json:"not_after"`
+	RenewAfter time.Time `json:"renew_after"`
+}
+
+type PKIBindingList struct {
+	Items []PKIBinding `json:"items"`
+}
+
+type PKIBindingSecret struct {
+	PKIBinding PKIBinding `json:"-"`
+	// The binding token for the service (vdr-pki-bind --token-file). Shown only now: keep it in your secret store.
+	Token string `json:"token"`
+}
+
+type PKICA struct {
+	// pkica-…
+	ID      string `json:"id"`
+	Name    string `json:"name"`
+	Profile string `json:"profile"`
+	// server, client, smime, codesign.
+	Purposes []string `json:"purposes"`
+	// Checked at each issue; a change takes effect at once.
+	Scope PKIScope `json:"scope"`
+	// active or disabled (issues nothing).
+	Status string `json:"status"`
+	// Each certificate names its CRL under this address.
+	CRLBase string `json:"crl_base"`
+	// The SCEP URL (a dual/v2 or classical/v2 CA with the purpose client).
+	SCEP string `json:"scep,omitempty"`
+	// The EST base (RFC 7030). Devices need an enrollment credential: CreateESTEnrollmentCredential.
+	EST string `json:"est"`
+	// The ACME directory (a CA with the purpose server). Clients need a binding key: CreateACMEBindingKey.
+	ACMEDirectory string      `json:"acme_directory,omitempty"`
+	Roots         []PKICACert `json:"roots"`
+	Intermediates []PKICACert `json:"intermediates"`
+	CreatedBy     string      `json:"created_by"`
+	CreatedAt     time.Time   `json:"created_at"`
+}
+
+type PKICACert struct {
+	Chain string `json:"chain"`
+	// Empty for a root.
+	Purpose   string `json:"purpose,omitempty"`
+	Algorithm string `json:"algorithm"`
+	// Hexadecimal.
+	Serial   string    `json:"serial"`
+	NotAfter time.Time `json:"not_after"`
+	PEM      string    `json:"pem"`
+}
+
+type PKICAList struct {
+	Items []PKICA `json:"items"`
+}
+
+type PKICRL struct {
+	CAID       string    `json:"ca_id"`
+	Chain      string    `json:"chain"`
+	Purpose    string    `json:"purpose"`
+	Number     int64     `json:"number"`
+	ThisUpdate time.Time `json:"this_update"`
+	// Where relying parties fetch it (the certificates name it).
+	URL string `json:"url"`
+	PEM string `json:"pem"`
+}
+
+type PKICertificate struct {
+	// crt-<serial>
+	ID   string `json:"id"`
+	CAID string `json:"ca_id"`
+	// Hexadecimal.
+	Serial    string    `json:"serial"`
+	Chain     string    `json:"chain"`
+	Purpose   string    `json:"purpose"`
+	Algorithm string    `json:"algorithm"`
+	Subject   string    `json:"subject"`
+	DNS       []string  `json:"dns"`
+	IPs       []string  `json:"ips"`
+	Emails    []string  `json:"emails"`
+	URIs      []string  `json:"uris"`
+	NotBefore time.Time `json:"not_before"`
+	NotAfter  time.Time `json:"not_after"`
+	// From this time the certificate is due for renewal.
+	RenewAfter time.Time `json:"renew_after"`
+	// valid, revoked or expired.
+	Status    string     `json:"status"`
+	RevokedAt *time.Time `json:"revoked_at"`
+	Reason    string     `json:"reason,omitempty"`
+	// The certificate this one renews.
+	Replaces  string    `json:"replaces,omitempty"`
+	CreatedBy string    `json:"created_by"`
+	CreatedAt time.Time `json:"created_at"`
+	CertPEM   string    `json:"cert_pem,omitempty"`
+	// The certificate and its intermediate. Add the root to the clients' trust store.
+	ChainPEM string `json:"chain_pem,omitempty"`
+}
+
+type PKICertificateList struct {
+	Items []PKICertificate `json:"items"`
+	// Give it as after to get the next page.
+	NextAfter string `json:"next_after,omitempty"`
+}
+
+type PKIChain struct {
+	// pq or classical.
+	Name string `json:"name"`
+	// The root's algorithm.
+	Root         string `json:"root"`
+	Intermediate string `json:"intermediate"`
+	// The algorithm a CSR's key must have on this chain.
+	Leaf string `json:"leaf"`
+}
+
+type PKIProfile struct {
+	// dual/v1, pq/v1 or classical/v1. A profile never changes; a change is a new version.
+	ID               string     `json:"id"`
+	Chains           []PKIChain `json:"chains"`
+	RootDays         int        `json:"root_days"`
+	IntermediateDays int        `json:"intermediate_days"`
+	// The longest lifetime of a certificate for each purpose.
+	MaxDays map[string]int `json:"max_days"`
+	// When a certificate is due for renewal, before it expires.
+	RenewBeforeDays map[string]int `json:"renew_before_days"`
+}
+
+type PKIProfileList struct {
+	Items []PKIProfile `json:"items"`
+}
+
+type PKIScope struct {
+	// Domains: example.com permits example.com and every name below it.
+	DNS []string `json:"dns"`
+	// IP ranges (CIDR).
+	IPs []string `json:"ips"`
+	// Mail domains, for S/MIME.
+	Emails []string `json:"emails"`
+	// URI prefixes for client identities, for example spiffe://example.com/.
+	URIs []string `json:"uris"`
+}
+
+type PKIServer struct {
+	// none (no CA server), new, building, kms, ready, failed.
+	Status  string `json:"status"`
+	Region  string `json:"region"`
+	Version string `json:"version"`
+	Error   string `json:"error,omitempty"`
+	// The last good check of the CA server.
+	SeenAt *time.Time `json:"seen_at"`
 }
 
 type PersonRule struct {
@@ -1431,6 +1907,17 @@ type RenameTagValueInput struct {
 	NewValue string `json:"new_value"`
 }
 
+type RenewPKICertificateInput struct {
+	// The certificate ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// A PEM certificate request with a new key and the same names.
+	CSR string `json:"csr" req:"1"`
+	// 0 is the longest the purpose allows.
+	Days int `json:"days"`
+	// Revoke the old certificate (reason superseded) when the new one is issued.
+	RevokeOld bool `json:"revoke_old"`
+}
+
 type Repository struct {
 	Name string   `json:"name"`
 	Tags []string `json:"tags"`
@@ -1457,6 +1944,43 @@ type Resource struct {
 
 type ResourceList struct {
 	Items []Resource `json:"items"`
+}
+
+type RevokePKICertificateInput struct {
+	// The certificate ID.
+	ID string `json:"-" path:"id" req:"1"`
+	// unspecified (default), keyCompromise, affiliationChanged, superseded, cessationOfOperation or certificateHold is refused.
+	Reason string `json:"reason"`
+}
+
+type SCEPChallenge struct {
+	ID   string `json:"id"`
+	CAID string `json:"ca_id"`
+	// The SCEP server URL for the MDM profile.
+	URL       string     `json:"url"`
+	Note      string     `json:"note"`
+	CreatedBy string     `json:"created_by"`
+	CreatedAt time.Time  `json:"created_at"`
+	LastUsed  *time.Time `json:"last_used"`
+}
+
+type SCEPChallengeInput struct {
+	ChallengeID string `json:"-" path:"challenge_id" req:"1"`
+}
+
+type SCEPChallengeList struct {
+	Items []SCEPChallenge `json:"items"`
+}
+
+type SCEPChallengeSecret struct {
+	ID string `json:"id"`
+	// The static challenge for the MDM profile. Shown only now: keep it in your secret store.
+	Challenge string `json:"challenge"`
+	URL       string `json:"url"`
+	// SHA-1 of the classical root, as MDM profiles ask for it (Intune: the trusted certificate profile).
+	RootThumbprint string `json:"root_thumbprint"`
+	// SHA-256 of the RA certificate.
+	RAFingerprint string `json:"ra_fingerprint"`
 }
 
 type SecuritySummary struct {
@@ -1748,6 +2272,15 @@ type UpdateDNSRecordInput struct {
 	Value    string `json:"value" req:"1"`
 	TTL      int    `json:"ttl"`
 	Priority int    `json:"priority"`
+}
+
+type UpdatePKIScopeInput struct {
+	// The CA ID.
+	ID     string   `json:"-" path:"id" req:"1"`
+	DNS    []string `json:"dns"`
+	IPs    []string `json:"ips"`
+	Emails []string `json:"emails"`
+	URIs   []string `json:"uris"`
 }
 
 type UpdatePersonRuleInput struct {

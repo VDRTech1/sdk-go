@@ -22,6 +22,8 @@ type services struct {
 	Dns *DnsService
 	// Identity and access: Subscriptions, users, groups, roles, API tokens and access keys.
 	IAM *IAMService
+	// PKI: Your own post-quantum PKI: CAs (ML-DSA and ECDSA chains), certificates, revocation, CRLs and the hash-chained audit log.
+	PKI *PKIService
 	// Public Access: Publish servers on your private network to the internet under your own names.
 	Public *PublicService
 	// Resources and tags: Every resource's ID, TRN, subscription and tags.
@@ -39,6 +41,7 @@ func (c *Client) init() {
 	c.Databases = &DatabasesService{c}
 	c.Dns = &DnsService{c}
 	c.IAM = &IAMService{c}
+	c.PKI = &PKIService{c}
 	c.Public = &PublicService{c}
 	c.Resources = &ResourcesService{c}
 	c.Security = &SecurityService{c}
@@ -211,10 +214,37 @@ func (s *AIGatewayService) UpdateAISettings(ctx context.Context, in *UpdateAISet
 	return &out, nil
 }
 
-// ListAIEvents: The newest events of the gateways.
+// ListAIEvents: The newest events of the gateways. All the filters given apply together; next_cursor gets the next page.
 func (s *AIGatewayService) ListAIEvents(ctx context.Context, in *ListAIEventsInput) (*AIEventList, error) {
 	var out AIEventList
 	if err := s.c.call(ctx, "GET", "/v1/aigateway/events", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAIEventFacets: The values of each filter dimension, with how many events have each one, for the events the same filters let through (commas and exclude_ filters as in ListAIEvents; limit and cursor do not apply).
+func (s *AIGatewayService) GetAIEventFacets(ctx context.Context, in *ListAIEventsInput) (*AIEventFacets, error) {
+	var out AIEventFacets
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/event-facets", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAIEventHistogram: The events the filters let through, counted by decision in equal time slots over the filter's window (the same filters as ListAIEvents; limit and cursor do not apply).
+func (s *AIGatewayService) GetAIEventHistogram(ctx context.Context, in *ListAIEventsInput) (*AIEventHistogram, error) {
+	var out AIEventHistogram
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/event-histogram", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetAIEventGroups: The events the filters let through, counted by decision for each value of one dimension (by), the largest first (the same filters as ListAIEvents).
+func (s *AIGatewayService) GetAIEventGroups(ctx context.Context, in *ListAIEventsInput) (*AIEventGroups, error) {
+	var out AIEventGroups
+	if err := s.c.call(ctx, "GET", "/v1/aigateway/event-groups", in, &out); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -1112,6 +1142,254 @@ func (s *IAMService) CreateAccessKey(ctx context.Context, in *IDInput) (*NewAcce
 // DeleteAccessKey: Delete an access key.
 func (s *IAMService) DeleteAccessKey(ctx context.Context, in *AccessKeyInput) error {
 	return s.c.call(ctx, "DELETE", "/v1/iam/tokens/{id}/access-keys/{key}", in, nil)
+}
+
+// PKIService is the pki API. Your own post-quantum PKI: CAs (ML-DSA and ECDSA chains), certificates, revocation, CRLs and the hash-chained audit log.
+type PKIService struct{ c *Client }
+
+// ListPKIProfiles: The CA profiles: algorithms, maximum lifetimes and renewal windows.
+func (s *PKIService) ListPKIProfiles(ctx context.Context) (*PKIProfileList, error) {
+	var out PKIProfileList
+	if err := s.c.call(ctx, "GET", "/v1/pki/profiles", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetPKIServer: The state of the organisation's CA server.
+func (s *PKIService) GetPKIServer(ctx context.Context) (*PKIServer, error) {
+	var out PKIServer
+	if err := s.c.call(ctx, "GET", "/v1/pki/server", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListCertificateAuthorities: The CAs.
+func (s *PKIService) ListCertificateAuthorities(ctx context.Context) (*PKICAList, error) {
+	var out PKICAList
+	if err := s.c.call(ctx, "GET", "/v1/pki/cas", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateCertificateAuthority: Make a CA: a root for each chain of the profile and an intermediate for each purpose. The keys are made on the CA server and never leave it in plain form. pki.admin.
+func (s *PKIService) CreateCertificateAuthority(ctx context.Context, in *CreatePKICAInput) (*PKICA, error) {
+	var out PKICA
+	if err := s.c.call(ctx, "POST", "/v1/pki/cas", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetCertificateAuthority: One CA with its root and intermediate certificates.
+func (s *PKIService) GetCertificateAuthority(ctx context.Context, in *IDInput) (*PKICA, error) {
+	var out PKICA
+	if err := s.c.call(ctx, "GET", "/v1/pki/cas/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// UpdateCertificateAuthorityScope: Replace what the CA may issue to. It takes effect at once. pki.admin.
+func (s *PKIService) UpdateCertificateAuthorityScope(ctx context.Context, in *UpdatePKIScopeInput) (*PKICA, error) {
+	var out PKICA
+	if err := s.c.call(ctx, "PUT", "/v1/pki/cas/{id}/scope", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DisableCertificateAuthority: Stop issuing from the CA. Its certificates stay valid and its CRLs stay published. pki.admin.
+func (s *PKIService) DisableCertificateAuthority(ctx context.Context, in *IDInput) (*PKICA, error) {
+	var out PKICA
+	if err := s.c.call(ctx, "POST", "/v1/pki/cas/{id}/disable", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// EnableCertificateAuthority: Issue from the CA again. pki.admin.
+func (s *PKIService) EnableCertificateAuthority(ctx context.Context, in *IDInput) (*PKICA, error) {
+	var out PKICA
+	if err := s.c.call(ctx, "POST", "/v1/pki/cas/{id}/enable", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// IssuePKICertificate: Issue a certificate from a CSR. Its names must be in the CA's scope. pki.issuer.
+func (s *PKIService) IssuePKICertificate(ctx context.Context, in *IssuePKICertificateInput) (*PKICertificate, error) {
+	var out PKICertificate
+	if err := s.c.call(ctx, "POST", "/v1/pki/cas/{id}/certificates", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetPKIRevocationList: The current CRL of one intermediate (made again when older than an hour or after a revocation).
+func (s *PKIService) GetPKIRevocationList(ctx context.Context, in *GetPKICRLInput) (*PKICRL, error) {
+	var out PKICRL
+	if err := s.c.call(ctx, "GET", "/v1/pki/cas/{id}/crl", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPKICertificates: The certificates, the newest first. Filters apply together.
+func (s *PKIService) ListPKICertificates(ctx context.Context, in *ListPKICertificatesInput) (*PKICertificateList, error) {
+	var out PKICertificateList
+	if err := s.c.call(ctx, "GET", "/v1/pki/certificates", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetPKICertificate: One certificate with its PEM and chain.
+func (s *PKIService) GetPKICertificate(ctx context.Context, in *IDInput) (*PKICertificate, error) {
+	var out PKICertificate
+	if err := s.c.call(ctx, "GET", "/v1/pki/certificates/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RenewPKICertificate: Issue the successor of a certificate from a new CSR with the same names, on the same chain and purpose. pki.issuer.
+func (s *PKIService) RenewPKICertificate(ctx context.Context, in *RenewPKICertificateInput) (*PKICertificate, error) {
+	var out PKICertificate
+	if err := s.c.call(ctx, "POST", "/v1/pki/certificates/{id}/renew", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RevokePKICertificate: Revoke a certificate. Its CRL is made again at once. pki.issuer.
+func (s *PKIService) RevokePKICertificate(ctx context.Context, in *RevokePKICertificateInput) (*PKICertificate, error) {
+	var out PKICertificate
+	if err := s.c.call(ctx, "POST", "/v1/pki/certificates/{id}/revoke", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListACMEBindingKeys: The ACME binding keys of a CA.
+func (s *PKIService) ListACMEBindingKeys(ctx context.Context, in *IDInput) (*ACMEBindingKeyList, error) {
+	var out ACMEBindingKeyList
+	if err := s.c.call(ctx, "GET", "/v1/pki/cas/{id}/acme-keys", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateACMEBindingKey: Make an ACME external account binding key for a CA. An ACME client registers with it and then gets server certificates for names in the CA's scope, after a challenge that the CA server checks inside your network. pki.issuer.
+func (s *PKIService) CreateACMEBindingKey(ctx context.Context, in *CreateACMEBindingKeyInput) (*ACMEBindingKeySecret, error) {
+	var out ACMEBindingKeySecret
+	if err := s.c.call(ctx, "POST", "/v1/pki/cas/{id}/acme-keys", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteACMEBindingKey: Delete a binding key. The ACME accounts made with it stop at once. pki.issuer.
+func (s *PKIService) DeleteACMEBindingKey(ctx context.Context, in *ACMEBindingKeyInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/pki/acme-keys/{kid}", in, nil)
+}
+
+// ListESTEnrollmentCredentials: The EST enrollment credentials of a CA.
+func (s *PKIService) ListESTEnrollmentCredentials(ctx context.Context, in *IDInput) (*ESTEnrollmentCredentialList, error) {
+	var out ESTEnrollmentCredentialList
+	if err := s.c.call(ctx, "GET", "/v1/pki/cas/{id}/est-credentials", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateESTEnrollmentCredential: Make an EST (RFC 7030) enrollment credential for devices: HTTP Basic on https://pki.vdrtech.ai/.well-known/est/<ca>/simpleenroll. Names in the CSR must be in the CA's scope; a re-enroll must name exactly the names of a valid certificate. pki.issuer.
+func (s *PKIService) CreateESTEnrollmentCredential(ctx context.Context, in *CreateESTEnrollmentCredentialInput) (*ESTEnrollmentCredentialSecret, error) {
+	var out ESTEnrollmentCredentialSecret
+	if err := s.c.call(ctx, "POST", "/v1/pki/cas/{id}/est-credentials", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteESTEnrollmentCredential: Delete an enrollment credential. It stops at once. pki.issuer.
+func (s *PKIService) DeleteESTEnrollmentCredential(ctx context.Context, in *ESTEnrollmentCredentialInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/pki/est-credentials/{username}", in, nil)
+}
+
+// ListSCEPChallenges: The SCEP challenge passwords of a CA.
+func (s *PKIService) ListSCEPChallenges(ctx context.Context, in *IDInput) (*SCEPChallengeList, error) {
+	var out SCEPChallengeList
+	if err := s.c.call(ctx, "GET", "/v1/pki/cas/{id}/scep-challenges", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateSCEPChallenge: Make a static SCEP (RFC 8894) challenge for an MDM profile. The first one turns SCEP on: the CA server makes an RSA key for SCEP only (the RA). SCEP issues client certificates on the classical chain to RSA device keys (SCEP encrypts the reply to the device key). pki.issuer.
+func (s *PKIService) CreateSCEPChallenge(ctx context.Context, in *CreateSCEPChallengeInput) (*SCEPChallengeSecret, error) {
+	var out SCEPChallengeSecret
+	if err := s.c.call(ctx, "POST", "/v1/pki/cas/{id}/scep-challenges", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeleteSCEPChallenge: Delete a challenge. It stops at once; renewals signed by a valid certificate go on. pki.issuer.
+func (s *PKIService) DeleteSCEPChallenge(ctx context.Context, in *SCEPChallengeInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/pki/scep-challenges/{challenge_id}", in, nil)
+}
+
+// ListPKIBindServices: The services that can take certificates from your PKI through a binding, and which are available now.
+func (s *PKIService) ListPKIBindServices(ctx context.Context) (*PKIBindServiceList, error) {
+	var out PKIBindServiceList
+	if err := s.c.call(ctx, "GET", "/v1/pki/bind-services", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ListPKIBindings: The service bindings.
+func (s *PKIService) ListPKIBindings(ctx context.Context) (*PKIBindingList, error) {
+	var out PKIBindingList
+	if err := s.c.call(ctx, "GET", "/v1/pki/bindings", nil, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetPKIBinding: One binding with its newest certificates and when they are due.
+func (s *PKIService) GetPKIBinding(ctx context.Context, in *IDInput) (*PKIBinding, error) {
+	var out PKIBinding
+	if err := s.c.call(ctx, "GET", "/v1/pki/bindings/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreatePKIBinding: Bind a service to a CA: its names, purpose and chains. The service gets its certificates with the binding token (no challenge), renews them before they are due and reloads them without a restart (vdr-pki-bind). pki.admin.
+func (s *PKIService) CreatePKIBinding(ctx context.Context, in *CreatePKIBindingInput) (*PKIBindingSecret, error) {
+	var out PKIBindingSecret
+	if err := s.c.call(ctx, "POST", "/v1/pki/bindings", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// DeletePKIBinding: Delete a binding: its token stops at once. With revoke, its valid certificates are revoked too. pki.admin.
+func (s *PKIService) DeletePKIBinding(ctx context.Context, in *DeletePKIBindingInput) error {
+	return s.c.call(ctx, "DELETE", "/v1/pki/bindings/{id}", in, nil)
+}
+
+// ListPKIAudit: The hash-chained audit log: every CA, scope, issue, renewal and revocation, with the actor and the role. The oldest first.
+func (s *PKIService) ListPKIAudit(ctx context.Context, in *ListPKIAuditInput) (*PKIAudit, error) {
+	var out PKIAudit
+	if err := s.c.call(ctx, "GET", "/v1/pki/audit", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // PublicService is the public access API. Publish servers on your private network to the internet under your own names.
