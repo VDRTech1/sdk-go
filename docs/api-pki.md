@@ -12,6 +12,7 @@ Your own post-quantum PKI: CAs (ML-DSA and ECDSA chains), certificates, revocati
 |---|---|---|
 | [`ListPKIProfiles`](#ListPKIProfiles) | `GET /v1/pki/profiles` | The CA profiles: algorithms, maximum lifetimes and renewal windows. |
 | [`GetPKIServer`](#GetPKIServer) | `GET /v1/pki/server` | The state of the organisation's CA server. |
+| [`UpdatePKIServer`](#UpdatePKIServer) | `PATCH /v1/pki/server` | Change the CA server's settings: FIPS 140-3 mode. pki.admin. |
 | [`ListCertificateAuthorities`](#ListCertificateAuthorities) | `GET /v1/pki/cas` | The CAs. |
 | [`CreateCertificateAuthority`](#CreateCertificateAuthority) | `POST /v1/pki/cas` | Make a CA: a root for each chain of the profile and an intermediate for each purpose. The keys are made on the CA server and never leave it in plain form. pki.admin. |
 | [`GetCertificateAuthority`](#GetCertificateAuthority) | `GET /v1/pki/cas/{id}` | One CA with its root and intermediate certificates. |
@@ -145,6 +146,73 @@ X-Vdr-Content-Sha256: …
   "address_ranges": [
     "203.0.113.0/24"
   ],
+  "fips": true,
+  "rng": "example",
+  "rng_mode": "example",
+  "region": "fr1",
+  "version": "1.9.1",
+  "error": "",
+  "seen_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="UpdatePKIServer"></a>
+
+## UpdatePKIServer
+
+Change the CA server's settings: FIPS 140-3 mode. pki.admin.
+
+### Request
+
+```
+PATCH https://api.vdrtech.ai/v1/pki/server
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `fips` | body | boolean or null | no | true: the CA server runs in Go's FIPS 140-3 mode (SP 800-90A DRBG); the change restarts its service and takes about a minute. |
+
+### Examples
+
+```
+# Command line
+vdr pki update-pki-server
+
+// Go SDK
+out, err := c.PKI.UpdatePKIServer(ctx, &vdr.UpdatePKIServerInput{})
+```
+
+```
+PATCH /v1/pki/server HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+Content-Type: application/json
+
+{
+  "fips": true
+}
+```
+
+### Answer
+
+`200 OK`, a [PKIServer](#obj-PKIServer) object:
+
+```
+{
+  "status": "running",
+  "registered_domains": [
+    "203.0.113.0/24"
+  ],
+  "address_ranges": [
+    "203.0.113.0/24"
+  ],
+  "fips": true,
+  "rng": "example",
+  "rng_mode": "example",
   "region": "fr1",
   "version": "1.9.1",
   "error": "",
@@ -214,6 +282,7 @@ X-Vdr-Content-Sha256: …
       },
       "status": "running",
       "crl_base": "example",
+      "key_source": "example",
       "scep": "example",
       "est": "example",
       "acme_directory": "example",
@@ -263,6 +332,7 @@ POST https://api.vdrtech.ai/v1/pki/cas
 | `name` | body | string | yes | 2 to 60 characters, unique in the organisation. |
 | `profile` | body | string | yes | dual/v1, pq/v1 or classical/v1. |
 | `purposes` | body | array of string | yes | One or more of server, client, smime, codesign: one intermediate for each, under each root. |
+| `algorithms` | body | PKIAlgorithms or null | no | Optional: the CA's own root and intermediate algorithms. |
 | `scope` | body | PKIScope | no | What the CA may issue to. Domains and mail domains must be under your registered domains (GetPKIServer). With no domains and no mail domains, the CA gets every registered domain. |
 
 ### Examples
@@ -289,6 +359,12 @@ Content-Type: application/json
   "purposes": [
     "203.0.113.0/24"
   ],
+  "algorithms": {
+    "pq_root": "example",
+    "pq_intermediate": "example",
+    "classical_root": "example",
+    "classical_intermediate": "example"
+  },
   "scope": {
     "dns": [
       "203.0.113.0/24"
@@ -334,6 +410,7 @@ Content-Type: application/json
   },
   "status": "running",
   "crl_base": "example",
+  "key_source": "example",
   "scep": "example",
   "est": "example",
   "acme_directory": "example",
@@ -426,6 +503,7 @@ X-Vdr-Content-Sha256: …
   },
   "status": "running",
   "crl_base": "example",
+  "key_source": "example",
   "scep": "example",
   "est": "example",
   "acme_directory": "example",
@@ -538,6 +616,7 @@ Content-Type: application/json
   },
   "status": "running",
   "crl_base": "example",
+  "key_source": "example",
   "scep": "example",
   "est": "example",
   "acme_directory": "example",
@@ -630,6 +709,7 @@ X-Vdr-Content-Sha256: …
   },
   "status": "running",
   "crl_base": "example",
+  "key_source": "example",
   "scep": "example",
   "est": "example",
   "acme_directory": "example",
@@ -722,6 +802,7 @@ X-Vdr-Content-Sha256: …
   },
   "status": "running",
   "crl_base": "example",
+  "key_source": "example",
   "scep": "example",
   "est": "example",
   "acme_directory": "example",
@@ -2075,6 +2156,9 @@ Errors: see [errors and limits](api-errors.md).
 | `status` | string | none (no CA server), new, building, kms, ready, failed. |
 | `registered_domains` | array of string | Your organisation's registered domains (verified Office domains, verified sign-in domains, active public DNS zones). A CA's domains and mail domains must be these or names under them; a CA made with none gets them all. |
 | `address_ranges` | array of string | Your organisation's subnets, to use as IP scope. |
+| `fips` | boolean | Your choice: the CA server runs in Go's FIPS 140-3 mode (UpdatePKIServer). |
+| `rng` | string | Where the CA server's key material comes from now, as the CA server reports it. |
+| `rng_mode` | string | os (Go crypto/rand: the kernel's getrandom) or fips (Go FIPS 140-3 DRBG); empty when the CA server does not answer. |
 | `region` | string |  |
 | `version` | string |  |
 | `error` | string |  |
@@ -2101,6 +2185,7 @@ Errors: see [errors and limits](api-errors.md).
 | `scope` | [PKIScope](#obj-PKIScope) | Checked at each issue; a change takes effect at once. |
 | `status` | string | active or disabled (issues nothing). |
 | `crl_base` | string | Each certificate names its CRL under this address. |
+| `key_source` | string | Where the CA's keys were made: software:os (software on the CA server, kernel getrandom) or software:fips (Go FIPS 140-3 DRBG). |
 | `scep` | string | The SCEP URL (a dual/v2 or classical/v2 CA with the purpose client). |
 | `est` | string | The EST base (RFC 7030). Devices need an enrollment credential: CreateESTEnrollmentCredential. |
 | `acme_directory` | string | The ACME directory (a CA with the purpose server). Clients need a binding key: CreateACMEBindingKey. |

@@ -1165,6 +1165,15 @@ func (s *PKIService) GetPKIServer(ctx context.Context) (*PKIServer, error) {
 	return &out, nil
 }
 
+// UpdatePKIServer: Change the CA server's settings: FIPS 140-3 mode. pki.admin.
+func (s *PKIService) UpdatePKIServer(ctx context.Context, in *UpdatePKIServerInput) (*PKIServer, error) {
+	var out PKIServer
+	if err := s.c.call(ctx, "PATCH", "/v1/pki/server", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ListCertificateAuthorities: The CAs.
 func (s *PKIService) ListCertificateAuthorities(ctx context.Context) (*PKICAList, error) {
 	var out PKICAList

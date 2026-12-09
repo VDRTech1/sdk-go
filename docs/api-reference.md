@@ -214,6 +214,7 @@ Every operation of the API, made from the same model as the API itself. Read the
 |---|---|---|
 | [`ListPKIProfiles`](api-pki.md#ListPKIProfiles) | `GET /v1/pki/profiles` | The CA profiles: algorithms, maximum lifetimes and renewal windows. |
 | [`GetPKIServer`](api-pki.md#GetPKIServer) | `GET /v1/pki/server` | The state of the organisation's CA server. |
+| [`UpdatePKIServer`](api-pki.md#UpdatePKIServer) | `PATCH /v1/pki/server` | Change the CA server's settings: FIPS 140-3 mode. pki.admin. |
 | [`ListCertificateAuthorities`](api-pki.md#ListCertificateAuthorities) | `GET /v1/pki/cas` | The CAs. |
 | [`CreateCertificateAuthority`](api-pki.md#CreateCertificateAuthority) | `POST /v1/pki/cas` | Make a CA: a root for each chain of the profile and an intermediate for each purpose. The keys are made on the CA server and never leave it in plain form. pki.admin. |
 | [`GetCertificateAuthority`](api-pki.md#GetCertificateAuthority) | `GET /v1/pki/cas/{id}` | One CA with its root and intermediate certificates. |

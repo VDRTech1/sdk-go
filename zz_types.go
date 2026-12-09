@@ -899,6 +899,8 @@ type CreatePKICAInput struct {
 	Profile string `json:"profile" req:"1"`
 	// One or more of server, client, smime, codesign: one intermediate for each, under each root.
 	Purposes []string `json:"purposes" req:"1"`
+	// Optional: the CA's own root and intermediate algorithms.
+	Algorithms *PKIAlgorithms `json:"algorithms"`
 	// What the CA may issue to. Domains and mail domains must be under your registered domains (GetPKIServer). With no domains and no mail domains, the CA gets every registered domain.
 	Scope PKIScope `json:"scope"`
 }
@@ -1543,6 +1545,17 @@ type NumIDInput struct {
 	ID int64 `json:"-" path:"id" req:"1"`
 }
 
+type PKIAlgorithms struct {
+	// ML-DSA-65 or ML-DSA-87.
+	PQRoot string `json:"pq_root"`
+	// ML-DSA-44, ML-DSA-65 or ML-DSA-87.
+	PQIntermediate string `json:"pq_intermediate"`
+	// ECDSA-P256, ECDSA-P384, RSA-3072 or RSA-4096.
+	ClassicalRoot string `json:"classical_root"`
+	// ECDSA-P256, ECDSA-P384, RSA-3072 or RSA-4096.
+	ClassicalIntermediate string `json:"classical_intermediate"`
+}
+
 type PKIAudit struct {
 	Items []PKIAuditRecord `json:"items"`
 	// The hash before the first item (64 zeros at the start of the log).
@@ -1634,6 +1647,8 @@ type PKICA struct {
 	Status string `json:"status"`
 	// Each certificate names its CRL under this address.
 	CRLBase string `json:"crl_base"`
+	// Where the CA's keys were made: software:os (software on the CA server, kernel getrandom) or software:fips (Go FIPS 140-3 DRBG).
+	KeySource string `json:"key_source"`
 	// The SCEP URL (a dual/v2 or classical/v2 CA with the purpose client).
 	SCEP string `json:"scep,omitempty"`
 	// The EST base (RFC 7030). Devices need an enrollment credential: CreateESTEnrollmentCredential.
@@ -1753,9 +1768,15 @@ type PKIServer struct {
 	RegisteredDomains []string `json:"registered_domains"`
 	// Your organisation's subnets, to use as IP scope.
 	AddressRanges []string `json:"address_ranges"`
-	Region        string   `json:"region"`
-	Version       string   `json:"version"`
-	Error         string   `json:"error,omitempty"`
+	// Your choice: the CA server runs in Go's FIPS 140-3 mode (UpdatePKIServer).
+	FIPS bool `json:"fips"`
+	// Where the CA server's key material comes from now, as the CA server reports it.
+	RNG string `json:"rng"`
+	// os (Go crypto/rand: the kernel's getrandom) or fips (Go FIPS 140-3 DRBG); empty when the CA server does not answer.
+	RNGMode string `json:"rng_mode"`
+	Region  string `json:"region"`
+	Version string `json:"version"`
+	Error   string `json:"error,omitempty"`
 	// The last good check of the CA server.
 	SeenAt *time.Time `json:"seen_at"`
 }
@@ -2285,6 +2306,11 @@ type UpdatePKIScopeInput struct {
 	IPs    []string `json:"ips"`
 	Emails []string `json:"emails"`
 	URIs   []string `json:"uris"`
+}
+
+type UpdatePKIServerInput struct {
+	// true: the CA server runs in Go's FIPS 140-3 mode (SP 800-90A DRBG); the change restarts its service and takes about a minute.
+	FIPS *bool `json:"fips"`
 }
 
 type UpdatePersonRuleInput struct {
