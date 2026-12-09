@@ -30,3 +30,14 @@ Keep `DIR` private (mode 700). Delete the access key after the run.
 ## The audit hash rule
 
 For each record: `hash = SHA-256(previous hash bytes || the record line with "hash":"")`. The first record's previous hash is 64 zeros. `seq` grows by one.
+
+## Keys, requests and self-signed certificates on your own machine
+
+`vdr-pki-tool` (in `../cmd/vdr-pki-tool`) makes the key on your machine and never sends it:
+
+    go install vdrtech.ai/sdk-go/pkibind/cmd/vdr-pki-tool@latest
+    vdr-pki-tool csr --alg ML-DSA-65 --cn web.infototal.pt --dns web.infototal.pt --out web
+    vdr-pki-tool self-signed --alg ECDSA-P256 --cn lab.infototal.pt --dns lab.infototal.pt --days 365 --out lab
+    vdr-pki-tool self-signed --alg ML-DSA-87 --cn "Lab Root" --ca --days 3650 --out labroot
+
+Algorithms: ML-DSA-44, ML-DSA-65, ML-DSA-87, ECDSA-P256, ECDSA-P384, RSA-2048, RSA-3072, RSA-4096. It writes `<out>.key` (mode 600) and `<out>.csr` or `<out>.crt`, and it does not overwrite a file. Give a CSR to `vdr pki issue-pki-certificate`, the console's issue form, EST, or `certbot --csr` (ACME).
