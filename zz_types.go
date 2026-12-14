@@ -104,6 +104,8 @@ type AIClientPolicy struct {
 	Subject string `json:"subject"`
 	// The stored reference: the person's, group's or device's number, the resource ID, or the address.
 	SubjectRef string `json:"subject_ref"`
+	// monitor: every type that is on is found and recorded with action log; nothing is replaced, redacted or refused for its content, answers are only read, and the original bytes go to the AI site. It wins over other matching rules for content; provider limits still apply. Empty: the organisation's settings and this rule's choices.
+	Mode string `json:"mode"`
 	// block, tokenise or log; empty: the organisation's setting.
 	Documents string `json:"documents"`
 	// block or log; empty: the organisation's setting.
@@ -187,6 +189,8 @@ type AIEvent struct {
 	Path         string `json:"path"`
 	// tokenised, passed, blocked
 	Decision string `json:"decision"`
+	// true: the client's rule was monitor only, so every find was only recorded and the original bytes went to the AI site (gateway 1.12.0).
+	Monitor bool `json:"monitor"`
 	// Values found, by detector. The text itself is never recorded.
 	Found     map[string]int `json:"found"`
 	Tokenised int            `json:"tokenised"`
@@ -573,6 +577,8 @@ type AISettings struct {
 	Exceptions []string `json:"exceptions"`
 	// Narrow exceptions: a type in a field of requests to one AI site is only counted (action log), never replaced. Secrets are never excluded.
 	Exclusions []AIExclusion `json:"exclusions"`
+	// Types that count only when one of their context words stands within 80 characters of the value, or in its field path (e.g. a JSON key nif). Only types with context_optional true.
+	RequireContext []string `json:"require_context"`
 	// Personal data that the AI site writes in its answer: default (secrets redacted, the rest logged), log, redact or off.
 	AnswerScan string `json:"answer_scan"`
 	// A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log: block (refuse the request, the default), tokenise (Office files: the values are replaced inside the file, which is checked again; a PDF is refused until it can be rebuilt) or log. Text files are replaced like text.
@@ -594,8 +600,10 @@ type AIType struct {
 	On       bool   `json:"on"`
 	// Its own action; empty: the category's.
 	Action string `json:"action,omitempty"`
-	// Counted only when context words stand near the value.
+	// Counted only when context words stand near the value (built in, or chosen in require_context).
 	NeedsContext bool `json:"needs_context"`
+	// The type has context words that you may require (require_context), for example CARD, NIF, NISS, DNI, NIE and CNP.
+	ContextOptional bool `json:"context_optional"`
 }
 
 type AccessGrant struct {
@@ -2050,6 +2058,8 @@ type SetAIClientPolicyInput struct {
 	SubjectKind string `json:"subject_kind" req:"1"`
 	// An email or usr- ID (person), a name or grp- ID (group), a device name, a vm- or cth- resource ID, or an IP address.
 	Subject string `json:"subject" req:"1"`
+	// monitor (monitor only) or empty. With monitor, leave documents, unreadable_files and images empty.
+	Mode string `json:"mode"`
 	// block, tokenise or log; empty: the organisation's setting.
 	Documents string `json:"documents"`
 	// block or log; empty: the organisation's setting.
@@ -2255,6 +2265,8 @@ type UpdateAISettingsInput struct {
 	Exclusions *[]AIExclusion `json:"exclusions"`
 	// default, log, redact or off.
 	AnswerScan *string `json:"answer_scan"`
+	// The whole list of types that count only near their context words. Only types with context_optional true.
+	RequireContext *[]string `json:"require_context"`
 	// block, tokenise or log.
 	Documents *string `json:"documents"`
 	// log or block.

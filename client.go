@@ -29,7 +29,7 @@ import (
 )
 
 // Version is the SDK's version (in the User-Agent).
-const Version = "0.25.1"
+const Version = "0.26.0"
 
 // DefaultEndpoint is the API's address.
 const DefaultEndpoint = "https://api.vdrtech.ai"
