@@ -432,7 +432,8 @@ X-Vdr-Content-Sha256: …
       "category": "example",
       "on": true,
       "action": "example",
-      "needs_context": true
+      "needs_context": true,
+      "context_optional": true
     }
   ],
   "exceptions": [
@@ -444,6 +445,9 @@ X-Vdr-Content-Sha256: …
       "field": "example",
       "kind": "cloud"
     }
+  ],
+  "require_context": [
+    "203.0.113.0/24"
   ],
   "answer_scan": "example",
   "documents": "example",
@@ -482,6 +486,7 @@ PATCH https://api.vdrtech.ai/v1/aigateway/settings
 | `exceptions` | body | array of string or null | no | At most 500. |
 | `exclusions` | body | array of AIExclusion or null | no | The whole list; at most 100. |
 | `answer_scan` | body | string or null | no | default, log, redact or off. |
+| `require_context` | body | array of string or null | no | The whole list of types that count only near their context words. Only types with context_optional true. |
 | `documents` | body | string or null | no | block, tokenise or log. |
 | `unreadable_files` | body | string or null | no | log or block. |
 | `unreadable_hosts` | body | array of string or null | no | At most 200. |
@@ -542,6 +547,9 @@ Content-Type: application/json
     }
   ],
   "answer_scan": "example",
+  "require_context": [
+    "203.0.113.0/24"
+  ],
   "documents": "example",
   "unreadable_files": "example",
   "unreadable_hosts": [
@@ -594,7 +602,8 @@ Content-Type: application/json
       "category": "example",
       "on": true,
       "action": "example",
-      "needs_context": true
+      "needs_context": true,
+      "context_optional": true
     }
   ],
   "exceptions": [
@@ -606,6 +615,9 @@ Content-Type: application/json
       "field": "example",
       "kind": "cloud"
     }
+  ],
+  "require_context": [
+    "203.0.113.0/24"
   ],
   "answer_scan": "example",
   "documents": "example",
@@ -705,7 +717,11 @@ X-Vdr-Content-Sha256: …
       "method": "example",
       "path": "/",
       "decision": "example",
+      "monitor": true,
       "found": {
+        "key": "value"
+      },
+      "hidden": {
         "key": "value"
       },
       "tokenised": 1,
@@ -1119,7 +1135,11 @@ X-Vdr-Content-Sha256: …
   "method": "example",
   "path": "/",
   "decision": "example",
+  "monitor": true,
   "found": {
+    "key": "value"
+  },
+  "hidden": {
     "key": "value"
   },
   "tokenised": 1,
@@ -1365,6 +1385,7 @@ X-Vdr-Content-Sha256: …
       "subject_kind": "example",
       "subject": "ana@example.com",
       "subject_ref": "example",
+      "mode": "terminate",
       "documents": "example",
       "unreadable_files": "example",
       "images": "example",
@@ -1396,6 +1417,7 @@ PUT https://api.vdrtech.ai/v1/aigateway/client-policies
 |---|---|---|---|---|
 | `subject_kind` | body | string | yes | person, group, device, resource or address. |
 | `subject` | body | string | yes | An email or usr- ID (person), a name or grp- ID (group), a device name, a vm- or cth- resource ID, or an IP address. |
+| `mode` | body | string | no | monitor (monitor only) or empty. With monitor, leave documents, unreadable_files and images empty. |
 | `documents` | body | string | no | block, tokenise or log; empty: the organisation's setting. |
 | `unreadable_files` | body | string | no | block or log; empty: the organisation's setting. |
 | `images` | body | string | no | block, tokenise or log; empty: the organisation's setting. |
@@ -1422,6 +1444,7 @@ Content-Type: application/json
 {
   "subject_kind": "example",
   "subject": "ana@example.com",
+  "mode": "terminate",
   "documents": "example",
   "unreadable_files": "example",
   "images": "example",
@@ -1441,6 +1464,7 @@ Content-Type: application/json
   "subject_kind": "example",
   "subject": "ana@example.com",
   "subject_ref": "example",
+  "mode": "terminate",
   "documents": "example",
   "unreadable_files": "example",
   "images": "example",
@@ -1797,6 +1821,7 @@ X-Vdr-Content-Sha256: …
       "subject_kind": "example",
       "subject": "ana@example.com",
       "subject_ref": "example",
+      "mode": "terminate",
       "documents": "example",
       "unreadable_files": "example",
       "images": "example",
@@ -2192,6 +2217,7 @@ Errors: see [errors and limits](api-errors.md).
 | `types` | array of [AIType](#obj-AIType) | Every sensitive information type: on or off, and its own action. |
 | `exceptions` | array of string | Values and domains that are never replaced. |
 | `exclusions` | array of [AIExclusion](#obj-AIExclusion) | Narrow exceptions: a type in a field of requests to one AI site is only counted (action log), never replaced. Secrets are never excluded. |
+| `require_context` | array of string | Types that count only when one of their context words stands within 80 characters of the value, or in its field path (e.g. a JSON key nif). Only types with context_optional true. |
 | `answer_scan` | string | Personal data that the AI site writes in its answer: default (secrets redacted, the rest logged), log, redact or off. |
 | `documents` | string | A document (PDF, DOCX, XLSX, PPTX) that holds a value whose action is not log: block (refuse the request, the default), tokenise (Office files: the values are replaced inside the file, which is checked again; a PDF is refused until it can be rebuilt) or log. Text files are replaced like text. |
 | `unreadable_files` | string | Content that cannot be read (an image, a scan without text, an archive, an encrypted or broken document, a WebSocket, a request over 32 MB): block (refused, the default) or log (passes, counted). Plain HTTP to an AI site is always refused. |
@@ -2262,7 +2288,9 @@ Errors: see [errors and limits](api-errors.md).
 | `method` | string |  |
 | `path` | string |  |
 | `decision` | string | tokenised, passed, blocked |
+| `monitor` | boolean | true: the client's rule was monitor only, so every find was only recorded and the original bytes went to the AI site (gateway 1.12.0). |
 | `found` | object of integer | Values found, by detector. The text itself is never recorded. |
+| `hidden` | object of integer | Monitor only (gateway 1.15.0): types that also matched a value that an earlier type hid, because enforcement would have replaced it, by type. These values are not in found. Empty: no overlap, or not monitor. |
 | `tokenised` | integer |  |
 | `status` | integer | The AI site's HTTP status. |
 | `req_bytes` | integer |  |
@@ -2314,6 +2342,7 @@ Errors: see [errors and limits](api-errors.md).
 | `subject_kind` | string | person, group, device (Zero Trust Access), resource (a virtual machine or container environment) or address. |
 | `subject` | string | The person's email, the group's or device's name, the resource's name, or the address. |
 | `subject_ref` | string | The stored reference: the person's, group's or device's number, the resource ID, or the address. |
+| `mode` | string | monitor: every type that is on is found and recorded with action log; nothing is replaced, redacted or refused for its content, answers are only read, and the original bytes go to the AI site. It wins over other matching rules for content; provider limits still apply. Empty: the organisation's settings and this rule's choices. |
 | `documents` | string | block, tokenise or log; empty: the organisation's setting. |
 | `unreadable_files` | string | block or log; empty: the organisation's setting. |
 | `images` | string | block, tokenise or log; empty: the organisation's setting. |
@@ -2449,7 +2478,8 @@ Errors: see [errors and limits](api-errors.md).
 | `category` | string |  |
 | `on` | boolean |  |
 | `action` | string | Its own action; empty: the category's. |
-| `needs_context` | boolean | Counted only when context words stand near the value. |
+| `needs_context` | boolean | Counted only when context words stand near the value (built in, or chosen in require_context). |
+| `context_optional` | boolean | The type has context words that you may require (require_context), for example CARD, NIF, NISS, DNI, NIE and CNP. |
 
 <a id="obj-AIExclusion"></a>
 

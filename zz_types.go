@@ -192,7 +192,9 @@ type AIEvent struct {
 	// true: the client's rule was monitor only, so every find was only recorded and the original bytes went to the AI site (gateway 1.12.0).
 	Monitor bool `json:"monitor"`
 	// Values found, by detector. The text itself is never recorded.
-	Found     map[string]int `json:"found"`
+	Found map[string]int `json:"found"`
+	// Monitor only (gateway 1.15.0): types that also matched a value that an earlier type hid, because enforcement would have replaced it, by type. These values are not in found. Empty: no overlap, or not monitor.
+	Hidden    map[string]int `json:"hidden"`
 	Tokenised int            `json:"tokenised"`
 	// The AI site's HTTP status.
 	Status   int `json:"status"`
