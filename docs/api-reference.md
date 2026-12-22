@@ -214,7 +214,7 @@ Every operation of the API, made from the same model as the API itself. Read the
 |---|---|---|
 | [`ListPKIProfiles`](api-pki.md#ListPKIProfiles) | `GET /v1/pki/profiles` | The CA profiles: algorithms, maximum lifetimes and renewal windows. |
 | [`GetPKIServer`](api-pki.md#GetPKIServer) | `GET /v1/pki/server` | The state of the organisation's CA server. |
-| [`UpdatePKIServer`](api-pki.md#UpdatePKIServer) | `PATCH /v1/pki/server` | Change the CA server's settings: FIPS 140-3 mode. pki.admin. |
+| [`UpdatePKIServer`](api-pki.md#UpdatePKIServer) | `PATCH /v1/pki/server` | Change the CA server's settings: FIPS 140-3 mode, two-person control. pki.admin. |
 | [`ListCertificateAuthorities`](api-pki.md#ListCertificateAuthorities) | `GET /v1/pki/cas` | The CAs. |
 | [`CreateCertificateAuthority`](api-pki.md#CreateCertificateAuthority) | `POST /v1/pki/cas` | Make a CA: a root for each chain of the profile and an intermediate for each purpose. The keys are made on the CA server and never leave it in plain form. pki.admin. |
 | [`GetCertificateAuthority`](api-pki.md#GetCertificateAuthority) | `GET /v1/pki/cas/{id}` | One CA with its root and intermediate certificates. |
@@ -241,6 +241,10 @@ Every operation of the API, made from the same model as the API itself. Read the
 | [`GetPKIBinding`](api-pki.md#GetPKIBinding) | `GET /v1/pki/bindings/{id}` | One binding with its newest certificates and when they are due. |
 | [`CreatePKIBinding`](api-pki.md#CreatePKIBinding) | `POST /v1/pki/bindings` | Bind a service to a CA: its names, purpose and chains. The service gets its certificates with the binding token (no challenge), renews them before they are due and reloads them without a restart (vdr-pki-bind). pki.admin. |
 | [`DeletePKIBinding`](api-pki.md#DeletePKIBinding) | `DELETE /v1/pki/bindings/{id}` | Delete a binding: its token stops at once. With revoke, its valid certificates are revoked too. pki.admin. |
+| [`ListPKICeremonies`](api-pki.md#ListPKICeremonies) | `GET /v1/pki/ceremonies` | The root actions under two-person control, the newest first. |
+| [`GetPKICeremony`](api-pki.md#GetPKICeremony) | `GET /v1/pki/ceremonies/{id}` | One ceremony. |
+| [`ApprovePKICeremony`](api-pki.md#ApprovePKICeremony) | `POST /v1/pki/ceremonies/{id}/approve` | Approve a pending ceremony and run its operation. A different person from the requester, within 24 hours. pki.issuer. |
+| [`RejectPKICeremony`](api-pki.md#RejectPKICeremony) | `POST /v1/pki/ceremonies/{id}/reject` | Reject or withdraw a pending ceremony. pki.issuer. |
 | [`ListPKIAudit`](api-pki.md#ListPKIAudit) | `GET /v1/pki/audit` | The hash-chained audit log: every CA, scope, issue, renewal and revocation, with the actor and the role. The oldest first. |
 
 <a id="svc-public"></a>

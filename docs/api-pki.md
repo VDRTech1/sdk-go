@@ -12,7 +12,7 @@ Your own post-quantum PKI: CAs (ML-DSA and ECDSA chains), certificates, revocati
 |---|---|---|
 | [`ListPKIProfiles`](#ListPKIProfiles) | `GET /v1/pki/profiles` | The CA profiles: algorithms, maximum lifetimes and renewal windows. |
 | [`GetPKIServer`](#GetPKIServer) | `GET /v1/pki/server` | The state of the organisation's CA server. |
-| [`UpdatePKIServer`](#UpdatePKIServer) | `PATCH /v1/pki/server` | Change the CA server's settings: FIPS 140-3 mode. pki.admin. |
+| [`UpdatePKIServer`](#UpdatePKIServer) | `PATCH /v1/pki/server` | Change the CA server's settings: FIPS 140-3 mode, two-person control. pki.admin. |
 | [`ListCertificateAuthorities`](#ListCertificateAuthorities) | `GET /v1/pki/cas` | The CAs. |
 | [`CreateCertificateAuthority`](#CreateCertificateAuthority) | `POST /v1/pki/cas` | Make a CA: a root for each chain of the profile and an intermediate for each purpose. The keys are made on the CA server and never leave it in plain form. pki.admin. |
 | [`GetCertificateAuthority`](#GetCertificateAuthority) | `GET /v1/pki/cas/{id}` | One CA with its root and intermediate certificates. |
@@ -39,6 +39,10 @@ Your own post-quantum PKI: CAs (ML-DSA and ECDSA chains), certificates, revocati
 | [`GetPKIBinding`](#GetPKIBinding) | `GET /v1/pki/bindings/{id}` | One binding with its newest certificates and when they are due. |
 | [`CreatePKIBinding`](#CreatePKIBinding) | `POST /v1/pki/bindings` | Bind a service to a CA: its names, purpose and chains. The service gets its certificates with the binding token (no challenge), renews them before they are due and reloads them without a restart (vdr-pki-bind). pki.admin. |
 | [`DeletePKIBinding`](#DeletePKIBinding) | `DELETE /v1/pki/bindings/{id}` | Delete a binding: its token stops at once. With revoke, its valid certificates are revoked too. pki.admin. |
+| [`ListPKICeremonies`](#ListPKICeremonies) | `GET /v1/pki/ceremonies` | The root actions under two-person control, the newest first. |
+| [`GetPKICeremony`](#GetPKICeremony) | `GET /v1/pki/ceremonies/{id}` | One ceremony. |
+| [`ApprovePKICeremony`](#ApprovePKICeremony) | `POST /v1/pki/ceremonies/{id}/approve` | Approve a pending ceremony and run its operation. A different person from the requester, within 24 hours. pki.issuer. |
+| [`RejectPKICeremony`](#RejectPKICeremony) | `POST /v1/pki/ceremonies/{id}/reject` | Reject or withdraw a pending ceremony. pki.issuer. |
 | [`ListPKIAudit`](#ListPKIAudit) | `GET /v1/pki/audit` | The hash-chained audit log: every CA, scope, issue, renewal and revocation, with the actor and the role. The oldest first. |
 
 <a id="ListPKIProfiles"></a>
@@ -147,6 +151,20 @@ X-Vdr-Content-Sha256: …
     "203.0.113.0/24"
   ],
   "fips": true,
+  "dual_control": true,
+  "ceremony": {
+    "id": "001",
+    "action": "example",
+    "object": "example",
+    "request": "example",
+    "status": "running",
+    "requested_by": "example",
+    "approved_by": "example",
+    "result": "example",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "decided_at": "2026-11-27T10:15:00Z",
+    "created_at": "2026-11-27T10:15:00Z"
+  },
   "rng": "example",
   "rng_mode": "example",
   "region": "fr1",
@@ -162,7 +180,7 @@ Errors: see [errors and limits](api-errors.md).
 
 ## UpdatePKIServer
 
-Change the CA server's settings: FIPS 140-3 mode. pki.admin.
+Change the CA server's settings: FIPS 140-3 mode, two-person control. pki.admin.
 
 ### Request
 
@@ -173,6 +191,7 @@ PATCH https://api.vdrtech.ai/v1/pki/server
 | Parameter | In | Type | Required | Description |
 |---|---|---|---|---|
 | `fips` | body | boolean or null | no | true: the CA server runs in Go's FIPS 140-3 mode (SP 800-90A DRBG); the change restarts its service and takes about a minute. |
+| `dual_control` | body | boolean or null | no | true: two-person control for root actions (on at once); false: off, after a second person approves. |
 
 ### Examples
 
@@ -193,7 +212,8 @@ X-Vdr-Content-Sha256: …
 Content-Type: application/json
 
 {
-  "fips": true
+  "fips": true,
+  "dual_control": true
 }
 ```
 
@@ -211,6 +231,20 @@ Content-Type: application/json
     "203.0.113.0/24"
   ],
   "fips": true,
+  "dual_control": true,
+  "ceremony": {
+    "id": "001",
+    "action": "example",
+    "object": "example",
+    "request": "example",
+    "status": "running",
+    "requested_by": "example",
+    "approved_by": "example",
+    "result": "example",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "decided_at": "2026-11-27T10:15:00Z",
+    "created_at": "2026-11-27T10:15:00Z"
+  },
   "rng": "example",
   "rng_mode": "example",
   "region": "fr1",
@@ -307,7 +341,20 @@ X-Vdr-Content-Sha256: …
         }
       ],
       "created_by": "ana@example.com",
-      "created_at": "2026-11-27T10:15:00Z"
+      "created_at": "2026-11-27T10:15:00Z",
+      "ceremony": {
+        "id": "001",
+        "action": "example",
+        "object": "example",
+        "request": "example",
+        "status": "running",
+        "requested_by": "example",
+        "approved_by": "example",
+        "result": "example",
+        "expires_at": "2026-11-27T10:15:00Z",
+        "decided_at": "2026-11-27T10:15:00Z",
+        "created_at": "2026-11-27T10:15:00Z"
+      }
     }
   ]
 }
@@ -435,7 +482,20 @@ Content-Type: application/json
     }
   ],
   "created_by": "ana@example.com",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "ceremony": {
+    "id": "001",
+    "action": "example",
+    "object": "example",
+    "request": "example",
+    "status": "running",
+    "requested_by": "example",
+    "approved_by": "example",
+    "result": "example",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "decided_at": "2026-11-27T10:15:00Z",
+    "created_at": "2026-11-27T10:15:00Z"
+  }
 }
 ```
 
@@ -528,7 +588,20 @@ X-Vdr-Content-Sha256: …
     }
   ],
   "created_by": "ana@example.com",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "ceremony": {
+    "id": "001",
+    "action": "example",
+    "object": "example",
+    "request": "example",
+    "status": "running",
+    "requested_by": "example",
+    "approved_by": "example",
+    "result": "example",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "decided_at": "2026-11-27T10:15:00Z",
+    "created_at": "2026-11-27T10:15:00Z"
+  }
 }
 ```
 
@@ -641,7 +714,20 @@ Content-Type: application/json
     }
   ],
   "created_by": "ana@example.com",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "ceremony": {
+    "id": "001",
+    "action": "example",
+    "object": "example",
+    "request": "example",
+    "status": "running",
+    "requested_by": "example",
+    "approved_by": "example",
+    "result": "example",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "decided_at": "2026-11-27T10:15:00Z",
+    "created_at": "2026-11-27T10:15:00Z"
+  }
 }
 ```
 
@@ -734,7 +820,20 @@ X-Vdr-Content-Sha256: …
     }
   ],
   "created_by": "ana@example.com",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "ceremony": {
+    "id": "001",
+    "action": "example",
+    "object": "example",
+    "request": "example",
+    "status": "running",
+    "requested_by": "example",
+    "approved_by": "example",
+    "result": "example",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "decided_at": "2026-11-27T10:15:00Z",
+    "created_at": "2026-11-27T10:15:00Z"
+  }
 }
 ```
 
@@ -827,7 +926,20 @@ X-Vdr-Content-Sha256: …
     }
   ],
   "created_by": "ana@example.com",
-  "created_at": "2026-11-27T10:15:00Z"
+  "created_at": "2026-11-27T10:15:00Z",
+  "ceremony": {
+    "id": "001",
+    "action": "example",
+    "object": "example",
+    "request": "example",
+    "status": "running",
+    "requested_by": "example",
+    "approved_by": "example",
+    "result": "example",
+    "expires_at": "2026-11-27T10:15:00Z",
+    "decided_at": "2026-11-27T10:15:00Z",
+    "created_at": "2026-11-27T10:15:00Z"
+  }
 }
 ```
 
@@ -2075,6 +2187,234 @@ X-Vdr-Content-Sha256: …
 
 Errors: see [errors and limits](api-errors.md).
 
+<a id="ListPKICeremonies"></a>
+
+## ListPKICeremonies
+
+The root actions under two-person control, the newest first.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/pki/ceremonies
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `status` | query | string | no | pending, done, rejected, failed or expired. |
+
+### Examples
+
+```
+# Command line
+vdr pki list-pki-ceremonies
+
+// Go SDK
+out, err := c.PKI.ListPKICeremonies(ctx, &vdr.ListPKICeremoniesInput{})
+```
+
+```
+GET /v1/pki/ceremonies HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PKICeremonyList](#obj-PKICeremonyList) object:
+
+```
+{
+  "items": [
+    {
+      "id": "001",
+      "action": "example",
+      "object": "example",
+      "request": "example",
+      "status": "running",
+      "requested_by": "example",
+      "approved_by": "example",
+      "result": "example",
+      "expires_at": "2026-11-27T10:15:00Z",
+      "decided_at": "2026-11-27T10:15:00Z",
+      "created_at": "2026-11-27T10:15:00Z"
+    }
+  ]
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="GetPKICeremony"></a>
+
+## GetPKICeremony
+
+One ceremony.
+
+### Request
+
+```
+GET https://api.vdrtech.ai/v1/pki/ceremonies/{id}
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr pki get-pki-ceremony --id 001
+
+// Go SDK
+out, err := c.PKI.GetPKICeremony(ctx, &vdr.IDInput{ID: "001"})
+```
+
+```
+GET /v1/pki/ceremonies/001 HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PKICeremony](#obj-PKICeremony) object:
+
+```
+{
+  "id": "001",
+  "action": "example",
+  "object": "example",
+  "request": "example",
+  "status": "running",
+  "requested_by": "example",
+  "approved_by": "example",
+  "result": "example",
+  "expires_at": "2026-11-27T10:15:00Z",
+  "decided_at": "2026-11-27T10:15:00Z",
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="ApprovePKICeremony"></a>
+
+## ApprovePKICeremony
+
+Approve a pending ceremony and run its operation. A different person from the requester, within 24 hours. pki.issuer.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/pki/ceremonies/{id}/approve
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr pki approve-pki-ceremony --id 001
+
+// Go SDK
+out, err := c.PKI.ApprovePKICeremony(ctx, &vdr.IDInput{ID: "001"})
+```
+
+```
+POST /v1/pki/ceremonies/001/approve HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PKICeremony](#obj-PKICeremony) object:
+
+```
+{
+  "id": "001",
+  "action": "example",
+  "object": "example",
+  "request": "example",
+  "status": "running",
+  "requested_by": "example",
+  "approved_by": "example",
+  "result": "example",
+  "expires_at": "2026-11-27T10:15:00Z",
+  "decided_at": "2026-11-27T10:15:00Z",
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
+<a id="RejectPKICeremony"></a>
+
+## RejectPKICeremony
+
+Reject or withdraw a pending ceremony. pki.issuer.
+
+### Request
+
+```
+POST https://api.vdrtech.ai/v1/pki/ceremonies/{id}/reject
+```
+
+| Parameter | In | Type | Required | Description |
+|---|---|---|---|---|
+| `id` | path | string | yes | The resource ID or the numeric ID. |
+
+### Examples
+
+```
+# Command line
+vdr pki reject-pki-ceremony --id 001
+
+// Go SDK
+out, err := c.PKI.RejectPKICeremony(ctx, &vdr.IDInput{ID: "001"})
+```
+
+```
+POST /v1/pki/ceremonies/001/reject HTTP/1.1
+Host: api.vdrtech.ai
+Authorization: VDR1-HMAC-SHA256 Credential=VDRKZ4NMEQ2QX7LJ3B5A/20261127, SignedHeaders=host;x-vdr-content-sha256;x-vdr-date, Signature=…
+X-Vdr-Date: 20261127T101500Z
+X-Vdr-Content-Sha256: …
+```
+
+### Answer
+
+`200 OK`, a [PKICeremony](#obj-PKICeremony) object:
+
+```
+{
+  "id": "001",
+  "action": "example",
+  "object": "example",
+  "request": "example",
+  "status": "running",
+  "requested_by": "example",
+  "approved_by": "example",
+  "result": "example",
+  "expires_at": "2026-11-27T10:15:00Z",
+  "decided_at": "2026-11-27T10:15:00Z",
+  "created_at": "2026-11-27T10:15:00Z"
+}
+```
+
+Errors: see [errors and limits](api-errors.md).
+
 <a id="ListPKIAudit"></a>
 
 ## ListPKIAudit
@@ -2157,6 +2497,8 @@ Errors: see [errors and limits](api-errors.md).
 | `registered_domains` | array of string | Your organisation's registered domains (verified Office domains, verified sign-in domains, active public DNS zones). A CA's domains and mail domains must be these or names under them; a CA made with none gets them all. |
 | `address_ranges` | array of string | Your organisation's subnets, to use as IP scope. |
 | `fips` | boolean | Your choice: the CA server runs in Go's FIPS 140-3 mode (UpdatePKIServer). |
+| `dual_control` | boolean | Two-person control: a second person approves each root action (CA creation, disable, enable, a wider scope, FIPS mode, turning two-person control off). See ListPKICeremonies. |
+| `ceremony` | [PKICeremony](#obj-PKICeremony) or null | Set when the change waits for a second person: nothing changed yet. |
 | `rng` | string | Where the CA server's key material comes from now, as the CA server reports it. |
 | `rng_mode` | string | os (Go crypto/rand: the kernel's getrandom) or fips (Go FIPS 140-3 DRBG); empty when the CA server does not answer. |
 | `region` | string |  |
@@ -2193,6 +2535,7 @@ Errors: see [errors and limits](api-errors.md).
 | `intermediates` | array of [PKICACert](#obj-PKICACert) |  |
 | `created_by` | string |  |
 | `created_at` | time |  |
+| `ceremony` | [PKICeremony](#obj-PKICeremony) or null | Set when the operation waits for a second person (two-person control): nothing changed yet. For CreateCertificateAuthority, id is then empty and the CA is made at approval. |
 
 <a id="obj-PKICertificate"></a>
 
@@ -2345,6 +2688,32 @@ Errors: see [errors and limits](api-errors.md).
 | Field | Type | Description |
 |---|---|---|
 | `token` | string | The binding token for the service (vdr-pki-bind --token-file). Shown only now: keep it in your secret store. |
+
+<a id="obj-PKICeremonyList"></a>
+
+### PKICeremonyList
+
+| Field | Type | Description |
+|---|---|---|
+| `items` | array of [PKICeremony](#obj-PKICeremony) |  |
+
+<a id="obj-PKICeremony"></a>
+
+### PKICeremony
+
+| Field | Type | Description |
+|---|---|---|
+| `id` | string | pkicer-… |
+| `action` | string | ca.create, ca.disable, ca.enable, ca.scope, server.fips or server.dual_control. |
+| `object` | string | The CA, or empty for the organisation's CA server. |
+| `request` | string | The operation's input, as JSON. |
+| `status` | string | pending, done, rejected, failed or expired. |
+| `requested_by` | string |  |
+| `approved_by` | string | The second person (approved or rejected it). |
+| `result` | string | The new CA's id, or why it failed. |
+| `expires_at` | time | A pending ceremony expires 24 hours after the request. |
+| `decided_at` | time or null |  |
+| `created_at` | time |  |
 
 <a id="obj-PKIAudit"></a>
 

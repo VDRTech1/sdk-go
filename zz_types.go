@@ -1497,6 +1497,11 @@ type ListPKIAuditInput struct {
 	Limit int `json:"-" query:"limit"`
 }
 
+type ListPKICeremoniesInput struct {
+	// pending, done, rejected, failed or expired.
+	Status string `json:"-" query:"status"`
+}
+
 type ListPKICertificatesInput struct {
 	// Only this CA.
 	CAID string `json:"-" query:"ca_id"`
@@ -1669,6 +1674,8 @@ type PKICA struct {
 	Intermediates []PKICACert `json:"intermediates"`
 	CreatedBy     string      `json:"created_by"`
 	CreatedAt     time.Time   `json:"created_at"`
+	// Set when the operation waits for a second person (two-person control): nothing changed yet. For CreateCertificateAuthority, id is then empty and the CA is made at approval.
+	Ceremony *PKICeremony `json:"ceremony,omitempty"`
 }
 
 type PKICACert struct {
@@ -1695,6 +1702,32 @@ type PKICRL struct {
 	// Where relying parties fetch it (the certificates name it).
 	URL string `json:"url"`
 	PEM string `json:"pem"`
+}
+
+type PKICeremony struct {
+	// pkicer-…
+	ID string `json:"id"`
+	// ca.create, ca.disable, ca.enable, ca.scope, server.fips or server.dual_control.
+	Action string `json:"action"`
+	// The CA, or empty for the organisation's CA server.
+	Object string `json:"object"`
+	// The operation's input, as JSON.
+	Request string `json:"request"`
+	// pending, done, rejected, failed or expired.
+	Status      string `json:"status"`
+	RequestedBy string `json:"requested_by"`
+	// The second person (approved or rejected it).
+	ApprovedBy string `json:"approved_by,omitempty"`
+	// The new CA's id, or why it failed.
+	Result string `json:"result,omitempty"`
+	// A pending ceremony expires 24 hours after the request.
+	ExpiresAt time.Time  `json:"expires_at"`
+	DecidedAt *time.Time `json:"decided_at"`
+	CreatedAt time.Time  `json:"created_at"`
+}
+
+type PKICeremonyList struct {
+	Items []PKICeremony `json:"items"`
 }
 
 type PKICertificate struct {
@@ -1780,6 +1813,10 @@ type PKIServer struct {
 	AddressRanges []string `json:"address_ranges"`
 	// Your choice: the CA server runs in Go's FIPS 140-3 mode (UpdatePKIServer).
 	FIPS bool `json:"fips"`
+	// Two-person control: a second person approves each root action (CA creation, disable, enable, a wider scope, FIPS mode, turning two-person control off). See ListPKICeremonies.
+	DualControl bool `json:"dual_control"`
+	// Set when the change waits for a second person: nothing changed yet.
+	Ceremony *PKICeremony `json:"ceremony,omitempty"`
 	// Where the CA server's key material comes from now, as the CA server reports it.
 	RNG string `json:"rng"`
 	// os (Go crypto/rand: the kernel's getrandom) or fips (Go FIPS 140-3 DRBG); empty when the CA server does not answer.
@@ -2325,6 +2362,8 @@ type UpdatePKIScopeInput struct {
 type UpdatePKIServerInput struct {
 	// true: the CA server runs in Go's FIPS 140-3 mode (SP 800-90A DRBG); the change restarts its service and takes about a minute.
 	FIPS *bool `json:"fips"`
+	// true: two-person control for root actions (on at once); false: off, after a second person approves.
+	DualControl *bool `json:"dual_control"`
 }
 
 type UpdatePersonRuleInput struct {

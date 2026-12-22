@@ -1165,7 +1165,7 @@ func (s *PKIService) GetPKIServer(ctx context.Context) (*PKIServer, error) {
 	return &out, nil
 }
 
-// UpdatePKIServer: Change the CA server's settings: FIPS 140-3 mode. pki.admin.
+// UpdatePKIServer: Change the CA server's settings: FIPS 140-3 mode, two-person control. pki.admin.
 func (s *PKIService) UpdatePKIServer(ctx context.Context, in *UpdatePKIServerInput) (*PKIServer, error) {
 	var out PKIServer
 	if err := s.c.call(ctx, "PATCH", "/v1/pki/server", in, &out); err != nil {
@@ -1390,6 +1390,42 @@ func (s *PKIService) CreatePKIBinding(ctx context.Context, in *CreatePKIBindingI
 // DeletePKIBinding: Delete a binding: its token stops at once. With revoke, its valid certificates are revoked too. pki.admin.
 func (s *PKIService) DeletePKIBinding(ctx context.Context, in *DeletePKIBindingInput) error {
 	return s.c.call(ctx, "DELETE", "/v1/pki/bindings/{id}", in, nil)
+}
+
+// ListPKICeremonies: The root actions under two-person control, the newest first.
+func (s *PKIService) ListPKICeremonies(ctx context.Context, in *ListPKICeremoniesInput) (*PKICeremonyList, error) {
+	var out PKICeremonyList
+	if err := s.c.call(ctx, "GET", "/v1/pki/ceremonies", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// GetPKICeremony: One ceremony.
+func (s *PKIService) GetPKICeremony(ctx context.Context, in *IDInput) (*PKICeremony, error) {
+	var out PKICeremony
+	if err := s.c.call(ctx, "GET", "/v1/pki/ceremonies/{id}", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ApprovePKICeremony: Approve a pending ceremony and run its operation. A different person from the requester, within 24 hours. pki.issuer.
+func (s *PKIService) ApprovePKICeremony(ctx context.Context, in *IDInput) (*PKICeremony, error) {
+	var out PKICeremony
+	if err := s.c.call(ctx, "POST", "/v1/pki/ceremonies/{id}/approve", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RejectPKICeremony: Reject or withdraw a pending ceremony. pki.issuer.
+func (s *PKIService) RejectPKICeremony(ctx context.Context, in *IDInput) (*PKICeremony, error) {
+	var out PKICeremony
+	if err := s.c.call(ctx, "POST", "/v1/pki/ceremonies/{id}/reject", in, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // ListPKIAudit: The hash-chained audit log: every CA, scope, issue, renewal and revocation, with the actor and the role. The oldest first.
